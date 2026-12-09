@@ -1,3 +1,38 @@
+# 和平医院中控台
+
+基于 [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) 创建的独立开发仓库，保留上游提交历史与 MIT 许可证。
+
+## 本地开发
+
+需要 Node.js 24 和 Bun。首次运行：
+
+```bash
+bun install --frozen-lockfile
+cp env.example.txt .env.local
+bun run dev
+```
+
+打开 http://localhost:3000 。当前本机已配置 Clerk 临时开发密钥，可登录访问中控台。新克隆项目需按 [Clerk 配置说明](docs/clerk_setup.md) 配置自己的应用密钥。
+
+`.env.local` 和 `.clerk/` 已被 Git 忽略，请勿提交密钥。页面数据目前来自模板演示数据，还未接入医院业务系统。
+
+验证与构建：
+
+```bash
+bun run typecheck
+bun run lint
+bun run build
+bun run start
+```
+
+## GitHub Desktop 开发
+
+在 GitHub Desktop 选择本仓库，修改代码后填写提交说明，点击 **Commit to main**，再点击 **Push origin** 同步到 GitHub。开发前可点击 **Fetch origin / Pull origin** 获取更新。
+
+上游模板的完整说明保留如下。
+
+---
+
 <h1 align="center">Admin Dashboard Template with Next.js &amp; Shadcn UI</h1>
 
 <div align="center">Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript</div>
