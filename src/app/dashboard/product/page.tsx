@@ -1,4 +1,4 @@
-import { auth } from '@clerk/nextjs/server';
+import { requireUser } from '@/lib/auth/server';
 import PageContainer from '@/components/layout/page-container';
 import { buttonVariants } from '@/components/ui/button';
 import ProductListingPage from '@/features/products/components/product-listing';
@@ -18,7 +18,7 @@ type pageProps = {
 };
 
 export default async function Page(props: pageProps) {
-  await auth.protect();
+  await requireUser();
 
   const searchParams = await props.searchParams;
   searchParamsCache.parse(searchParams);

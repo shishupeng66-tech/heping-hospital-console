@@ -35,6 +35,18 @@ import { NavGroup } from '@/types';
  */
 export const navGroups: NavGroup[] = [
   {
+    label: '系统管理',
+    items: [
+      {
+        title: '员工管理',
+        url: '/dashboard/system/employees',
+        icon: 'teams',
+        access: { role: 'admin' },
+        items: []
+      }
+    ]
+  },
+  {
     label: 'Overview',
     items: [
       {
@@ -45,21 +57,7 @@ export const navGroups: NavGroup[] = [
         shortcut: ['d', 'd'],
         items: []
       },
-      {
-        title: 'Workspaces',
-        url: '/dashboard/workspaces',
-        icon: 'workspace',
-        isActive: false,
-        items: []
-      },
-      {
-        title: 'Teams',
-        url: '/dashboard/workspaces/team',
-        icon: 'teams',
-        isActive: false,
-        items: [],
-        access: { requireOrg: true }
-      },
+
       {
         title: 'Product',
         url: '/dashboard/product',
@@ -161,20 +159,6 @@ export const navGroups: NavGroup[] = [
     label: '',
     items: [
       {
-        title: 'Pro',
-        url: '#',
-        icon: 'pro',
-        isActive: false,
-        items: [
-          {
-            title: 'Exclusive',
-            url: '/dashboard/exclusive',
-            icon: 'exclusive',
-            shortcut: ['e', 'e']
-          }
-        ]
-      },
-      {
         title: 'Account',
         url: '#',
         icon: 'account',
@@ -198,13 +182,7 @@ export const navGroups: NavGroup[] = [
             icon: 'settings',
             shortcut: ['s', 's']
           },
-          {
-            title: 'Billing',
-            url: '/dashboard/billing',
-            icon: 'billing',
-            shortcut: ['b', 'b'],
-            access: { requireOrg: true }
-          },
+
           {
             title: 'Login',
             shortcut: ['l', 'l'],

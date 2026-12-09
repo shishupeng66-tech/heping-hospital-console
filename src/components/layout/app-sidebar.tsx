@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/sidebar';
 import { UserAvatarProfile } from '@/components/user-avatar-profile';
 import { navGroups } from '@/config/nav-config';
-import { useClerk, useOrganization, useUser } from '@clerk/nextjs';
+import { authClient } from '@/lib/auth-client';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
@@ -246,9 +246,8 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 }
 
 function NavUser() {
-  const { user } = useUser();
-  const { organization } = useOrganization();
-  const { signOut } = useClerk();
+  const { data } = authClient.useSession();
+  const user = data?.user;
   const router = useRouter();
   const { isMobile, state } = useSidebar();
   const railMenu = state === 'collapsed' && !isMobile;
@@ -289,12 +288,7 @@ function NavUser() {
                 <Icons.account />
                 Profile
               </DropdownMenuItem>
-              {organization && (
-                <DropdownMenuItem onClick={() => router.push('/dashboard/billing')}>
-                  <Icons.creditCard />
-                  Billing
-                </DropdownMenuItem>
-              )}
+
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
                 Notifications
@@ -306,7 +300,12 @@ function NavUser() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => signOut({ redirectUrl: '/auth/sign-in' })}>
+              <DropdownMenuItem
+                onClick={async () => {
+                  await authClient.signOut();
+                  window.location.assign('/auth/sign-in');
+                }}
+              >
                 <Icons.logout aria-hidden />
                 Sign out
               </DropdownMenuItem>

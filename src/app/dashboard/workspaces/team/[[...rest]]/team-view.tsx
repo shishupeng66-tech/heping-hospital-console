@@ -1,17 +1,8 @@
-'use client';
-
 import PageContainer from '@/components/layout/page-container';
-import { OrganizationProfile } from '@clerk/nextjs';
-import { teamInfoContent } from '@/config/infoconfig';
-
-export default function TeamView() {
+export default function View() {
   return (
-    <PageContainer
-      pageTitle='Team Management'
-      pageDescription='Manage your workspace team, members, roles, security and more.'
-      infoContent={teamInfoContent}
-    >
-      <OrganizationProfile />
+    <PageContainer pageTitle='内部试点'>
+      <p className='text-muted-foreground'>品牌部试点不使用外部组织、订阅或第三方认证服务。</p>
     </PageContainer>
   );
 }

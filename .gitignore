@@ -49,3 +49,10 @@ next-env.d.ts
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Local authentication database, backups and browser test artifacts
+/data/
+*.sqlite
+*.sqlite-*
+/playwright-report/
+/test-results/

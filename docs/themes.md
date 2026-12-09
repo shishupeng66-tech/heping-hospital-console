@@ -460,10 +460,9 @@ Most theme bugs come from a token being used for something other than its role. 
 | `--ring` | Focus border and glow | ≥ 2.5:1 on `--background` |
 | `--accent` | Hover/highlight surface in menus, selects, tables | A subtle surface (low chroma), not a brand colour; `--foreground` stays readable on it |
 | `--secondary` | Secondary buttons and badges | Dark in dark mode |
-| `--primary` | Button fills **and** link text (Clerk uses it for links too) | ≥ 3:1 on `--background` if links should be readable |
+| `--primary` | Button fills **and** link text | ≥ 3:1 on `--background` if links should be readable |
 | `--sidebar-accent` | Active nav pill (hover is the same colour at 30%) | About 1.2:1 against `--sidebar` in light mode, 1.3:1 in dark |
 
-Clerk components read these tokens through the appearance in `src/components/layout/providers.tsx` (Clerk's official shadcn theme), so a theme that passes the table above also styles Clerk correctly.
 
 ## Troubleshooting
 

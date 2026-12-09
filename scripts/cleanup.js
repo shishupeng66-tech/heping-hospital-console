@@ -318,6 +318,9 @@ function checkGitSafe() {
 
 // ─── Cleanup Engine ─────────────────────────────────────────────────
 
+delete FEATURES.clerk;
+delete DOC_RULES.clerk;
+
 class FeatureCleanup {
   constructor(features, options = {}) {
     this.featuresToRemove = Array.isArray(features) ? features : [features];
@@ -394,7 +397,7 @@ class FeatureCleanup {
       this.featuresToRemove.includes('clerk') || !pkgNow?.dependencies?.['@clerk/nextjs'];
     if (clerkGone) {
       this.cleanNextConfig();
-      this.stripClerkAuthChecks();
+      // Local Better Auth checks must never be stripped.
     }
 
     this.remapNotificationLinks(allNavItemsToRemove);

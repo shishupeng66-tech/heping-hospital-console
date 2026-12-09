@@ -1,8 +1,8 @@
-import { auth } from '@clerk/nextjs/server';
+import { requireUser } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
 
 export default async function Page() {
-  await auth.protect();
+  await requireUser();
 
   redirect('/dashboard/forms/basic');
 }

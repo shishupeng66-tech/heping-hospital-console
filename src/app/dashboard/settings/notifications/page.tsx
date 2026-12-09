@@ -1,4 +1,4 @@
-import { auth } from '@clerk/nextjs/server';
+import { requireUser } from '@/lib/auth/server';
 import { NotificationSettings } from '@/features/settings/components/notification-settings';
 
 export const metadata = {
@@ -6,7 +6,7 @@ export const metadata = {
 };
 
 export default async function Page() {
-  await auth.protect();
+  await requireUser();
 
   return <NotificationSettings />;
 }

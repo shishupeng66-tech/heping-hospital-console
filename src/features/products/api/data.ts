@@ -13,7 +13,7 @@
 //    → return db.query.products.findMany({ ... })
 //
 // External backend (Laravel, Go, etc.) with a token
-//    → const { getToken } = await auth(); // Clerk's server auth(), or read your own token cookie
+//    → const { getToken } = await auth(); // read your own token cookie
 //    → const res = await fetch(`${process.env.BACKEND_URL}/products?...`, {
 //        headers: { Authorization: `Bearer ${await getToken()}` }
 //      })

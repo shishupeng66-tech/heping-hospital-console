@@ -75,3 +75,11 @@ AGENTS.md
 
 # Cleanup guide
 __CLEANUP__/
+
+# Local identity data must never enter an image build context
+data/
+.clerk/
+*.sqlite
+*.sqlite-*
+test-results/
+playwright-report/

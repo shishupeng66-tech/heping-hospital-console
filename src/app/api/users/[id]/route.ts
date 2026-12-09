@@ -6,13 +6,17 @@
 
 import { deleteUser, updateUser } from '@/features/users/api/data';
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { apiIdentity } from '@/lib/auth/server';
+import { errorResponse } from '@/lib/auth/access';
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function PUT(request: NextRequest, { params }: Params) {
-  const { userId } = await auth();
-  if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
+    await apiIdentity();
+  } catch (error) {
+    return errorResponse(error);
+  }
 
   const { id } = await params;
   const body = await request.json();
@@ -26,8 +30,11 @@ export async function PUT(request: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const { userId } = await auth();
-  if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
+    await apiIdentity();
+  } catch (error) {
+    return errorResponse(error);
+  }
 
   const { id } = await params;
   const data = await deleteUser(Number(id));

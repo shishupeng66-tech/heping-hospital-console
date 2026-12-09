@@ -12,7 +12,7 @@ This file provides essential information for AI coding agents working on this pr
 - **Language**: TypeScript 7
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui (base-nova style, Base UI primitives)
-- **Authentication**: Clerk (with Organizations/Billing support)
+- **Authentication**: Better Auth + local SQLite (Admin and Username plugins)
 - **Error Tracking**: Sentry
 - **Charts**: Recharts
 - **Containerization**: Docker (Node.js & Bun Dockerfiles)
@@ -53,10 +53,13 @@ The project follows a feature-based folder structure designed for scalability in
 
 ### Authentication & Authorization
 
-- Clerk for authentication and user management
-- Clerk Organizations for multi-tenant workspaces
-- Clerk Billing for subscription management (B2B)
-- Client-side RBAC for navigation visibility
+- Better Auth with official Admin and Username plugins; local better-sqlite3 database.
+- Read `docs/local-auth.md` and `src/lib/auth/` before changing authentication.
+- `requireUser()` protects pages; `apiIdentity()` protects business API handlers.
+- `requireAdministrator()` protects employee pages; `getAdministrator()` checks every employee service call.
+- Public sign-up and direct Admin HTTP endpoints are disabled. Do not re-enable them or bypass Origin checks.
+- Enforce first-login password change server-side; do not authorize from client session data alone.
+- Keep database files and environment secrets out of Git. Never log passwords or session tokens.
 
 ### Data & APIs
 
@@ -156,7 +159,7 @@ The project follows a feature-based folder structure designed for scalability in
     └── themes/            # Individual theme files
 
 /docs                      # Documentation
-│   ├── clerk_setup.md     # Clerk configuration guide
+│   ├── local-auth.md      # Local account configuration guide
 │   ├── nav-rbac.md        # Navigation RBAC documentation
 │   └── themes.md          # Theme customization guide
 
@@ -215,32 +218,9 @@ For an intentional exception, disable the rule next to the code and give a reaso
 
 ## Environment Configuration
 
-Copy `env.example.txt` to `.env.local` and configure:
+Run `bun run auth:setup` in a local interactive terminal to generate the secret, run official migrations and initialize the first administrator. No default password. See `env.example.txt` and `docs/local-auth.md`.
 
-### Required for Authentication (Clerk)
-
-```env
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
-CLERK_SECRET_KEY=sk_...
-
-# Redirect URLs
-NEXT_PUBLIC_CLERK_SIGN_IN_URL="/auth/sign-in"
-NEXT_PUBLIC_CLERK_SIGN_UP_URL="/auth/sign-up"
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL="/dashboard/overview"
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL="/dashboard/overview"
-```
-
-### Optional for Error Tracking (Sentry)
-
-```env
-NEXT_PUBLIC_SENTRY_DSN=https://...@....ingest.sentry.io/...
-NEXT_PUBLIC_SENTRY_ORG=your-org
-NEXT_PUBLIC_SENTRY_PROJECT=your-project
-SENTRY_AUTH_TOKEN=sntrys_...
-NEXT_PUBLIC_SENTRY_DISABLED="false"  # Set to "true" to disable in dev
-```
-
-**Note**: Clerk supports "keyless mode" — run `npx clerk@latest init` to provision a development instance in seconds (no account needed; keys are written to `.env.local`).
+`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `AUTH_DATABASE_PATH` configure local authentication. Sentry is optional and disabled in the local pilot.
 
 ---
 
@@ -318,100 +298,9 @@ See `docs/themes.md` for detailed theming guide.
 
 ## Navigation & RBAC System
 
-### Navigation Configuration
+Use `access: { role: 'admin' }` in `src/config/nav-config.ts` to restrict menu visibility. This is UX only. Validate the live database-backed session and current role in every protected server resource. Roles currently are `admin` and `user`; update validators, plugin configuration, UI and tests together when extending them.
 
-Navigation is organized into groups in `src/config/nav-config.ts`:
-
-```typescript
-import { NavGroup } from '@/types';
-
-export const navGroups: NavGroup[] = [
-  {
-    label: 'Overview',
-    items: [
-      {
-        title: 'Dashboard',
-        url: '/dashboard/overview',
-        icon: 'dashboard',
-        shortcut: ['d', 'd'],
-        items: [],
-        access: { requireOrg: true } // RBAC check
-      }
-    ]
-  }
-];
-```
-
-### Access Control Properties
-
-- `requireOrg: boolean` - Requires active organization
-- `permission: string` - Requires specific permission
-- `role: string` - Requires specific role
-- `plan: string` - Requires specific subscription plan
-- `feature: string` - Requires specific feature
-
-### Client-Side Filtering
-
-The `useFilteredNavItems()` hook in `src/hooks/use-nav.ts` filters navigation client-side using Clerk's `useOrganization()` and `useUser()` hooks. This is for UX only - actual security checks must happen server-side.
-
----
-
-## Authentication Patterns
-
-### Protected Routes
-
-Route protection is resource-based (Clerk's recommended pattern): `src/proxy.ts` runs a bare `clerkMiddleware()` to attach the auth context, and every dashboard `layout`/`page` and API route handler performs its own check.
-
-```tsx
-import { auth } from '@clerk/nextjs/server';
-
-export default async function Page() {
-  await auth.protect(); // redirects signed-out users to sign-in
-  // ...
-}
-```
-
-API route handlers return 401 instead of redirecting:
-
-```tsx
-const { userId } = await auth();
-if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-```
-
-Pages that require an organization:
-
-```tsx
-import { auth } from '@clerk/nextjs/server';
-import { redirect } from 'next/navigation';
-
-export default async function Page() {
-  await auth.protect();
-  const { orgId } = await auth();
-  if (!orgId) redirect('/dashboard/workspaces');
-  // ...
-}
-```
-
-### Plan/Feature Protection
-
-Use Clerk's `<Show>` component for client-side:
-
-```tsx
-import { Show } from '@clerk/nextjs';
-
-<Show when={{ plan: 'pro' }} fallback={<UpgradePrompt />}>
-  <PremiumContent />
-</Show>;
-```
-
-Use `has()` function for server-side checks:
-
-```tsx
-import { auth } from '@clerk/nextjs/server';
-
-const { has } = await auth();
-const hasFeature = has({ feature: 'premium_access' });
-```
+See `docs/nav-rbac.md` and `docs/local-auth.md` for canonical authentication guidance.
 
 ---
 
@@ -470,7 +359,6 @@ void queryClient
 | **ORM** (Prisma/Drizzle/Supabase)            | `return db.query.products.findMany({ ... })`                                                           |
 | **External API with a token** (Laravel/Go/…) | `fetch` your backend with an `Authorization: Bearer <token>` header (example in the `data.ts` header comment) |
 
-**Auth tokens:** the browser only talks to this app, so Clerk's session cookie authenticates `/api/*` (same-origin requests need no token code, per [Clerk's docs](https://clerk.com/docs/guides/development/making-requests)). `data.ts` attaches the backend token on the server: with Clerk, `const { getToken } = await auth(); const token = await getToken();`. With your own backend's login, keep its token in an HttpOnly cookie and read it in `data.ts` with `(await cookies()).get('<name>')`, so browser JavaScript never sees it. Either way, browser code never handles tokens.
 
 **Don't use Server Actions as a `queryFn`.** TanStack advises against it (Next runs a client's actions one at a time, always as POST). They're fine as a `mutationFn`.
 
@@ -648,12 +536,7 @@ Canonical guide: [docs/deployment.md](./docs/deployment.md) (Vercel, production 
 
 ### Environment Variables for Production
 
-Ensure these are set in your deployment platform:
-
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-- `CLERK_SECRET_KEY`
-- All `NEXT_PUBLIC_*` variables for client-side access
-- `SENTRY_*` variables if using error tracking
+Set `BETTER_AUTH_SECRET` (unique, >=32 chars), `BETTER_AUTH_URL` (HTTPS for non-local deployment), `AUTH_DATABASE_PATH` (persistent local writable path) and optional Sentry configuration. Run `bun run auth:migrate` before starting a migrated version. Never bake real secrets into build output.
 
 ### Docker
 
@@ -667,7 +550,7 @@ Both use `output: 'standalone'` in `next.config.ts`. Pass `NEXT_PUBLIC_*` vars a
 ### Build Considerations
 
 - Output: `standalone` (optimized for Docker/self-hosting)
-- Images: Configured for `api.slingacademy.com`, `img.clerk.com`, `clerk.com`
+- Images: Configured for `api.slingacademy.com`, local avatar images
 - Sentry source maps uploaded automatically in CI
 
 ---
@@ -681,7 +564,7 @@ A single `scripts/cleanup.js` file handles removal of optional features:
 node scripts/cleanup.js --interactive
 
 # Remove specific features
-node scripts/cleanup.js clerk           # Remove auth/org/billing
+Authentication removal is disabled in this fork; see docs/local-auth.md
 node scripts/cleanup.js kanban          # Remove kanban board
 node scripts/cleanup.js chat            # Remove messaging UI
 node scripts/cleanup.js ai-chat         # Remove AI chat demo
@@ -811,11 +694,6 @@ See "Theming System" section above or `docs/themes.md`.
 - Ensure using Tailwind CSS v4 syntax (`@import 'tailwindcss'`)
 - Check `postcss.config.js` uses `@tailwindcss/postcss`
 
-**Clerk keyless mode popup**
-
-- Run `npx clerk@latest init` to provision a dev instance in seconds (no account needed)
-- It writes keys to `.env.local`; later you can claim application or set env variables
-
 **Theme not applying**
 
 - Check theme name matches in CSS `[data-theme]` and `theme.config.ts`
@@ -831,7 +709,7 @@ See "Theming System" section above or `docs/themes.md`.
 ## External Documentation
 
 - [Next.js App Router](https://nextjs.org/docs/app)
-- [Clerk Next.js SDK](https://clerk.com/docs/references/nextjs)
+- [Better Auth](https://better-auth.com/docs)
 - [shadcn/ui](https://ui.shadcn.com/docs)
 - [Tailwind CSS v4](https://tailwindcss.com/docs)
 - [TanStack Table](https://tanstack.com/table/latest)
