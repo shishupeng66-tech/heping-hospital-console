@@ -76,38 +76,38 @@ export default function NotificationsPage() {
 
   return (
     <PageContainer
-      pageTitle='Notifications'
-      pageDescription='View and manage all your notifications.'
+      pageTitle='通知'
+      pageDescription='查看和管理所有通知。'
       pageHeaderAction={
         count > 0 ? (
           <Button variant='outline' size='sm' onClick={markAllAsRead}>
-            Mark all as read
+            全部标为已读
           </Button>
         ) : undefined
       }
     >
       <Tabs defaultValue='all'>
         <TabsList>
-          <TabsTrigger value='all'>All ({notifications.length})</TabsTrigger>
-          <TabsTrigger value='unread'>Unread ({unreadNotifications.length})</TabsTrigger>
-          <TabsTrigger value='read'>Read ({readNotifications.length})</TabsTrigger>
+          <TabsTrigger value='all'>全部（{notifications.length}）</TabsTrigger>
+          <TabsTrigger value='unread'>未读（{unreadNotifications.length}）</TabsTrigger>
+          <TabsTrigger value='read'>已读（{readNotifications.length}）</TabsTrigger>
         </TabsList>
         <TabsContent value='all' className='mt-4'>
           {renderList(notifications, {
-            title: 'No notifications yet',
-            description: 'Mentions, task updates and billing notices will show up here.'
+            title: '暂无通知',
+            description: '提及、任务更新和账单通知会在这里显示。'
           })}
         </TabsContent>
         <TabsContent value='unread' className='mt-4'>
           {renderList(unreadNotifications, {
-            title: 'You’re all caught up',
-            description: 'No unread notifications. New ones will appear here.'
+            title: '所有事项均已处理',
+            description: '暂无未读通知，新通知会显示在这里。'
           })}
         </TabsContent>
         <TabsContent value='read' className='mt-4'>
           {renderList(readNotifications, {
-            title: 'Nothing read yet',
-            description: 'Notifications you mark as read move here.'
+            title: '暂无已读通知',
+            description: '已标为已读的通知会显示在这里。'
           })}
         </TabsContent>
       </Tabs>

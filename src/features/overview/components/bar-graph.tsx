@@ -9,8 +9,8 @@ export function BarGraph() {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Weekly visitors</CardTitle>
-        <CardDescription>New vs returning</CardDescription>
+        <CardTitle>每周访客</CardTitle>
+        <CardDescription>新访客与回访访客</CardDescription>
       </CardHeader>
       <CardContent>
         <WeeklyBars className='h-44' />

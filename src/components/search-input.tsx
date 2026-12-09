@@ -28,7 +28,7 @@ export default function SearchInput() {
         variant='ghost'
         size='icon'
         className='sm:hidden'
-        aria-label='Search'
+        aria-label='搜索'
         onClick={query.toggle}
       >
         <Icons.search />

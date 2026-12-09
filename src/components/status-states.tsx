@@ -12,13 +12,13 @@ import { cn } from '@/lib/utils';
 
 const dashboardLink = (
   <Link href='/dashboard/overview' className={cn(buttonVariants())}>
-    Back to dashboard
+    返回工作台
   </Link>
 );
 
 export function NotFoundState({
-  title = 'Page not found',
-  description = 'The page you’re looking for doesn’t exist or has moved. Check the address, or head back to the dashboard.',
+  title = '页面不存在',
+  description = '你访问的页面不存在或已移动，请检查地址或返回工作台。',
   className
 }: {
   title?: string;
@@ -57,25 +57,25 @@ export function ErrorState({
     <StatusPage
       className={className}
       code='500'
-      title='Something went wrong'
-      description='An unexpected error stopped this page from loading. Try again, and if it keeps happening, contact support.'
+      title='出现了问题'
+      description='页面加载时出现意外错误。请重试；若仍无法加载，请联系管理员。'
       actions={
         <>
           {onRetry && (
             <Button onClick={onRetry} disabled={retrying}>
               {retrying && <Icons.spinner className='animate-spin' />}
-              {retrying ? 'Retrying…' : 'Try again'}
+              {retrying ? 'Retrying…' : '重试'}
             </Button>
           )}
           <Link href='/dashboard/overview' className={cn(buttonVariants({ variant: 'outline' }))}>
-            Back to dashboard
+            返回工作台
           </Link>
         </>
       }
       footer={
         digest && (
           <p className='text-muted-foreground text-xs'>
-            Error ID: <span className='font-mono'>{digest}</span>
+            错误编号： <span className='font-mono'>{digest}</span>
           </p>
         )
       }
@@ -88,8 +88,8 @@ export function ForbiddenState({ className }: { className?: string }) {
     <StatusPage
       className={className}
       code='403'
-      title='Access restricted'
-      description='You don’t have permission to view this page. Ask a workspace admin to grant you access.'
+      title='访问受限'
+      description='你没有访问此页面的权限，请联系管理员。'
       actions={
         <>
           <GoBackButton />
@@ -105,14 +105,14 @@ export function MaintenanceState({ className }: { className?: string }) {
     <StatusPage
       className={className}
       icon={<Icons.settings />}
-      title='Down for scheduled maintenance'
-      description='We’re upgrading the dashboard to make it faster. It’ll be back shortly, and nothing you saved is affected.'
+      title='系统正在维护'
+      description='我们正在升级工作台，系统将很快恢复，已保存的数据不会受到影响。'
       actions={
         <Button variant='outline' onClick={() => window.location.reload()}>
-          Check again
+          重新检查
         </Button>
       }
-      footer={<p className='text-muted-foreground text-xs'>Usually takes under 30 minutes.</p>}
+      footer={<p className='text-muted-foreground text-xs'>通常会在 30 分钟内完成。</p>}
     />
   );
 }

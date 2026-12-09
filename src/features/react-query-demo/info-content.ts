@@ -1,43 +1,40 @@
 import type { InfobarContent } from '@/components/ui/infobar';
 
 export const reactQueryInfoContent: InfobarContent = {
-  title: 'React Query Pattern',
+  title: '数据请求模式',
   sections: [
     {
-      title: 'Server Prefetch',
-      description:
-        'Data is prefetched on the server using getQueryClient().query(). The dehydrated state is passed to HydrationBoundary so the client starts with cached data — no loading spinners on first load.',
+      title: '服务端预取',
+      description: '服务端预先获取数据，通过 HydrationBoundary 传递缓存，减少首次加载时的等待。',
       links: [
         {
-          title: 'TanStack Query SSR Docs',
+          title: 'TanStack Query 服务端渲染文档',
           url: 'https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr'
         }
       ]
     },
     {
-      title: 'Query Options',
+      title: '查询配置',
       description:
-        'Query keys and fetch functions are defined in a shared queryOptions() object. This is reused across server prefetch and client hooks, keeping them in sync.',
+        '查询键和请求函数定义在共享配置中，由服务端预取与客户端查询共同使用，保持数据一致。',
       links: [
         {
-          title: 'queryOptions API',
+          title: '查询配置接口',
           url: 'https://tanstack.com/query/latest/docs/framework/react/reference/queryOptions'
         }
       ]
     },
     {
-      title: 'Suspense Query',
-      description:
-        'The client uses useSuspenseQuery() which integrates with React Suspense. Combined with server prefetch, data is available immediately — Suspense only shows the fallback on subsequent navigations if the cache is stale.',
+      title: '异步查询',
+      description: '客户端结合异步查询和服务端预取显示数据，仅在缓存过期、重新请求时显示加载状态。',
       links: []
     },
     {
-      title: 'Optimistic Mutations',
-      description:
-        'Mutations use onMutate to optimistically update the cache before the request completes. On error, the previous state is rolled back. On settle, the query is invalidated to refetch fresh data.',
+      title: '乐观更新',
+      description: '请求完成前先更新界面，失败时恢复原状态，完成后重新获取最新数据。',
       links: [
         {
-          title: 'Optimistic Updates Guide',
+          title: '乐观更新指南',
           url: 'https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates'
         }
       ]

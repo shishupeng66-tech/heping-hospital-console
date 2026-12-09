@@ -1,7 +1,7 @@
 import { MaintenanceState } from '@/components/status-states';
 
 export const metadata = {
-  title: 'Down for maintenance'
+  title: '系统维护中'
 };
 
 // Point your maintenance switch here (for example a redirect in proxy.ts behind an env flag).

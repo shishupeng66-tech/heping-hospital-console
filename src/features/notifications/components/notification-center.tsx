@@ -49,12 +49,12 @@ export function NotificationCenter() {
             {count > 9 ? '9+' : count}
           </span>
         )}
-        <span className='sr-only'>Notifications</span>
+        <span className='sr-only'>通知</span>
       </PopoverTrigger>
       <PopoverContent align='end' className='w-[calc(100vw-2rem)] p-0 sm:w-[380px]' sideOffset={8}>
         <div className='flex h-11 items-center justify-between border-b px-3'>
           <Link href='/dashboard/notifications' className='group flex items-center gap-1'>
-            <h4 className='text-sm font-semibold group-hover:underline'>Notifications</h4>
+            <h4 className='text-sm font-semibold group-hover:underline'>通知</h4>
             <Icons.chevronRight className='text-muted-foreground h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5' />
           </Link>
           <div className='flex items-center gap-2'>
@@ -70,7 +70,7 @@ export function NotificationCenter() {
                 className='text-muted-foreground h-auto px-2 py-1 text-xs'
                 onClick={markAllAsRead}
               >
-                Mark all as read
+                全部标为已读
               </Button>
             )}
           </div>
@@ -82,8 +82,8 @@ export function NotificationCenter() {
                 <EmptyMedia variant='icon'>
                   <Icons.notification />
                 </EmptyMedia>
-                <EmptyTitle>No notifications yet</EmptyTitle>
-                <EmptyDescription>We’ll let you know when something needs you.</EmptyDescription>
+                <EmptyTitle>暂无通知</EmptyTitle>
+                <EmptyDescription>需要你关注的消息会在这里显示。</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (

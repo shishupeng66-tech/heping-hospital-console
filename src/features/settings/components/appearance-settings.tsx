@@ -20,9 +20,9 @@ import { cn } from '@/lib/utils';
 import { SettingsSection } from './settings-section';
 
 const MODES = [
-  { value: 'light', label: 'Light', icon: Icons.sun },
-  { value: 'dark', label: 'Dark', icon: Icons.moon },
-  { value: 'system', label: 'System', icon: Icons.laptop }
+  { value: 'light', label: '浅色', icon: Icons.sun },
+  { value: 'dark', label: '深色', icon: Icons.moon },
+  { value: 'system', label: '跟随系统', icon: Icons.laptop }
 ] as const;
 
 // next-themes only knows the mode in the browser; render no selection on the server
@@ -44,15 +44,10 @@ export function AppearanceSettings() {
   const dark = mounted && resolvedTheme === 'dark';
 
   return (
-    <SettingsSection
-      title='Appearance'
-      description='Pick a theme and mode. Changes apply right away and are remembered on this device.'
-    >
+    <SettingsSection title='外观' description='选择主题与显示模式，修改立即生效并保存在本设备。'>
       <FieldSet>
-        <FieldLegend variant='label'>Theme</FieldLegend>
-        <FieldDescription>
-          Each card is drawn with that theme&apos;s own colors and fonts.
-        </FieldDescription>
+        <FieldLegend variant='label'>主题</FieldLegend>
+        <FieldDescription>每张卡片都使用对应主题的颜色和字体。</FieldDescription>
         <RadioGroup
           value={activeTheme}
           onValueChange={(value) => setActiveTheme(String(value))}
@@ -75,7 +70,7 @@ export function AppearanceSettings() {
       </FieldSet>
 
       <FieldSet>
-        <FieldLegend variant='label'>Mode</FieldLegend>
+        <FieldLegend variant='label'>显示模式</FieldLegend>
         <RadioGroup
           value={mounted ? (theme ?? 'system') : ''}
           onValueChange={(value) => setTheme(String(value))}
@@ -96,18 +91,16 @@ export function AppearanceSettings() {
       </FieldSet>
 
       <FieldSet>
-        <FieldLegend variant='label'>Sidebar</FieldLegend>
-        <FieldDescription>
-          How the sidebar starts on desktop. ⌘B toggles it any time.
-        </FieldDescription>
+        <FieldLegend variant='label'>侧边栏</FieldLegend>
+        <FieldDescription>设置桌面端侧边栏的默认状态，可随时按 ⌘B 切换。</FieldDescription>
         <RadioGroup
           value={open ? 'expanded' : 'collapsed'}
           onValueChange={(value) => setOpen(value === 'expanded')}
           className='grid-cols-2'
         >
           {[
-            { value: 'expanded', label: 'Expanded', hint: 'Icons and labels' },
-            { value: 'collapsed', label: 'Collapsed', hint: 'Icons only' }
+            { value: 'expanded', label: '展开', hint: '图标与文字' },
+            { value: 'collapsed', label: '收起', hint: '仅图标' }
           ].map((option) => (
             <FieldLabel key={option.value} htmlFor={`sidebar-${option.value}`}>
               <Field orientation='horizontal'>

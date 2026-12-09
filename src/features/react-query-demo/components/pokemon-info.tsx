@@ -26,10 +26,10 @@ export function PokemonInfo() {
       {/* Pokemon selector */}
       <Card>
         <CardHeader>
-          <CardTitle>Pick a Pokemon</CardTitle>
+          <CardTitle>选择宝可梦</CardTitle>
           <CardDescription>
-            Each selection triggers <code>useSuspenseQuery</code> — cached results are instant, new
-            fetches show the Suspense fallback.
+            每次选择都会触发 <code>useSuspenseQuery</code>{' '}
+            ：缓存中的结果立即显示，新请求会先显示加载状态。
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -62,7 +62,7 @@ export function PokemonInfo() {
             </div>
           </div>
           <CardDescription>
-            Height: {data.height / 10}m &middot; Weight: {data.weight / 10}kg
+            身高： {data.height / 10}米 · 体重： {data.weight / 10}千克
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -89,9 +89,7 @@ export function PokemonInfo() {
           </div>
         </CardContent>
         <CardFooter>
-          <p className='text-muted-foreground text-xs'>
-            Data from PokeAPI &middot; Prefetched on server, hydrated on client
-          </p>
+          <p className='text-muted-foreground text-xs'>数据来自 PokeAPI · 服务端预取，客户端恢复</p>
         </CardFooter>
       </Card>
     </div>

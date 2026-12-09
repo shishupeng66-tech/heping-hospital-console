@@ -1,4 +1,5 @@
 'use client';
+import { displayLabel } from '@/lib/locale';
 import { Badge } from '@/components/ui/badge';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import type { User } from '../../api/types';
@@ -12,7 +13,7 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
   {
     id: 'name',
     accessorFn: (row) => `${row.first_name} ${row.last_name}`,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Name' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='名称' />,
     cell: ({ row }) => (
       <div className='flex flex-col'>
         <span className='font-medium'>
@@ -22,8 +23,8 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
       </div>
     ),
     meta: {
-      label: 'Name',
-      placeholder: 'Search users...',
+      label: '名称',
+      placeholder: '搜索用户…',
       variant: 'text' as const,
       icon: Icons.text
     },
@@ -31,35 +32,35 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
   },
   {
     accessorKey: 'phone',
-    header: 'PHONE'
+    header: '电话'
   },
   {
     id: 'role',
     accessorKey: 'role',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Role' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='角色' />,
     cell: ({ cell }) => {
       return (
         <Badge variant='outline' className='capitalize'>
-          {cell.getValue<User['role']>()}
+          {displayLabel(cell.getValue<User['role']>())}
         </Badge>
       );
     },
     enableColumnFilter: true,
     meta: {
-      label: 'roles',
+      label: '角色',
       variant: 'multiSelect' as const,
       options: ROLE_OPTIONS
     }
   },
   {
     accessorKey: 'status',
-    header: 'STATUS',
+    header: '状态',
     cell: ({ cell }) => {
       const status = cell.getValue<User['status']>();
       const variant =
         status === 'Active' ? 'default' : status === 'Inactive' ? 'secondary' : 'outline';
-      return <Badge variant={variant}>{status}</Badge>;
+      return <Badge variant={variant}>{displayLabel(status)}</Badge>;
     }
   },
   {

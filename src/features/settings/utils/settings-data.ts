@@ -5,16 +5,16 @@ import * as z from 'zod';
 // data layer pattern this kit uses).
 
 export const profileSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(50),
+  name: z.string().trim().min(2, '姓名至少 2 个字符。').max(50),
   username: z
     .string()
     .trim()
-    .min(3, 'Username must be at least 3 characters.')
-    .max(24, 'Username must be at most 24 characters.')
-    .regex(/^[a-z0-9_]+$/, 'Use lowercase letters, numbers and underscores only.'),
-  email: z.email('Enter a valid email address.'),
-  bio: z.string().max(160, 'Bio must be at most 160 characters.'),
-  website: z.union([z.literal(''), z.url('Enter a full URL, starting with https://')])
+    .min(3, '用户名至少 3 个字符。')
+    .max(24, '用户名最多 24 个字符。')
+    .regex(/^[a-z0-9_]+$/, '仅支持小写字母、数字和下划线。'),
+  email: z.email('请输入有效的邮箱地址。'),
+  bio: z.string().max(160, '简介最多 160 个字符。'),
+  website: z.union([z.literal(''), z.url('请输入以 https:// 开头的完整网址')])
 });
 
 export type ProfileSettings = z.infer<typeof profileSchema>;
@@ -23,7 +23,7 @@ export const defaultProfile: ProfileSettings = {
   name: 'Demo User',
   username: 'demo_user',
   email: 'demo@example.com',
-  bio: 'Building dashboards with Next.js, shadcn/ui and TanStack.',
+  bio: '使用现代组件构建高效工作台。',
   website: 'https://example.com'
 };
 
@@ -31,43 +31,36 @@ export const defaultProfile: ProfileSettings = {
 export const TAKEN_USERNAMES = ['admin', 'root', 'support'];
 
 export const accountSchema = z.object({
-  language: z.string().min(1, 'Select a language.'),
-  timezone: z.string().min(1, 'Select a timezone.'),
-  dateFormat: z.string().min(1, 'Select a date format.')
+  language: z.string().min(1, '请选择语言。'),
+  timezone: z.string().min(1, '请选择时区。'),
+  dateFormat: z.string().min(1, '请选择日期格式。')
 });
 
 export type AccountSettings = z.infer<typeof accountSchema>;
 
 export const defaultAccount: AccountSettings = {
-  language: 'en',
-  timezone: 'America/New_York',
-  dateFormat: 'mdy'
+  language: 'zh-CN',
+  timezone: 'Asia/Shanghai',
+  dateFormat: 'ymd'
 };
 
-export const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Español' },
-  { value: 'fr', label: 'Français' },
-  { value: 'de', label: 'Deutsch' },
-  { value: 'pt', label: 'Português' },
-  { value: 'hi', label: 'हिन्दी' },
-  { value: 'ja', label: '日本語' }
-];
+export const LANGUAGES = [{ value: 'zh-CN', label: '简体中文' }];
 
 export const TIMEZONES = [
-  { value: 'America/Los_Angeles', label: 'Pacific Time (Los Angeles)' },
-  { value: 'America/Denver', label: 'Mountain Time (Denver)' },
-  { value: 'America/Chicago', label: 'Central Time (Chicago)' },
-  { value: 'America/New_York', label: 'Eastern Time (New York)' },
-  { value: 'America/Sao_Paulo', label: 'Brasília Time (São Paulo)' },
-  { value: 'Europe/London', label: 'Greenwich Mean Time (London)' },
-  { value: 'Europe/Berlin', label: 'Central European Time (Berlin)' },
-  { value: 'Africa/Nairobi', label: 'East Africa Time (Nairobi)' },
-  { value: 'Asia/Dubai', label: 'Gulf Standard Time (Dubai)' },
-  { value: 'Asia/Kolkata', label: 'India Standard Time (Kolkata)' },
-  { value: 'Asia/Singapore', label: 'Singapore Time' },
-  { value: 'Asia/Tokyo', label: 'Japan Standard Time (Tokyo)' },
-  { value: 'Australia/Sydney', label: 'Australian Eastern Time (Sydney)' }
+  { value: 'Asia/Shanghai', label: '北京时间（中国标准时间）' },
+  { value: 'America/Los_Angeles', label: '太平洋时间（洛杉矶）' },
+  { value: 'America/Denver', label: '山地时间（丹佛）' },
+  { value: 'America/Chicago', label: '中部时间（芝加哥）' },
+  { value: 'America/New_York', label: '东部时间（纽约）' },
+  { value: 'America/Sao_Paulo', label: '巴西利亚时间（圣保罗）' },
+  { value: 'Europe/London', label: '格林威治时间（伦敦）' },
+  { value: 'Europe/Berlin', label: '欧洲中部时间（柏林）' },
+  { value: 'Africa/Nairobi', label: '东非时间（内罗毕）' },
+  { value: 'Asia/Dubai', label: '海湾标准时间（迪拜）' },
+  { value: 'Asia/Kolkata', label: '印度标准时间（加尔各答）' },
+  { value: 'Asia/Singapore', label: '新加坡时间' },
+  { value: 'Asia/Tokyo', label: '日本标准时间（东京）' },
+  { value: 'Australia/Sydney', label: '澳大利亚东部时间（悉尼）' }
 ];
 
 export const DATE_FORMATS = [
@@ -77,7 +70,7 @@ export const DATE_FORMATS = [
 ];
 
 export const notificationsSchema = z.object({
-  notifyAbout: z.string().min(1, 'Choose what to be notified about.'),
+  notifyAbout: z.string().min(1, '请选择通知范围。'),
   productUpdates: z.boolean(),
   weeklyDigest: z.boolean(),
   securityAlerts: z.boolean(),
@@ -99,9 +92,9 @@ export const defaultNotifications: NotificationSettings = {
 };
 
 export const NOTIFY_ABOUT = [
-  { value: 'all', label: 'All new activity' },
-  { value: 'mentions', label: 'Direct messages and mentions' },
-  { value: 'none', label: 'Nothing' }
+  { value: 'all', label: '所有新动态' },
+  { value: 'mentions', label: '私信与提及' },
+  { value: 'none', label: '不接收通知' }
 ];
 
 /** Stand-in for a real API call. */

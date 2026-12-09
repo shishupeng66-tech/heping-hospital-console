@@ -31,31 +31,31 @@ import { cn } from '@/lib/utils';
 
 const revenueByRange = {
   '7d': [
-    { label: 'Mon', revenue: 1840 },
-    { label: 'Tue', revenue: 2310 },
-    { label: 'Wed', revenue: 1980 },
-    { label: 'Thu', revenue: 2760 },
-    { label: 'Fri', revenue: 3120 },
-    { label: 'Sat', revenue: 2540 },
-    { label: 'Sun', revenue: 2890 }
+    { label: '周一', revenue: 1840 },
+    { label: '周二', revenue: 2310 },
+    { label: '周三', revenue: 1980 },
+    { label: '周四', revenue: 2760 },
+    { label: '周五', revenue: 3120 },
+    { label: '周六', revenue: 2540 },
+    { label: '周日', revenue: 2890 }
   ],
   '30d': Array.from({ length: 30 }, (_, i) => ({
     label: `${i + 1}`,
     revenue: Math.round(1800 + Math.sin(i / 3) * 520 + i * 42 + ((i * 37) % 11) * 40)
   })),
   '12m': [
-    { label: 'Jan', revenue: 18200 },
-    { label: 'Feb', revenue: 21400 },
-    { label: 'Mar', revenue: 19800 },
-    { label: 'Apr', revenue: 24600 },
-    { label: 'May', revenue: 23100 },
-    { label: 'Jun', revenue: 27900 },
-    { label: 'Jul', revenue: 26300 },
-    { label: 'Aug', revenue: 31200 },
-    { label: 'Sep', revenue: 29800 },
-    { label: 'Oct', revenue: 34500 },
-    { label: 'Nov', revenue: 38100 },
-    { label: 'Dec', revenue: 41700 }
+    { label: '1 月', revenue: 18200 },
+    { label: '2 月', revenue: 21400 },
+    { label: '3 月', revenue: 19800 },
+    { label: '4 月', revenue: 24600 },
+    { label: '5 月', revenue: 23100 },
+    { label: '6 月', revenue: 27900 },
+    { label: '7 月', revenue: 26300 },
+    { label: '8 月', revenue: 31200 },
+    { label: '9 月', revenue: 29800 },
+    { label: '10 月', revenue: 34500 },
+    { label: '11 月', revenue: 38100 },
+    { label: '12 月', revenue: 41700 }
   ]
 };
 export type Range = keyof typeof revenueByRange;
@@ -69,52 +69,52 @@ const rangeTotals: Record<Range, { value: string; delta: number }> = {
 export const kpis = [
   {
     key: 'customers',
-    short: 'Customers',
-    label: 'New customers',
+    short: '客户',
+    label: '新增客户',
     value: '1,234',
     delta: -2.4,
-    hint: 'vs. last month',
+    hint: '较上月',
     icon: Icons.teams,
     spark: [42, 38, 45, 40, 36, 39, 34, 37, 33, 35, 31, 32]
   },
   {
     key: 'accounts',
-    short: 'Accounts',
-    label: 'Active accounts',
+    short: '账号',
+    label: '活跃账号',
     value: '45,678',
     delta: 12.5,
-    hint: 'vs. last month',
+    hint: '较上月',
     icon: Icons.user,
     spark: [20, 24, 23, 28, 30, 29, 34, 36, 35, 40, 43, 46]
   },
   {
     key: 'orders',
-    short: 'Orders',
-    label: 'Orders',
+    short: '订单',
+    label: '订单',
     value: '3,921',
     delta: 6.1,
-    hint: 'vs. last month',
+    hint: '较上月',
     icon: Icons.product,
     spark: [30, 32, 29, 35, 34, 38, 37, 41, 39, 43, 42, 45]
   },
   {
     key: 'conversion',
-    short: 'Conversion',
-    label: 'Conversion',
+    short: '转化率',
+    label: '转化率',
     value: '4.5%',
     delta: 0.8,
-    hint: 'vs. last month',
+    hint: '较上月',
     icon: Icons.trendingUp,
     spark: [3.1, 3.4, 3.3, 3.6, 3.8, 3.7, 3.9, 4.1, 4.0, 4.3, 4.4, 4.5]
   }
 ];
 
 const channels = [
-  { name: 'Organic search', value: 38, visitors: '12.4k' },
-  { name: 'Direct', value: 24, visitors: '7.8k' },
-  { name: 'Social', value: 18, visitors: '5.9k' },
-  { name: 'Referral', value: 12, visitors: '3.9k' },
-  { name: 'Email', value: 8, visitors: '2.6k' }
+  { name: '自然搜索', value: 38, visitors: '12.4k' },
+  { name: '直接访问', value: 24, visitors: '7.8k' },
+  { name: '社交平台', value: 18, visitors: '5.9k' },
+  { name: '外部引荐', value: 12, visitors: '3.9k' },
+  { name: '邮箱', value: 8, visitors: '2.6k' }
 ];
 
 const devices = [
@@ -123,24 +123,24 @@ const devices = [
   { device: 'tablet', visitors: 1210, fill: 'var(--color-tablet)' }
 ];
 const deviceConfig = {
-  visitors: { label: 'Visitors' },
-  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
-  tablet: { label: 'Tablet', color: 'var(--chart-3)' }
+  visitors: { label: '访客' },
+  desktop: { label: '电脑端', color: 'var(--chart-1)' },
+  mobile: { label: '手机端', color: 'var(--chart-2)' },
+  tablet: { label: '平板端', color: 'var(--chart-3)' }
 } satisfies ChartConfig;
 
 const weekly = [
-  { day: 'Mon', new: 120, returning: 210 },
-  { day: 'Tue', new: 160, returning: 240 },
-  { day: 'Wed', new: 140, returning: 220 },
-  { day: 'Thu', new: 190, returning: 280 },
-  { day: 'Fri', new: 230, returning: 300 },
-  { day: 'Sat', new: 170, returning: 190 },
-  { day: 'Sun', new: 150, returning: 180 }
+  { day: '周一', new: 120, returning: 210 },
+  { day: '周二', new: 160, returning: 240 },
+  { day: '周三', new: 140, returning: 220 },
+  { day: '周四', new: 190, returning: 280 },
+  { day: '周五', new: 230, returning: 300 },
+  { day: '周六', new: 170, returning: 190 },
+  { day: '周日', new: 150, returning: 180 }
 ];
 const weeklyConfig = {
-  new: { label: 'New', color: 'var(--chart-1)' },
-  returning: { label: 'Returning', color: 'var(--chart-2)' }
+  new: { label: '新访客', color: 'var(--chart-1)' },
+  returning: { label: '回访访客', color: 'var(--chart-2)' }
 } satisfies ChartConfig;
 
 const sales = [
@@ -152,17 +152,17 @@ const sales = [
 ];
 
 const activity = [
-  { icon: Icons.creditCard, text: 'Payout of $12,400 sent', time: '2m ago' },
-  { icon: Icons.teams, text: '18 new team invites accepted', time: '1h ago' },
-  { icon: Icons.product, text: 'Low stock: Wireless Headphones', time: '3h ago' },
-  { icon: Icons.badgeCheck, text: 'Quarterly report published', time: 'Yesterday' }
+  { icon: Icons.creditCard, text: '已支付 12,400 美元', time: '2 分钟前' },
+  { icon: Icons.teams, text: '18 位成员已接受团队邀请', time: '1 小时前' },
+  { icon: Icons.product, text: '库存不足：无线耳机', time: '3 小时前' },
+  { icon: Icons.badgeCheck, text: '季度报告已发布', time: '昨天' }
 ];
 
 const topProducts = [
-  { name: 'Wireless Headphones', sold: 1204, share: 86 },
-  { name: 'Smart Watch S2', sold: 932, share: 67 },
-  { name: 'Ergo Desk Chair', sold: 611, share: 44 },
-  { name: 'USB-C Dock', sold: 408, share: 29 }
+  { name: '无线耳机', sold: 1204, share: 86 },
+  { name: 'S2 智能手表', sold: 932, share: 67 },
+  { name: '人体工学办公椅', sold: 611, share: 44 },
+  { name: 'USB-C 扩展坞', sold: 408, share: 29 }
 ];
 
 const initials = (name: string) =>
@@ -206,7 +206,7 @@ export function IconChip({
   );
 }
 
-const sparkConfig = { v: { label: 'Value', color: 'var(--chart-1)' } } satisfies ChartConfig;
+const sparkConfig = { v: { label: '数值', color: 'var(--chart-1)' } } satisfies ChartConfig;
 
 export function Sparkline({
   data,
@@ -258,7 +258,7 @@ export function Sparkline({
 }
 
 const revenueConfig = {
-  revenue: { label: 'Revenue', color: 'var(--chart-1)' }
+  revenue: { label: '收入', color: 'var(--chart-1)' }
 } satisfies ChartConfig;
 
 export function RangeToggle({
@@ -279,9 +279,9 @@ export function RangeToggle({
       onValueChange={(next) => next[0] && onChange(next[0] as Range)}
       className={className}
     >
-      <ToggleGroupItem value='7d'>7D</ToggleGroupItem>
-      <ToggleGroupItem value='30d'>30D</ToggleGroupItem>
-      <ToggleGroupItem value='12m'>12M</ToggleGroupItem>
+      <ToggleGroupItem value='7d'>7 天</ToggleGroupItem>
+      <ToggleGroupItem value='30d'>30 天</ToggleGroupItem>
+      <ToggleGroupItem value='12m'>12 个月</ToggleGroupItem>
     </ToggleGroup>
   );
 }
@@ -337,7 +337,7 @@ export function RevenuePanel({
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex flex-col gap-1'>
-          <span className='text-muted-foreground text-sm'>Total revenue</span>
+          <span className='text-muted-foreground text-sm'>总收入</span>
           <div className='flex flex-wrap items-center gap-2'>
             <span
               className={cn(
@@ -361,7 +361,7 @@ export function GoalRing({ value, className }: { value: number; className?: stri
   return (
     <div className={cn('relative mx-auto aspect-square w-full max-w-40', className)}>
       <ChartContainer
-        config={{ goal: { label: 'Goal', color: 'var(--chart-1)' } }}
+        config={{ goal: { label: '目标', color: 'var(--chart-1)' } }}
         className='aspect-square w-full'
       >
         <RadialBarChart
@@ -377,7 +377,7 @@ export function GoalRing({ value, className }: { value: number; className?: stri
       </ChartContainer>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
         <span className='text-2xl font-semibold tabular-nums'>{value}%</span>
-        <span className='text-muted-foreground text-xs'>of target</span>
+        <span className='text-muted-foreground text-xs'>目标完成度</span>
       </div>
     </div>
   );

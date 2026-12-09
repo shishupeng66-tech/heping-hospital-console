@@ -286,16 +286,16 @@ function NavUser() {
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
                 <Icons.account />
-                Profile
+                个人资料
               </DropdownMenuItem>
 
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
-                Notifications
+                通知
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
                 <Icons.settings />
-                Settings
+                设置
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
@@ -307,7 +307,7 @@ function NavUser() {
                 }}
               >
                 <Icons.logout aria-hidden />
-                Sign out
+                退出登录
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

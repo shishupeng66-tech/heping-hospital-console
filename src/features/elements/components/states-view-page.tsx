@@ -31,40 +31,40 @@ import { cn } from '@/lib/utils';
 
 const PAGES = [
   {
-    title: 'Not found',
+    title: '页面不存在',
     file: 'app/not-found.tsx, app/dashboard/not-found.tsx',
     href: '/dashboard/this-page-does-not-exist',
     state: <NotFoundState />
   },
   {
-    title: 'Something went wrong',
+    title: '出现了问题',
     file: 'app/dashboard/error.tsx, app/error.tsx',
     state: <ErrorState digest='4183057621' onRetry={() => toast.info('Retrying…')} />
   },
   {
-    title: 'Access restricted',
+    title: '访问受限',
     file: 'PageContainer access={false}',
     state: <ForbiddenState />
   },
   {
-    title: 'Maintenance',
+    title: '维护中',
     file: 'app/maintenance/page.tsx',
     href: '/maintenance',
     state: <MaintenanceState />
   }
 ];
 
-const demo = () => toast.info('Demo action');
+const demo = () => toast.info('演示操作');
 
 export default function StatesViewPage() {
   return (
     <PageContainer
-      pageTitle='Error & Empty States'
-      pageDescription='The full-page states and empty states used across the dashboard. Built on shadcn’s Empty component.'
+      pageTitle='错误与空状态'
+      pageDescription='查看工作台使用的错误页面与空状态示例。'
     >
       <div className='flex flex-col gap-10'>
         <section className='flex flex-col gap-4'>
-          <h3 className='text-lg font-medium'>Full-page states</h3>
+          <h3 className='text-lg font-medium'>完整页面状态</h3>
           <div className='grid gap-4 lg:grid-cols-2'>
             {PAGES.map((page) => (
               <Card key={page.title}>
@@ -77,7 +77,7 @@ export default function StatesViewPage() {
                         href={page.href}
                         className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
                       >
-                        Open page
+                        打开页面
                         <Icons.externalLink />
                       </Link>
                     </CardAction>
@@ -92,26 +92,24 @@ export default function StatesViewPage() {
         </section>
 
         <section className='flex flex-col gap-4'>
-          <h3 className='text-lg font-medium'>Empty states</h3>
+          <h3 className='text-lg font-medium'>空状态</h3>
           <div className='grid gap-4 md:grid-cols-2'>
             <Empty className='border'>
               <EmptyHeader>
                 <EmptyMedia variant='icon'>
                   <Icons.product />
                 </EmptyMedia>
-                <EmptyTitle>No products yet</EmptyTitle>
-                <EmptyDescription>
-                  Add your first product to start tracking inventory and sales.
-                </EmptyDescription>
+                <EmptyTitle>暂无产品</EmptyTitle>
+                <EmptyDescription>添加第一个产品，开始管理库存和销售。</EmptyDescription>
               </EmptyHeader>
               <EmptyContent className='flex-row justify-center'>
                 <Link href='/dashboard/product/new' className={cn(buttonVariants({ size: 'sm' }))}>
                   <Icons.add />
-                  Add product
+                  新增产品
                 </Link>
                 <Button variant='outline' size='sm' onClick={demo}>
                   <Icons.upload />
-                  Import CSV
+                  导入 CSV
                 </Button>
               </EmptyContent>
             </Empty>
@@ -121,14 +119,12 @@ export default function StatesViewPage() {
                 <EmptyMedia variant='icon'>
                   <Icons.search />
                 </EmptyMedia>
-                <EmptyTitle>No results for “wireless”</EmptyTitle>
-                <EmptyDescription>
-                  Try a different keyword, or clear the filters to see everything.
-                </EmptyDescription>
+                <EmptyTitle>未找到“无线”相关结果</EmptyTitle>
+                <EmptyDescription>请尝试其他关键词，或清除筛选查看全部内容。</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button variant='outline' size='sm' onClick={demo}>
-                  Clear filters
+                  清除筛选
                 </Button>
               </EmptyContent>
             </Empty>
@@ -138,15 +134,15 @@ export default function StatesViewPage() {
                 <EmptyMedia variant='icon'>
                   <Icons.checks />
                 </EmptyMedia>
-                <EmptyTitle>You’re all caught up</EmptyTitle>
-                <EmptyDescription>No open tasks assigned to you. Enjoy the quiet.</EmptyDescription>
+                <EmptyTitle>所有事项均已处理</EmptyTitle>
+                <EmptyDescription>目前没有待处理的任务。</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Link
                   href='/dashboard/kanban'
                   className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
                 >
-                  Open the board
+                  打开任务看板
                   <Icons.arrowRight />
                 </Link>
               </EmptyContent>
@@ -157,15 +153,13 @@ export default function StatesViewPage() {
                 <EmptyMedia variant='icon'>
                   <Icons.teams />
                 </EmptyMedia>
-                <EmptyTitle>Invite your team</EmptyTitle>
-                <EmptyDescription>
-                  Workspaces work best together. Invite people to share projects and dashboards.
-                </EmptyDescription>
+                <EmptyTitle>邀请团队成员</EmptyTitle>
+                <EmptyDescription>邀请成员一起协作，共享项目与工作台。</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button size='sm' onClick={demo}>
                   <Icons.send />
-                  Send invites
+                  发送邀请
                 </Button>
               </EmptyContent>
             </Empty>

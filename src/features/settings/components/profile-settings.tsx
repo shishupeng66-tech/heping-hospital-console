@@ -36,12 +36,12 @@ export function ProfileSettings() {
     onSubmit: async ({ value, formApi }) => {
       const saved = await saveSettings(value);
       formApi.reset(saved);
-      toast.success('Profile updated');
+      toast.success('个人资料已更新');
     }
   });
 
   return (
-    <SettingsSection title='Profile' description='This is how others will see you on the site.'>
+    <SettingsSection title='个人资料' description='其他人将看到以下个人资料。'>
       <form.Subscribe selector={(state) => state.values.name}>
         {(name) => <AvatarPicker name={name} />}
       </form.Subscribe>
@@ -56,7 +56,7 @@ export function ProfileSettings() {
         <FieldGroup>
           <form.AppField
             name='name'
-            children={(field) => <field.TextField label='Name' required autoComplete='name' />}
+            children={(field) => <field.TextField label='名称' required autoComplete='name' />}
           />
           <form.AppField
             name='username'
@@ -65,16 +65,16 @@ export function ProfileSettings() {
               onChangeAsync: async ({ value }) => {
                 await new Promise((resolve) => setTimeout(resolve, 300));
                 return TAKEN_USERNAMES.includes(value.trim().toLowerCase())
-                  ? { message: 'That username is taken.' }
+                  ? { message: '该用户名已被占用。' }
                   : undefined;
               }
             }}
             children={(field) => (
               <field.TextField
-                label='Username'
+                label='用户名'
                 required
                 autoComplete='username'
-                description={`Your public handle. Try “${TAKEN_USERNAMES[0]}” to see a taken name.`}
+                description={`公开显示的用户名。输入“${TAKEN_USERNAMES[0]}”可查看用户名占用提示。`}
               />
             )}
           />
@@ -82,11 +82,11 @@ export function ProfileSettings() {
             name='email'
             children={(field) => (
               <field.TextField
-                label='Email'
+                label='邮箱'
                 type='email'
                 required
                 autoComplete='email'
-                description='Used for sign-in and account notices. Never shown publicly.'
+                description='用于此演示表单的账号通知，不会公开显示。'
               />
             )}
           />
@@ -94,26 +94,21 @@ export function ProfileSettings() {
             name='bio'
             children={(field) => (
               <field.TextareaField
-                label='Bio'
+                label='个人简介'
                 maxLength={160}
                 showCount
-                placeholder='Tell people a little about yourself'
+                placeholder='简单介绍一下自己'
               />
             )}
           />
           <form.AppField
             name='website'
             children={(field) => (
-              <field.TextField
-                label='Website'
-                type='url'
-                autoComplete='url'
-                placeholder='https://'
-              />
+              <field.TextField label='网站' type='url' autoComplete='url' placeholder='https://' />
             )}
           />
           <form.AppForm>
-            <SettingsFormActions label='Update profile' />
+            <SettingsFormActions label='更新资料' />
           </form.AppForm>
         </FieldGroup>
       </form>
@@ -142,15 +137,15 @@ function AvatarPicker({ name }: { name: string }) {
         <div className='flex flex-wrap gap-2'>
           <Button type='button' variant='outline' size='sm' onClick={() => input.current?.click()}>
             <Icons.upload />
-            Upload photo
+            上传头像
           </Button>
           {preview && (
             <Button type='button' variant='ghost' size='sm' onClick={() => setPreview(null)}>
-              Remove
+              移除
             </Button>
           )}
         </div>
-        <p className='text-muted-foreground text-xs'>PNG or JPG, up to 2 MB.</p>
+        <p className='text-muted-foreground text-xs'>支持 PNG 或 JPG，最大 2 MB。</p>
       </div>
       <input
         ref={input}
@@ -158,17 +153,17 @@ function AvatarPicker({ name }: { name: string }) {
         accept='image/png,image/jpeg'
         className='sr-only'
         tabIndex={-1}
-        aria-label='Upload photo'
+        aria-label='上传头像'
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
           if (!file) return;
           if (file.size > MAX_AVATAR_BYTES) {
-            toast.error('That image is over 2 MB.');
+            toast.error('图片大小超过 2 MB。');
             return;
           }
           setPreview(URL.createObjectURL(file));
-          toast.success('Photo updated');
+          toast.success('头像已更新');
         }}
       />
     </div>

@@ -3,10 +3,7 @@ import { SettingsNav } from '@/features/settings/components/settings-nav';
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <PageContainer
-      pageTitle='Settings'
-      pageDescription='Manage your profile, account and preferences.'
-    >
+    <PageContainer pageTitle='设置' pageDescription='管理个人资料、账号和偏好设置。'>
       <div className='flex flex-col gap-6 lg:flex-row lg:gap-10'>
         <aside className='shrink-0 lg:w-48'>
           <SettingsNav />

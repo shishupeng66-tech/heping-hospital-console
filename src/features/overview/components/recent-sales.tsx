@@ -17,11 +17,11 @@ export function RecentSales() {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Recent sales</CardTitle>
-        <CardDescription>265 sales this month</CardDescription>
+        <CardTitle>近期销售</CardTitle>
+        <CardDescription>本月完成 265 笔销售</CardDescription>
         <CardAction>
           <Button variant='ghost' size='sm'>
-            View all
+            查看全部
             <Icons.arrowRight />
           </Button>
         </CardAction>

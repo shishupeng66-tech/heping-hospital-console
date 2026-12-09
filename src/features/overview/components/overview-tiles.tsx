@@ -73,13 +73,13 @@ export function GoalTile() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Quarterly goal</CardTitle>
-        <CardDescription>$250k target</CardDescription>
+        <CardTitle>季度目标</CardTitle>
+        <CardDescription>目标：25 万美元</CardDescription>
       </CardHeader>
       <CardContent className='flex items-center gap-4'>
         <GoalRing value={72} className='max-w-24' />
         <p className='text-muted-foreground text-sm'>
-          <span className='text-foreground font-medium'>$180k</span> booked, 24 days left.
+          <span className='text-foreground font-medium'>18 万美元</span> 已完成，剩余 24 天。
         </p>
       </CardContent>
     </Card>
@@ -90,8 +90,8 @@ export function ChannelsTile({ className }: { className?: string }) {
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>Traffic by channel</CardTitle>
-        <CardDescription>Last 30 days</CardDescription>
+        <CardTitle>各渠道流量</CardTitle>
+        <CardDescription>近 30 天</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
         <ChannelBars />
@@ -104,8 +104,8 @@ export function ActivityTile() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Activity</CardTitle>
-        <CardDescription>Last 24 hours</CardDescription>
+        <CardTitle>动态</CardTitle>
+        <CardDescription>近 24 小时</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
         <ActivityFeed />
@@ -118,8 +118,8 @@ export function TopProductsTile() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Top products</CardTitle>
-        <CardDescription>Units sold this month</CardDescription>
+        <CardTitle>热销产品</CardTitle>
+        <CardDescription>本月销量</CardDescription>
       </CardHeader>
       <CardContent>
         <TopProducts />

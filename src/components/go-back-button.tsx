@@ -8,7 +8,7 @@ export function GoBackButton({ variant = 'outline' }: { variant?: 'outline' | 'g
   return (
     <Button variant={variant} onClick={() => window.history.back()}>
       <Icons.chevronLeft />
-      Go back
+      返回
     </Button>
   );
 }

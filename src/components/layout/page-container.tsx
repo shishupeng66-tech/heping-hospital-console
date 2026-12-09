@@ -7,7 +7,7 @@ function PageSkeleton() {
   return (
     <div
       role='status'
-      aria-label='Loading page'
+      aria-label='正在加载页面'
       className='flex flex-1 animate-pulse flex-col gap-4'
     >
       <div className='flex flex-col gap-2'>

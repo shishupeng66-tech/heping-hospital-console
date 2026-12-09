@@ -1,3 +1,4 @@
+import '@/lib/validation-locale';
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
         url: '/shadcn-dashboard.png',
         width: 3200,
         height: 1600,
-        alt: 'Shadcn Dashboard overview page'
+        alt: '和平医院中控台总览'
       }
     ]
   },

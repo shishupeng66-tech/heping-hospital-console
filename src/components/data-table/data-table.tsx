@@ -187,7 +187,7 @@ function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TDat
                 colSpan={table.getVisibleLeafColumns().length || 1}
                 className='h-24 text-center'
               >
-                No results.
+                暂无数据。
               </TableCell>
             </TableRow>
           </TableBody>

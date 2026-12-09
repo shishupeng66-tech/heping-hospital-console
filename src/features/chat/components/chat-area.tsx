@@ -71,7 +71,7 @@ export function ChatArea({
             ref={messagesContainerRef}
             className='[&::-webkit-scrollbar-thumb]:bg-muted relative min-h-0 flex-1 space-y-3 overflow-y-auto pr-2 sm:space-y-4 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full'
             aria-live='off'
-            aria-label={'Message thread with ' + conversation.name}
+            aria-label={'与以下联系人的会话：' + conversation.name}
           >
             <AnimatePresence initial={false}>
               {conversation.messages.map((message) => (

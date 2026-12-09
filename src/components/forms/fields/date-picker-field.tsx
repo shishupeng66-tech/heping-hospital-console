@@ -1,7 +1,8 @@
 'use client';
+import { zhCN } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar } from '@/components/calendar';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Icons } from '@/components/icons';
@@ -15,7 +16,7 @@ export function DatePickerField({
   label,
   description,
   required,
-  placeholder = 'Pick a date',
+  placeholder = '选择日期',
   disabledDates
 }: BaseFieldProps & {
   placeholder?: string;
@@ -48,7 +49,11 @@ export function DatePickerField({
           }
         >
           <Icons.calendar className='mr-2 h-4 w-4' />
-          {field.state.value ? format(field.state.value, 'PPP') : <span>{placeholder}</span>}
+          {field.state.value ? (
+            format(field.state.value, 'PPP', { locale: zhCN })
+          ) : (
+            <span>{placeholder}</span>
+          )}
         </PopoverTrigger>
         <PopoverContent className='w-auto p-0' align='start'>
           <Calendar
@@ -71,7 +76,7 @@ export function DateRangeField({
   label,
   description,
   required,
-  placeholder = 'Pick a date range'
+  placeholder = '选择日期范围'
 }: BaseFieldProps & { placeholder?: string }) {
   const field = useFieldContext<DateRange | undefined>();
   const isInvalid = useFieldInvalid();
@@ -103,10 +108,11 @@ export function DateRangeField({
           {range?.from ? (
             range.to ? (
               <>
-                {format(range.from, 'LLL dd, y')} - {format(range.to, 'LLL dd, y')}
+                {format(range.from, 'yyyy年M月d日', { locale: zhCN })} -{' '}
+                {format(range.to, 'yyyy年M月d日', { locale: zhCN })}
               </>
             ) : (
-              format(range.from, 'LLL dd, y')
+              format(range.from, 'yyyy年M月d日', { locale: zhCN })
             )
           ) : (
             <span>{placeholder}</span>

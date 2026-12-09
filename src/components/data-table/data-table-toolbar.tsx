@@ -48,13 +48,13 @@ export function DataTableToolbar<TData extends RowData>({
           {(isFiltered) =>
             isFiltered && (
               <Button
-                aria-label='Reset filters'
+                aria-label='重置筛选'
                 variant='outline'
                 className='border-dashed'
                 onClick={onReset}
               >
                 <IconX />
-                Reset
+                重置
               </Button>
             )
           }

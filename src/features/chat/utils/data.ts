@@ -4,7 +4,7 @@ export const initialConversations: Conversation[] = [
   {
     id: 'billing-issue',
     name: 'Alex from Support',
-    title: 'Billing Issue #4821',
+    title: '账单问题 #4821',
     status: 'online',
     unread: 2,
     initials: 'AS',
@@ -13,39 +13,35 @@ export const initialConversations: Conversation[] = [
         id: 'billing-1',
         sender: 'contact',
         author: 'Alex',
-        text: "Hi there! I can see you were charged twice for the Pro plan this month. I've already initiated a refund for the duplicate charge.",
+        text: '你好，我发现本月专业版套餐重复扣费，已经为重复款项发起退款。',
         timestamp: '10:02'
       },
       {
         id: 'billing-2',
         sender: 'user',
-        author: 'You',
-        text: 'Thanks for catching that. How long will the refund take to process?',
+        author: '你',
+        text: '谢谢提醒，退款大概需要多久？',
         timestamp: '10:05'
       },
       {
         id: 'billing-3',
         sender: 'contact',
         author: 'Alex',
-        text: 'Typically 3-5 business days depending on your bank. You should see a pending credit within 24 hours though. Is there anything else I can help with?',
+        text: '通常需要 3–5 个工作日，具体以银行处理为准。预计 24 小时内会显示待入账记录，还有其他需要帮助的吗？',
         timestamp: '10:08'
       }
     ],
-    quickReplies: [
-      "That's perfect, thank you!",
-      'Can I get a receipt for the refund?',
-      'I also have a question about upgrading.'
-    ],
+    quickReplies: ['太好了，谢谢！', '可以提供退款凭证吗？', '我还想了解一下升级方案。'],
     autoReplies: [
-      "You're welcome! I've also applied a 10% discount on your next billing cycle as an apology for the inconvenience.",
-      'Absolutely — I just emailed the refund confirmation to your registered address.',
-      "Of course! I'd be happy to walk you through the available plans."
+      '不客气！为补偿此次不便，下一账期还将享受九折优惠。',
+      '可以，退款确认已发送至登记邮箱。',
+      '当然，我可以为你介绍可选套餐。'
     ]
   },
   {
     id: 'api-integration',
     name: 'Priya from Engineering',
-    title: 'API Integration Help',
+    title: '接口接入帮助',
     status: 'online',
     unread: 0,
     initials: 'PE',
@@ -53,47 +49,43 @@ export const initialConversations: Conversation[] = [
       {
         id: 'api-1',
         sender: 'user',
-        author: 'You',
-        text: "I'm getting a 429 rate limit error when calling the /api/products endpoint. We're only making about 50 requests per minute.",
+        author: '你',
+        text: '调用 /api/products 接口时收到 429 限流错误，但每分钟只有大约 50 次请求。',
         timestamp: '09:15'
       },
       {
         id: 'api-2',
         sender: 'contact',
         author: 'Priya',
-        text: "I checked your API key — it's on the Starter tier which has a 30 req/min limit. You'll need the Growth plan for 200 req/min. Would you like me to upgrade it?",
+        text: '当前接口密钥属于入门套餐，每分钟限制 30 次请求。成长套餐支持每分钟 200 次，是否需要升级？',
         timestamp: '09:18'
       },
       {
         id: 'api-3',
         sender: 'user',
-        author: 'You',
-        text: 'Yes please. Also, is there a way to implement retry logic that respects the Retry-After header?',
+        author: '你',
+        text: '需要，谢谢。另外，如何根据 Retry-After 响应头进行重试？',
         timestamp: '09:22'
       },
       {
         id: 'api-4',
         sender: 'contact',
         author: 'Priya',
-        text: "Great question — our SDK handles this automatically if you enable `autoRetry: true` in the config. I'll send you a code snippet.",
+        text: '在配置中启用 autoRetry: true，SDK 就能自动处理。我会发你一段代码示例。',
         timestamp: '09:25'
       }
     ],
-    quickReplies: [
-      'That would be very helpful.',
-      'Can you also share the rate limit docs?',
-      "We're also seeing timeouts on the webhook endpoint."
-    ],
+    quickReplies: ['那就太好了。', '也请发我限流说明文档。', '回调接口也出现了超时。'],
     autoReplies: [
-      "Here's the code snippet — just add `autoRetry: true` and `maxRetries: 3` to your client config.",
-      "Sure! I've shared the rate limiting guide in your inbox. It covers burst limits too.",
-      "Let me check the webhook logs for your account. Can you share the endpoint URL you're using?"
+      '代码示例：在客户端配置中添加 autoRetry: true 和 maxRetries: 3。',
+      '已发送限流指南，其中也包含突发请求限制的说明。',
+      '我来检查回调日志，请提供正在使用的接口地址。'
     ]
   },
   {
     id: 'account-access',
     name: 'Jordan from Security',
-    title: 'Account Access Request',
+    title: '账号访问问题',
     status: 'offline',
     unread: 1,
     initials: 'JS',
@@ -102,26 +94,26 @@ export const initialConversations: Conversation[] = [
         id: 'access-1',
         sender: 'contact',
         author: 'Jordan',
-        text: "We noticed a login attempt from an unrecognized device in São Paulo. Was this you? We've temporarily locked the session as a precaution.",
-        timestamp: 'Yesterday'
+        text: '我们检测到来自圣保罗陌生设备的登录尝试，是你本人操作吗？相关会话已暂时锁定。',
+        timestamp: '昨天'
       },
       {
         id: 'access-2',
         sender: 'user',
-        author: 'You',
-        text: "No, that wasn't me. I'm based in New York. Can you revoke that session and enable 2FA on my account?",
-        timestamp: 'Yesterday'
+        author: '你',
+        text: '不是我，我在纽约。请撤销该会话，并为账号启用双重验证。',
+        timestamp: '昨天'
       }
     ],
     quickReplies: [
-      'Can I also see a list of all active sessions?',
-      'Please reset my password as well.',
-      'Has any data been accessed from that session?'
+      '还可以查看当前所有活跃会话吗？',
+      '也请帮我重置密码。',
+      '该会话是否访问过任何数据？'
     ],
     autoReplies: [
-      "I've revoked all sessions except your current one and enabled 2FA. You'll get an email with the setup QR code.",
-      "Done — you'll receive a password reset link shortly. Make sure to use a unique password.",
-      'No data was accessed — the session was blocked before any API calls were made. Your account is secure.'
+      '除当前会话外的其他会话均已撤销，并已启用双重验证。设置二维码将通过邮件发送。',
+      '已处理，你将很快收到密码重置链接，请使用独立密码。',
+      '没有数据被访问，该会话在发起接口调用前已被阻止。'
     ]
   }
 ];

@@ -149,7 +149,7 @@ const coordinateGetter: KeyboardCoordinateGetter = (event, { context }) => {
   return undefined;
 };
 
-const ROOT_NAME = 'Kanban';
+const ROOT_NAME = '任务看板';
 const BOARD_NAME = 'KanbanBoard';
 const COLUMN_NAME = 'KanbanColumn';
 const COLUMN_HANDLE_NAME = 'KanbanColumnHandle';
@@ -451,7 +451,7 @@ function Kanban<T>(props: KanbanProps<T>) {
     () => ({
       onDragStart({ active }) {
         const isColumn = active.id in value;
-        const itemType = isColumn ? 'column' : 'item';
+        const itemType = isColumn ? '列' : '任务';
         const position = isColumn
           ? Object.keys(value).indexOf(active.id as string) + 1
           : (() => {
@@ -466,13 +466,13 @@ function Kanban<T>(props: KanbanProps<T>) {
               return column ? (value[column]?.length ?? 0) : 0;
             })();
 
-        return `Picked up ${itemType} at position ${position} of ${total}`;
+        return `已选中${itemType}，当前位置 ${position}，共 ${total} 项`;
       },
       onDragOver({ active, over }) {
         if (!over) return;
 
         const isColumn = active.id in value;
-        const itemType = isColumn ? 'column' : 'item';
+        const itemType = isColumn ? '列' : '任务';
         const position = isColumn
           ? Object.keys(value).indexOf(over.id as string) + 1
           : (() => {
@@ -491,20 +491,20 @@ function Kanban<T>(props: KanbanProps<T>) {
         const activeColumn = getColumn(active.id);
 
         if (isColumn) {
-          return `${itemType} is now at position ${position} of ${total}`;
+          return `${itemType}已移动到第 ${position} 项，共 ${total} 项`;
         }
 
         if (activeColumn !== overColumn) {
-          return `${itemType} is now at position ${position} of ${total} in ${overColumn}`;
+          return `${itemType}已移动到列 ${overColumn} 的第 ${position} 项，共 ${total} 项`;
         }
 
-        return `${itemType} is now at position ${position} of ${total}`;
+        return `${itemType}已移动到第 ${position} 项，共 ${total} 项`;
       },
       onDragEnd({ active, over }) {
         if (!over) return;
 
         const isColumn = active.id in value;
-        const itemType = isColumn ? 'column' : 'item';
+        const itemType = isColumn ? '列' : '任务';
         const position = isColumn
           ? Object.keys(value).indexOf(over.id as string) + 1
           : (() => {
@@ -523,19 +523,19 @@ function Kanban<T>(props: KanbanProps<T>) {
         const activeColumn = getColumn(active.id);
 
         if (isColumn) {
-          return `${itemType} was dropped at position ${position} of ${total}`;
+          return `${itemType}已放置到第 ${position} 项，共 ${total} 项`;
         }
 
         if (activeColumn !== overColumn) {
-          return `${itemType} was dropped at position ${position} of ${total} in ${overColumn}`;
+          return `${itemType}已放置到列 ${overColumn} 的第 ${position} 项，共 ${total} 项`;
         }
 
-        return `${itemType} was dropped at position ${position} of ${total}`;
+        return `${itemType}已放置到第 ${position} 项，共 ${total} 项`;
       },
       onDragCancel({ active }) {
         const isColumn = active.id in value;
-        const itemType = isColumn ? 'column' : 'item';
-        return `Dragging was cancelled. ${itemType} was dropped.`;
+        const itemType = isColumn ? '列' : '任务';
+        return `拖放已取消，${itemType}已放下。`;
       }
     }),
     [value, getColumn, getItemValue]
@@ -577,9 +577,9 @@ function Kanban<T>(props: KanbanProps<T>) {
           announcements,
           screenReaderInstructions: {
             draggable: `
-            To pick up a kanban item or column, press space or enter.
-            While dragging, use the arrow keys to move the item.
-            Press space or enter again to drop the item in its new position, or press escape to cancel.
+            按空格或回车选中任务或列。
+            拖动时使用方向键移动。
+            再次按空格或回车放下，按 Esc 取消。
           `
           },
           ...accessibility

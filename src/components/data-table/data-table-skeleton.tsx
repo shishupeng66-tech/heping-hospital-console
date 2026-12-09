@@ -45,7 +45,7 @@ export function DataTableSkeleton({
       className={cn('flex flex-1 flex-col space-y-4', className)}
       {...props}
     >
-      <span className='sr-only'>Loading table…</span>
+      <span className='sr-only'>正在加载表格…</span>
       <div
         aria-hidden='true'
         className='flex w-full items-center justify-between gap-2 overflow-auto p-1'

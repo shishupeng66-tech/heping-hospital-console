@@ -79,7 +79,7 @@ const fakeUsersStore = {
 
     return {
       success: true,
-      message: 'User created successfully',
+      message: '用户创建成功',
       user: newUser
     };
   },
@@ -101,7 +101,7 @@ const fakeUsersStore = {
 
     return {
       success: true,
-      message: 'User updated successfully',
+      message: '用户更新成功',
       user: this.records[index]
     };
   },
@@ -119,7 +119,7 @@ const fakeUsersStore = {
 
     return {
       success: true,
-      message: 'User deleted successfully'
+      message: '用户删除成功'
     };
   },
 
@@ -179,7 +179,7 @@ const fakeUsersStore = {
     return {
       success: true,
       time: new Date().toISOString(),
-      message: 'Sample data for testing and learning purposes',
+      message: '用于测试与学习的演示数据',
       total_users: totalUsers,
       offset,
       limit,

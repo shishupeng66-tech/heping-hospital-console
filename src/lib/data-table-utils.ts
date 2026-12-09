@@ -41,61 +41,61 @@ export const FILTER_OPERATORS = {
 export const JOIN_OPERATORS = ['and', 'or'] as const;
 
 export const SORT_ORDERS = [
-  { label: 'Asc', value: 'asc' },
-  { label: 'Desc', value: 'desc' }
+  { label: '升序', value: 'asc' },
+  { label: '降序', value: 'desc' }
 ] as const;
 
 const TEXT_OPERATORS = [
-  { label: 'Contains', value: 'iLike' },
-  { label: 'Does not contain', value: 'notILike' },
-  { label: 'Is', value: 'eq' },
-  { label: 'Is not', value: 'ne' },
-  { label: 'Is empty', value: 'isEmpty' },
-  { label: 'Is not empty', value: 'isNotEmpty' }
+  { label: '包含', value: 'iLike' },
+  { label: '不包含', value: 'notILike' },
+  { label: '等于', value: 'eq' },
+  { label: '不等于', value: 'ne' },
+  { label: '为空', value: 'isEmpty' },
+  { label: '不为空', value: 'isNotEmpty' }
 ] satisfies FilterOperatorOption[];
 
 const NUMERIC_OPERATORS = [
-  { label: 'Is', value: 'eq' },
-  { label: 'Is not', value: 'ne' },
-  { label: 'Is less than', value: 'lt' },
-  { label: 'Is less than or equal to', value: 'lte' },
-  { label: 'Is greater than', value: 'gt' },
-  { label: 'Is greater than or equal to', value: 'gte' },
-  { label: 'Is between', value: 'isBetween' },
-  { label: 'Is empty', value: 'isEmpty' },
-  { label: 'Is not empty', value: 'isNotEmpty' }
+  { label: '等于', value: 'eq' },
+  { label: '不等于', value: 'ne' },
+  { label: '小于', value: 'lt' },
+  { label: '小于或等于', value: 'lte' },
+  { label: '大于', value: 'gt' },
+  { label: '大于或等于', value: 'gte' },
+  { label: '介于', value: 'isBetween' },
+  { label: '为空', value: 'isEmpty' },
+  { label: '不为空', value: 'isNotEmpty' }
 ] satisfies FilterOperatorOption[];
 
 const DATE_OPERATORS = [
-  { label: 'Is', value: 'eq' },
-  { label: 'Is not', value: 'ne' },
-  { label: 'Is before', value: 'lt' },
-  { label: 'Is after', value: 'gt' },
-  { label: 'Is on or before', value: 'lte' },
-  { label: 'Is on or after', value: 'gte' },
-  { label: 'Is between', value: 'isBetween' },
-  { label: 'Is relative to today', value: 'isRelativeToToday' },
-  { label: 'Is empty', value: 'isEmpty' },
-  { label: 'Is not empty', value: 'isNotEmpty' }
+  { label: '等于', value: 'eq' },
+  { label: '不等于', value: 'ne' },
+  { label: '早于', value: 'lt' },
+  { label: '晚于', value: 'gt' },
+  { label: '早于或等于', value: 'lte' },
+  { label: '晚于或等于', value: 'gte' },
+  { label: '介于', value: 'isBetween' },
+  { label: '相对于今天', value: 'isRelativeToToday' },
+  { label: '为空', value: 'isEmpty' },
+  { label: '不为空', value: 'isNotEmpty' }
 ] satisfies FilterOperatorOption[];
 
 const SELECT_OPERATORS = [
-  { label: 'Is', value: 'eq' },
-  { label: 'Is not', value: 'ne' },
-  { label: 'Is empty', value: 'isEmpty' },
-  { label: 'Is not empty', value: 'isNotEmpty' }
+  { label: '等于', value: 'eq' },
+  { label: '不等于', value: 'ne' },
+  { label: '为空', value: 'isEmpty' },
+  { label: '不为空', value: 'isNotEmpty' }
 ] satisfies FilterOperatorOption[];
 
 const MULTI_SELECT_OPERATORS = [
-  { label: 'Has any of', value: 'inArray' },
-  { label: 'Has none of', value: 'notInArray' },
-  { label: 'Is empty', value: 'isEmpty' },
-  { label: 'Is not empty', value: 'isNotEmpty' }
+  { label: '包含任意一项', value: 'inArray' },
+  { label: '不包含以下任意项', value: 'notInArray' },
+  { label: '为空', value: 'isEmpty' },
+  { label: '不为空', value: 'isNotEmpty' }
 ] satisfies FilterOperatorOption[];
 
 const BOOLEAN_OPERATORS = [
-  { label: 'Is', value: 'eq' },
-  { label: 'Is not', value: 'ne' }
+  { label: '等于', value: 'eq' },
+  { label: '不等于', value: 'ne' }
 ] satisfies FilterOperatorOption[];
 
 const MULTI_VALUE_FILTER_VARIANTS: FilterVariant[] = [

@@ -3,14 +3,14 @@ import PageContainer from '@/components/layout/page-container';
 import FormsShowcasePage from '@/features/forms/components/forms-showcase-page';
 
 export const metadata = {
-  title: 'Dashboard: Multi-Step Form'
+  title: '分步表单'
 };
 
 export default async function Page() {
   await requireUser();
 
   return (
-    <PageContainer pageTitle='Multi-Step Form' pageDescription='Multi-step wizard form pattern.'>
+    <PageContainer pageTitle='分步表单' pageDescription='分步向导式表单示例。'>
       <FormsShowcasePage />
     </PageContainer>
   );

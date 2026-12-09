@@ -2,6 +2,8 @@
 
 品牌部内部试点，基于 [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) 的 Next.js 16、React 19、shadcn/ui 和主题系统。保留上游 MIT 许可证与历史。
 
+界面默认使用简体中文，日期与日历采用中文显示；筛选枚举、接口字段和路由保持原值。
+
 ## 本地启动
 
 需要 Node.js 24、Bun，使用本地 SQLite 保存所有账号、密码哈希、会话和登录限流数据。

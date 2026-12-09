@@ -1,4 +1,5 @@
 'use client';
+import { displayLabel } from '@/lib/locale';
 import { Badge } from '@/components/ui/badge';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import type { Product } from '../../api/types';
@@ -12,7 +13,7 @@ import { CATEGORY_OPTIONS } from './options';
 export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
     accessorKey: 'photo_url',
-    header: 'IMAGE',
+    header: '图片',
     cell: ({ row }) => {
       return (
         <div className='relative aspect-square'>
@@ -30,11 +31,11 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
     id: 'name',
     accessorKey: 'name',
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Name' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='名称' />,
     cell: ({ cell }) => <div>{cell.getValue<Product['name']>()}</div>,
     meta: {
-      label: 'Name',
-      placeholder: 'Search products...',
+      label: '名称',
+      placeholder: '搜索产品…',
       variant: 'text',
       icon: Icons.text
     },
@@ -44,7 +45,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     id: 'category',
     accessorKey: 'category',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Category' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='分类' />,
     cell: ({ cell }) => {
       const status = cell.getValue<Product['category']>();
       const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;
@@ -52,24 +53,24 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
       return (
         <Badge variant='outline' className='capitalize'>
           <Icon />
-          {status}
+          {displayLabel(status)}
         </Badge>
       );
     },
     enableColumnFilter: true,
     meta: {
-      label: 'categories',
+      label: '分类',
       variant: 'multiSelect',
       options: CATEGORY_OPTIONS
     }
   },
   {
     accessorKey: 'price',
-    header: 'PRICE'
+    header: '价格'
   },
   {
     accessorKey: 'description',
-    header: 'DESCRIPTION'
+    header: '描述'
   },
 
   {

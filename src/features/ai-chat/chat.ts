@@ -22,15 +22,13 @@ export type DemoUIMessage = UIMessage<unknown, Record<string, never>, Tools>;
  * script shows off reasoning, a tool call, and streamed text across two turns.
  */
 export const demoChat = createChat<DemoUIMessage>()
-  .user('How did revenue do last month, and what should I focus on next?')
+  .user('上个月的收入表现如何？接下来应该重点关注什么？')
   .sleep(500)
   .assistant(({ writer }) => {
-    writer.reasoning(
-      "The user is asking two things — last month's revenue trend and a recommendation. I'll pull the numbers from the metrics tool first, then base the suggestion on what the data shows."
-    );
+    writer.reasoning('用户希望了解上月收入趋势并获得建议。我会先查询指标，再根据数据给出建议。');
     writer
       .tool('getRevenue', {
-        title: 'Fetching revenue metrics',
+        title: '正在获取收入指标',
         input: { period: 'last-month' }
       })
       .sleep(900)
@@ -38,21 +36,17 @@ export const demoChat = createChat<DemoUIMessage>()
         period: 'last-month',
         revenue: 1250,
         changePct: 12.5,
-        topDriver: 'returning customers'
+        topDriver: '回访客户'
       });
-    writer.text(
-      'Last month you brought in $1,250 — up 12.5% from the month before, so revenue is clearly trending up. '
-    );
-    writer.text('Most of that growth came from returning customers.');
+    writer.text('上个月收入为 1,250 美元，环比增长 12.5%，呈明显上升趋势。');
+    writer.text('增长主要来自回访客户。');
   })
-  .user('Great. Where should I put my energy next?')
+  .user('好的，接下来应该把精力放在哪里？')
   .sleep(500)
   .assistant(({ writer }) => {
-    writer.reasoning(
-      "Revenue is healthy and driven by retention, so the weak spot is acquisition. I'll point them there with a concrete, low-lift action."
-    );
+    writer.reasoning('收入和留存表现良好，薄弱环节是获客。我会建议采取具体、易执行的措施。');
     writer.text(
-      "Since returning customers are carrying growth, I'd shift focus to new-customer acquisition — it slipped about 20% this period. A referral incentive or a small targeted campaign would rebalance the funnel without much lift."
+      '目前增长主要依靠回访客户，建议重点改善新客获取，本期新增客户约下降 20%。可以尝试老带新激励或小规模定向推广，改善客户来源结构。'
     );
   });
 

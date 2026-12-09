@@ -1,4 +1,5 @@
 'use client';
+import '@/lib/validation-locale';
 import React from 'react';
 import { ActiveThemeProvider } from '../themes/active-theme';
 import QueryProvider from './query-provider';

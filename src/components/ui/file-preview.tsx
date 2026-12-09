@@ -147,7 +147,7 @@ export const FilePreview: FC<FilePreviewProps> = ({
                   'scale-75 opacity-0 transition-all duration-150 group-hover/file:scale-100 group-hover/file:opacity-100',
                   'bg-muted-foreground/60 hover:bg-muted-foreground/80 cursor-pointer'
                 )}
-                aria-label={`Remove ${file.name}`}
+                aria-label={`移除 ${file.name}`}
               >
                 <Icons.close size={10} className='text-white' />
               </button>

@@ -9,8 +9,8 @@ export function PieGraph() {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Devices</CardTitle>
-        <CardDescription>Sessions by device</CardDescription>
+        <CardTitle>设备分布</CardTitle>
+        <CardDescription>各类设备的访问次数</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
         <DeviceDonut className='max-w-36' />

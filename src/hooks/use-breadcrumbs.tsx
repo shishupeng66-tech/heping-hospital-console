@@ -1,46 +1,48 @@
 'use client';
-
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
-
-type BreadcrumbItem = {
-  title: string;
-  link: string;
+const routeLabels: Record<string, string> = {
+  dashboard: '工作台',
+  overview: '总览',
+  product: '产品管理',
+  new: '新建',
+  users: '用户列表',
+  kanban: '任务看板',
+  chat: '消息',
+  'ai-chat': 'AI 对话',
+  notifications: '通知',
+  profile: '个人资料',
+  settings: '设置',
+  account: '账号',
+  appearance: '外观',
+  forms: '表单示例',
+  basic: '基础表单',
+  'multi-step': '分步表单',
+  'sheet-form': '抽屉与弹窗',
+  advanced: '高级表单',
+  'react-query': '数据请求示例',
+  elements: '组件示例',
+  icons: '图标库',
+  states: '错误与空状态',
+  system: '系统管理',
+  employees: '员工管理',
+  workspaces: '工作区',
+  team: '团队',
+  billing: '账单',
+  exclusive: '专属功能',
+  employee: '员工'
 };
-
-// This allows to add custom title as well
-const routeMapping: Record<string, BreadcrumbItem[]> = {
-  '/dashboard': [{ title: 'Dashboard', link: '/dashboard' }],
-  '/dashboard/employee': [
-    { title: 'Dashboard', link: '/dashboard' },
-    { title: 'Employee', link: '/dashboard/employee' }
-  ],
-  '/dashboard/product': [
-    { title: 'Dashboard', link: '/dashboard' },
-    { title: 'Product', link: '/dashboard/product' }
-  ]
-  // Add more custom mappings as needed
-};
-
 export function useBreadcrumbs() {
   const pathname = usePathname();
-
-  const breadcrumbs = useMemo(() => {
-    // Check if we have a custom mapping for this exact path
-    if (routeMapping[pathname]) {
-      return routeMapping[pathname];
-    }
-
-    // If no exact match, fall back to generating breadcrumbs from the path
-    const segments = pathname.split('/').filter(Boolean);
-    return segments.map((segment, index) => {
-      const path = `/${segments.slice(0, index + 1).join('/')}`;
-      return {
-        title: segment.charAt(0).toUpperCase() + segment.slice(1),
-        link: path
-      };
-    });
-  }, [pathname]);
-
-  return breadcrumbs;
+  return useMemo(
+    () =>
+      pathname
+        .split('/')
+        .filter(Boolean)
+        .map((segment, index, segments) => ({
+          title: routeLabels[segment] || '详情',
+          link: `/${segments.slice(0, index + 1).join('/')}`
+        })),
+    [pathname]
+  );
 }

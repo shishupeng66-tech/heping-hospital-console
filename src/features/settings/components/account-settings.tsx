@@ -36,16 +36,13 @@ export function AccountSettings() {
     onSubmit: async ({ value, formApi }) => {
       const saved = await saveSettings(value);
       formApi.reset(saved);
-      toast.success('Account preferences saved');
+      toast.success('账号偏好已保存');
     }
   });
 
   return (
     <div className='flex flex-col gap-10'>
-      <SettingsSection
-        title='Account'
-        description='Language, region and how dates are shown across the dashboard.'
-      >
+      <SettingsSection title='账号' description='设置语言、地区及日期显示格式。'>
         <form
           noValidate
           onSubmit={(e) => {
@@ -58,8 +55,8 @@ export function AccountSettings() {
               name='language'
               children={(field) => (
                 <field.SelectField
-                  label='Language'
-                  description='The language used for the interface.'
+                  label='语言'
+                  description='界面使用的语言。'
                   options={LANGUAGES}
                 />
               )}
@@ -68,23 +65,23 @@ export function AccountSettings() {
               name='timezone'
               children={(field) => (
                 <field.ComboboxField
-                  label='Timezone'
-                  description='Used for timestamps, reports and scheduled emails.'
+                  label='时区'
+                  description='用于时间显示、报告和定时邮件。'
                   options={TIMEZONES}
-                  placeholder='Select a timezone'
-                  searchPlaceholder='Search timezones...'
-                  emptyMessage='No timezone found.'
+                  placeholder='请选择时区'
+                  searchPlaceholder='搜索时区…'
+                  emptyMessage='未找到匹配时区。'
                 />
               )}
             />
             <form.AppField
               name='dateFormat'
               children={(field) => (
-                <field.RadioGroupField label='Date format' options={DATE_FORMATS} />
+                <field.RadioGroupField label='日期格式' options={DATE_FORMATS} />
               )}
             />
             <form.AppForm>
-              <SettingsFormActions label='Save preferences' />
+              <SettingsFormActions label='保存偏好设置' />
             </form.AppForm>
           </FieldGroup>
         </form>
@@ -99,17 +96,15 @@ function DangerZone() {
   return (
     <section className='border-destructive/30 flex flex-col gap-4 rounded-xl border p-4 sm:p-6'>
       <div className='flex flex-col gap-1'>
-        <h3 className='text-destructive font-medium'>Danger zone</h3>
-        <p className='text-muted-foreground text-sm'>
-          These actions are permanent. Download your data first if you might need it.
-        </p>
+        <h3 className='text-destructive font-medium'>敏感操作</h3>
+        <p className='text-muted-foreground text-sm'>这些操作无法撤销，如有需要请先备份数据。</p>
       </div>
       <div className='flex flex-wrap gap-2'>
         <Button
           variant='outline'
-          onClick={() => toast.success('Export started. We’ll email you a download link.')}
+          onClick={() => toast.success('演示：已模拟提交导出请求，不会实际发送邮件。')}
         >
-          Export data
+          导出数据
         </Button>
         <DeleteAccountDialog />
       </div>
@@ -131,19 +126,17 @@ function DeleteAccountDialog() {
         if (!next) setConfirmText('');
       }}
     >
-      <AlertDialogTrigger render={<Button variant='destructive' />}>
-        Delete account
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant='destructive' />}>删除账号</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+          <AlertDialogTitle>确认删除账号？</AlertDialogTitle>
           <AlertDialogDescription>
-            This removes your profile, workspaces and all their data. It can&apos;t be undone.
+            这将删除个人资料、工作区及其全部数据，且无法撤销。
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className='flex flex-col gap-2'>
           <Label htmlFor='delete-confirm' className='font-normal'>
-            Type <span className='font-mono font-medium'>{confirmValue}</span> to confirm
+            输入 <span className='font-mono font-medium'>{confirmValue}</span> 以确认
           </Label>
           <Input
             id='delete-confirm'
@@ -153,17 +146,17 @@ function DeleteAccountDialog() {
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>取消</AlertDialogCancel>
           <Button
             variant='destructive'
             disabled={confirmText !== confirmValue}
             onClick={() => {
               setOpen(false);
               setConfirmText('');
-              toast.info('Demo only: your account was not deleted.');
+              toast.info('此处仅为演示，你的账号并未删除。');
             }}
           >
-            Delete account
+            删除账号
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

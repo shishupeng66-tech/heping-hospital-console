@@ -22,9 +22,9 @@ export function ComboboxField({
   description,
   required,
   options,
-  placeholder = 'Select an option',
+  placeholder = '请选择一个选项',
   searchPlaceholder = 'Search...',
-  emptyMessage = 'No results found.'
+  emptyMessage = '未找到匹配结果。'
 }: BaseFieldProps & {
   options: { value: string; label: string; disabled?: boolean }[];
   placeholder?: string;

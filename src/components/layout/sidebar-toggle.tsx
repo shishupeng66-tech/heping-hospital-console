@@ -13,7 +13,7 @@ export function SidebarToggle() {
       variant='ghost'
       size='icon'
       className='text-muted-foreground hover:text-foreground -ml-1'
-      aria-label='Toggle sidebar'
+      aria-label='切换侧边栏'
       aria-expanded={sidebarOpen}
       onClick={toggleSidebar}
     >

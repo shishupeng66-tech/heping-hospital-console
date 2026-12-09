@@ -7,74 +7,68 @@ export const teamInfoContent: InfobarContent = { title: '内部试点', sections
 export const billingInfoContent: InfobarContent = { title: '内部试点', sections: [] };
 
 export const productInfoContent: InfobarContent = {
-  title: 'Product Management',
+  title: '产品管理',
   sections: [
     {
-      title: 'Overview',
-      description:
-        'The Products page allows you to manage your product catalog. You can view all products in a table format with server-side functionality including sorting, filtering, pagination, and search capabilities. Use the "Add New" button to create new products.',
+      title: '总览',
+      description: '在产品页管理产品目录，支持排序、筛选、分页和搜索。点击“新增”即可创建产品。',
       links: [
         {
-          title: 'Product Management Guide',
+          title: '产品管理指南',
           url: '#'
         }
       ]
     },
     {
-      title: 'Adding Products',
-      description:
-        'To add a new product, click the "Add New" button in the page header. You will be taken to a form where you can enter product details including name, description, price, category, and upload product images.',
+      title: '新增产品',
+      description: '点击页面顶部的“新增”，填写名称、描述、价格和分类，并上传产品图片。',
       links: [
         {
-          title: 'Adding Products Documentation',
+          title: '新增产品说明',
           url: '#'
         }
       ]
     },
     {
-      title: 'Editing Products',
-      description:
-        'You can edit existing products by clicking on a product row in the table. This will open the product edit form where you can modify any product information. Changes are saved automatically when you submit the form.',
+      title: '编辑产品',
+      description: '通过产品表格的编辑操作打开表单，修改资料后提交保存。',
       links: [
         {
-          title: 'Editing Products Guide',
+          title: '编辑产品指南',
           url: '#'
         }
       ]
     },
     {
-      title: 'Deleting Products',
-      description:
-        'Products can be deleted from the product listing table. Click the delete action for the product you want to remove. You will be asked to confirm the deletion before the product is permanently removed from your catalog.',
+      title: '删除产品',
+      description: '在产品列表中点击删除，确认后将从目录中移除该产品。',
       links: [
         {
-          title: 'Product Deletion Policy',
+          title: '产品删除规则',
           url: '#'
         }
       ]
     },
     {
-      title: 'Table Features',
-      description:
-        'The product table includes several powerful features to help you manage large product catalogs efficiently. You can sort columns by clicking on column headers, filter products using the filter controls, navigate through pages using pagination, and quickly find products using the search functionality.',
+      title: '表格功能',
+      description: '表格支持点击列标题排序、设置筛选条件、分页浏览和关键词搜索，便于管理大量产品。',
       links: [
         {
-          title: 'Table Features Documentation',
+          title: '表格功能说明',
           url: '#'
         },
         {
-          title: 'Sorting and Filtering Guide',
+          title: '排序与筛选指南',
           url: '#'
         }
       ]
     },
     {
-      title: 'Product Fields',
-      description:
-        'Each product can have the following fields: Name (required), Description (optional text), Price (numeric value), Category (for organizing products), and Image Upload (for product photos). All fields can be edited when creating or updating a product.',
+      title: '产品字段',
+      description: '产品资料包括名称、描述、价格、分类和图片，可在创建或编辑时填写。',
       links: [
         {
-          title: 'Product Fields Specification',
+          title: '产品字段说明',
           url: '#'
         }
       ]

@@ -19,7 +19,7 @@ export default function IconsViewPage() {
 
   return (
     <PageContainer
-      pageTitle='Icons'
+      pageTitle='图标库'
       pageHeaderAction={
         <Link
           href={TABLER_ICONS_URL}
@@ -28,13 +28,13 @@ export default function IconsViewPage() {
           className={cn(buttonVariants({ variant: 'outline' }))}
         >
           <Icons.externalLink className='mr-2 h-4 w-4' />
-          <span className='hidden sm:inline'>Browse</span> Tabler Icons
+          <span className='hidden sm:inline'>浏览</span> Tabler Icons
         </Link>
       }
     >
       <div className='space-y-4'>
         <Input
-          placeholder='Search icons...'
+          placeholder='搜索图标…'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className='max-w-sm'
@@ -51,9 +51,7 @@ export default function IconsViewPage() {
           ))}
         </div>
         {iconEntries.length === 0 && (
-          <p className='text-muted-foreground py-8 text-center'>
-            No icons found matching &quot;{search}&quot;
-          </p>
+          <p className='text-muted-foreground py-8 text-center'>未找到匹配图标：“{search}&quot;</p>
         )}
       </div>
     </PageContainer>

@@ -1,4 +1,5 @@
 'use client';
+import { displayLabel } from '@/lib/locale';
 
 import { Badge } from '@/components/ui/badge';
 import { KanbanItem } from '@/components/ui/kanban';
@@ -29,7 +30,7 @@ export function TaskCard({ task, ...props }: TaskCardProps) {
             }
             className='pointer-events-none h-5 rounded-sm px-1.5 text-[11px] capitalize'
           >
-            {task.priority}
+            {displayLabel(task.priority)}
           </Badge>
         </div>
         <div className='text-muted-foreground flex items-center justify-between text-xs'>

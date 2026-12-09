@@ -140,7 +140,7 @@ const fakeProductsStore = {
     return {
       success: true,
       time: currentTime,
-      message: 'Sample data for testing and learning purposes',
+      message: '用于测试与学习的演示数据',
       total_products: totalProducts,
       offset,
       limit,
@@ -189,7 +189,7 @@ const fakeProductsStore = {
 
     return {
       success: true,
-      message: 'Product created successfully',
+      message: '产品创建成功',
       product: newProduct
     };
   },
@@ -218,7 +218,7 @@ const fakeProductsStore = {
 
     return {
       success: true,
-      message: 'Product updated successfully',
+      message: '产品更新成功',
       product: this.records[index]
     };
   },
@@ -237,7 +237,7 @@ const fakeProductsStore = {
 
     return {
       success: true,
-      message: 'Product deleted successfully'
+      message: '产品删除成功'
     };
   }
 };

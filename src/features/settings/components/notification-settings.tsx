@@ -19,12 +19,12 @@ export function NotificationSettings() {
     onSubmit: async ({ value, formApi }) => {
       const saved = await saveSettings(value);
       formApi.reset(saved);
-      toast.success('Notification preferences saved');
+      toast.success('通知偏好已保存');
     }
   });
 
   return (
-    <SettingsSection title='Notifications' description='Choose what reaches you, and where.'>
+    <SettingsSection title='通知' description='设置希望接收的通知及接收方式。'>
       <form
         noValidate
         onSubmit={(e) => {
@@ -35,31 +35,26 @@ export function NotificationSettings() {
         <FieldGroup>
           <form.AppField
             name='notifyAbout'
-            children={(field) => (
-              <field.RadioGroupField label='Notify me about' options={NOTIFY_ABOUT} />
-            )}
+            children={(field) => <field.RadioGroupField label='通知范围' options={NOTIFY_ABOUT} />}
           />
 
           <FieldSeparator />
 
           <FieldSet>
-            <FieldLegend>Email</FieldLegend>
+            <FieldLegend>邮箱</FieldLegend>
             <FieldGroup className='gap-4'>
               <form.AppField
                 name='productUpdates'
                 children={(field) => (
-                  <field.SwitchField
-                    label='Product updates'
-                    description='New features, improvements and the changelog.'
-                  />
+                  <field.SwitchField label='产品更新' description='新功能、改进与更新日志。' />
                 )}
               />
               <form.AppField
                 name='weeklyDigest'
                 children={(field) => (
                   <field.SwitchField
-                    label='Weekly digest'
-                    description='A Monday summary of revenue, signups and open tasks.'
+                    label='每周摘要'
+                    description='每周一汇总收入、新用户与待办任务。'
                   />
                 )}
               />
@@ -67,8 +62,8 @@ export function NotificationSettings() {
                 name='securityAlerts'
                 children={(field) => (
                   <field.SwitchField
-                    label='Security alerts'
-                    description='New sign-ins and password changes. Recommended.'
+                    label='安全提醒'
+                    description='新设备登录及密码变更，建议开启。'
                   />
                 )}
               />
@@ -76,14 +71,14 @@ export function NotificationSettings() {
           </FieldSet>
 
           <FieldSet>
-            <FieldLegend>In the app</FieldLegend>
+            <FieldLegend>应用内通知</FieldLegend>
             <FieldGroup className='gap-4'>
               <form.AppField
                 name='mentions'
                 children={(field) => (
                   <field.SwitchField
-                    label='Mentions'
-                    description='When someone @mentions you in a comment or chat.'
+                    label='提及我的'
+                    description='有人在评论或消息中 @提及你时通知。'
                   />
                 )}
               />
@@ -91,8 +86,8 @@ export function NotificationSettings() {
                 name='comments'
                 children={(field) => (
                   <field.SwitchField
-                    label='Comments'
-                    description='Replies on tasks and products you follow.'
+                    label='评论'
+                    description='你关注的任务或产品收到回复时通知。'
                   />
                 )}
               />
@@ -100,8 +95,8 @@ export function NotificationSettings() {
                 name='taskUpdates'
                 children={(field) => (
                   <field.SwitchField
-                    label='Task updates'
-                    description='When a Kanban task you own changes column.'
+                    label='任务更新'
+                    description='你负责的看板任务状态改变时通知。'
                   />
                 )}
               />
@@ -109,7 +104,7 @@ export function NotificationSettings() {
           </FieldSet>
 
           <form.AppForm>
-            <SettingsFormActions label='Save preferences' />
+            <SettingsFormActions label='保存偏好设置' />
           </form.AppForm>
         </FieldGroup>
       </form>

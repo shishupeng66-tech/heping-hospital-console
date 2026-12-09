@@ -2,7 +2,7 @@ import { requireUser } from '@/lib/auth/server';
 import { ProfileSettings } from '@/features/settings/components/profile-settings';
 
 export const metadata = {
-  title: 'Dashboard: Profile settings'
+  title: '资料设置'
 };
 
 export default async function Page() {

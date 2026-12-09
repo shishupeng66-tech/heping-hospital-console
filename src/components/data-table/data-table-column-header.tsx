@@ -115,7 +115,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
               onClick={() => onSortDirectionChange('asc')}
             >
               <IconChevronUp />
-              Asc
+              升序
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               className='[&_svg]:text-muted-foreground'
@@ -123,7 +123,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
               onClick={() => onSortDirectionChange('desc')}
             >
               <IconChevronDown />
-              Desc
+              降序
             </DropdownMenuCheckboxItem>
           </>
         )}
@@ -134,7 +134,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
             onClick={() => column.toggleVisibility(false)}
           >
             <IconEyeClosed />
-            Hide
+            隐藏
           </DropdownMenuCheckboxItem>
         )}
       </DropdownMenuContent>

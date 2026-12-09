@@ -38,12 +38,12 @@ const formatDate = (date: string | Date): string => {
   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffMins < 1) return '刚刚';
+  if (diffMins < 60) return `${diffMins} 分钟前`;
+  if (diffHours < 24) return `${diffHours} 小时前`;
+  if (diffDays < 7) return `${diffDays} 天前`;
 
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString('zh-CN', {
     month: 'short',
     day: 'numeric'
   });
@@ -107,7 +107,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
             )}
           >
             {title}
-            {isUnread && <span className='sr-only'> (unread)</span>}
+            {isUnread && <span className='sr-only'> （未读）</span>}
           </h3>
           {createdAt && (
             // Relative time ("5m ago") differs between the server render and the browser;
@@ -162,7 +162,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
                 variant='ghost'
                 size='icon-xs'
                 onClick={() => onMarkAsRead(id)}
-                aria-label='Mark as read'
+                aria-label='标为已读'
                 className='text-muted-foreground'
               >
                 <Icons.check />

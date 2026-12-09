@@ -127,5 +127,51 @@ test('完整员工管理 UI 和服务端权限', async ({ page, browser }) => {
     await login(staff, 'brand001', resetPassword);
     await change(staff, resetPassword, password());
   });
+  await test.step('中文导航、总览和设置', async () => {
+    await page.goto('/dashboard/overview');
+    await expect(page.getByRole('heading', { name: '欢迎回来', exact: true })).toBeVisible();
+    await expect(page.getByText('新增客户', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('近期销售', { exact: true })).toBeVisible();
+    await page.goto('/dashboard/settings/appearance');
+    await expect(page.getByRole('navigation', { name: '面包屑导航' })).toContainText('外观');
+    await expect(page.getByText('显示模式', { exact: true })).toBeVisible();
+    await page.goto('/dashboard/settings/account');
+    await expect(page.getByText('简体中文', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('北京时间（中国标准时间）', { exact: true }).first()).toBeVisible();
+  });
+  await test.step('中文表格筛选保留原有接口枚举', async () => {
+    await page.goto('/dashboard/product');
+    await expect(page.getByRole('columnheader', { name: '分类', exact: true })).toBeVisible();
+    await page
+      .getByRole('button', { name: '分类', exact: true })
+      .and(page.locator('[data-slot=faceted-trigger]'))
+      .click();
+    await page.getByRole('option', { name: '电子产品', exact: true }).click();
+    await expect(page).toHaveURL(/Electronics/);
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(/第 1 页，共/)).toBeVisible();
+    await expect(page.getByRole('table')).toContainText('电子产品');
+    const products = await (await page.request.get('/api/products?categories=Electronics')).json();
+    expect(
+      products.products.every((product: { category: string }) => product.category === 'Electronics')
+    ).toBe(true);
+    const response = await page.request.get('/api/users?roles=Developer');
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    expect(data.users.every((user: { role: string }) => user.role === 'Developer')).toBe(true);
+    await page.goto('/dashboard/users');
+    await expect(page.getByRole('columnheader', { name: '状态', exact: true })).toBeVisible();
+    await expect(page.getByRole('table')).not.toContainText('Inactive');
+  });
+  await test.step('中文日历和任务看板', async () => {
+    await page.goto('/dashboard/forms/basic');
+    await page.getByLabel('出生日期', { exact: true }).click();
+    await expect(page.getByRole('button', { name: '下个月', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '上个月', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.goto('/dashboard/kanban');
+    await expect(page.getByText('待处理', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('高优先级', { exact: true }).first()).toBeVisible();
+  });
   await staffContext.close();
 });

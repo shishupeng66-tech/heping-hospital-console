@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { InteractiveGridPattern } from './interactive-grid';
 
 export const metadata: Metadata = {
-  title: 'Authentication',
-  description: 'Authentication forms built using the components.'
+  title: '身份验证',
+  description: '使用公共组件构建的身份验证表单。'
 };
 
 export default function SignInViewPage() {
@@ -21,7 +21,7 @@ export default function SignInViewPage() {
           'absolute top-4 right-4 hidden md:top-8 md:right-8'
         )}
       >
-        Login
+        登录
       </Link>
       <div className='relative hidden h-full flex-col p-10 lg:flex dark:border-r'>
         <div className='absolute inset-0 bg-sidebar' />

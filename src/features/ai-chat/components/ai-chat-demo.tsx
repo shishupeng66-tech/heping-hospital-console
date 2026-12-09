@@ -41,10 +41,10 @@ function ToolMarker({ part }: { part: ToolPart }) {
           <Icons.code />
         </MarkerIcon>
         {running ? (
-          <MarkerContent className='shimmer'>Running {name}…</MarkerContent>
+          <MarkerContent className='shimmer'>执行中 {name}…</MarkerContent>
         ) : (
           <MarkerContent>
-            {errored ? 'Failed' : 'Called'}{' '}
+            {errored ? '失败' : '已调用'}{' '}
             <span className='text-foreground font-medium'>{name}</span>
           </MarkerContent>
         )}
@@ -80,8 +80,8 @@ export function AiChatDemo() {
             <Icons.sparkles className='size-4' />
           </div>
           <div className='min-w-0'>
-            <p className='text-sm font-medium'>Release Assistant</p>
-            <p className='text-muted-foreground text-xs'>Scripted demo · streamed via useChat</p>
+            <p className='text-sm font-medium'>分析助手</p>
+            <p className='text-muted-foreground text-xs'>预设对话演示 · 流式显示</p>
           </div>
           <Badge variant='outline' className='ml-auto capitalize'>
             {status}
@@ -96,8 +96,8 @@ export function AiChatDemo() {
                   <div className='text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 text-center text-sm'>
                     <Icons.sparkles className='size-8' />
                     <p>
-                      Press <span className='text-foreground font-medium'>Send</span> to stream the
-                      conversation.
+                      点击 <span className='text-foreground font-medium'>发送</span>{' '}
+                      即可开始显示对话。
                     </p>
                   </div>
                 ) : (
@@ -170,7 +170,7 @@ export function AiChatDemo() {
                       </MessageAvatar>
                       <MessageContent>
                         <Marker>
-                          <MarkerContent className='shimmer'>Thinking…</MarkerContent>
+                          <MarkerContent className='shimmer'>思考中…</MarkerContent>
                         </Marker>
                       </MessageContent>
                     </Message>
@@ -189,12 +189,12 @@ export function AiChatDemo() {
             onClick={() => setMessages(demoChat.get(0))}
             disabled={isBusy || messages.length === 0}
           >
-            Restart
+            重新开始
           </Button>
           <LoadingButton
             className='ml-auto'
             loading={isBusy}
-            loadingLabel='Streaming response'
+            loadingLabel='正在生成回复'
             disabled={!nextMessage}
             onClick={() => {
               if (nextMessage) void sendMessage(nextMessage);
@@ -202,10 +202,10 @@ export function AiChatDemo() {
           >
             {nextMessage ? (
               <>
-                <Icons.send className='size-4' /> Send next message
+                <Icons.send className='size-4' /> 发送下一条消息
               </>
             ) : (
-              'End of demo'
+              '演示结束'
             )}
           </LoadingButton>
         </div>

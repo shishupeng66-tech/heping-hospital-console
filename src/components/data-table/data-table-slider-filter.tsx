@@ -183,7 +183,7 @@ function DataTableSliderFilterContent<TData extends RowData>({
         ) : null}
       </PopoverTrigger>
       <PopoverContent
-        aria-label={`${title} filter`}
+        aria-label={`${title}筛选`}
         dir={dir}
         align='start'
         className='flex w-auto flex-col gap-4'
@@ -194,7 +194,7 @@ function DataTableSliderFilterContent<TData extends RowData>({
           </p>
           <div className='flex items-center gap-4'>
             <Label htmlFor={`${id}-from`} className='sr-only'>
-              From
+              起始值
             </Label>
             <div className='relative'>
               <Input
@@ -218,7 +218,7 @@ function DataTableSliderFilterContent<TData extends RowData>({
               )}
             </div>
             <Label htmlFor={`${id}-to`} className='sr-only'>
-              to
+              至
             </Label>
             <div className='relative'>
               <Input
@@ -243,7 +243,7 @@ function DataTableSliderFilterContent<TData extends RowData>({
             </div>
           </div>
           <Label htmlFor={`${id}-slider`} className='sr-only'>
-            {title} slider
+            {title} 滑块
           </Label>
           <Slider
             id={`${id}-slider`}
@@ -254,8 +254,8 @@ function DataTableSliderFilterContent<TData extends RowData>({
             onValueChange={onSliderValueChange}
           />
         </div>
-        <Button aria-label={`Clear ${title} filter`} variant='outline' onClick={onReset}>
-          Clear
+        <Button aria-label={`清除 ${title}筛选`} variant='outline' onClick={onReset}>
+          清除
         </Button>
       </PopoverContent>
     </Popover>
