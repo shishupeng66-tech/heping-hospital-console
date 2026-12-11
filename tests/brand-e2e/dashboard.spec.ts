@@ -61,7 +61,22 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
     await page.screenshot({ path: `${output}/${name}.png`, fullPage: true });
     await page.setViewportSize({ width: 1440, height: 1000 });
   };
+  const compact = await page
+    .locator('h1')
+    .evaluate((el) => el.closest('[data-theme]')!.scrollHeight);
+  expect(compact, '默认页面应紧凑，不让次级分析占满页面').toBeLessThan(1600);
+  for (const title of ['各 AI 平台表现', '自身品牌评价', '自身品牌印象']) {
+    const box = await page
+      .locator('[data-slot=card]')
+      .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+      .boundingBox();
+    expect(box!.height, title).toBeLessThan(240);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: `${output}/品牌影响力-紧凑布局.png` });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await capture('医院模式-完整页面');
+  await page.locator('#brand-detection > summary').click();
   await page.getByRole('button', { name: '腾讯元宝 · 查看跨问题辅助命中' }).click();
   await page.getByRole('tab', { name: '品牌分析', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('未提及', { exact: true }).first()).toBeVisible();
@@ -69,6 +84,7 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
     page.getByRole('dialog').getByText('思考及执行过程命中证据（不计入核心指标）', { exact: true })
   ).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.locator('#brand-detection > summary').click();
   await page.getByRole('button', { name: '查看豆包监测详情' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect((await page.getByRole('dialog').boundingBox())!.width).toBeGreaterThan(750);
@@ -91,7 +107,9 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
   await expect(page.getByRole('button', { name: '查看正面评价率样本', exact: true })).toHaveText(
     '暂无样本'
   );
+  await page.getByRole('button', { name: '完整排行榜', exact: false }).click();
   await expect(page.getByRole('cell', { name: '郭海科教授 自身品牌' })).toBeVisible();
+  await page.locator('#brand-competition > summary').click();
   await capture('教授模式-完整页面');
   await page.getByRole('button', { name: '查看小红书点点监测详情' }).click();
   await expect(page.getByRole('button', { name: '原始对话链接不可用' })).toBeDisabled();
@@ -114,6 +132,7 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
   await page.getByRole('combobox', { name: 'AI平台', exact: true }).click();
   await page.getByRole('option', { name: '全部 AI 平台', exact: true }).click();
   await page.getByRole('tab', { name: '和平眼科医院', exact: true }).click();
+  await page.getByRole('button', { name: '完整排行榜', exact: false }).click();
   await page.getByRole('heading', { name: '完整同行排行榜', exact: true }).scrollIntoViewIfNeeded();
   await page
     .locator('[data-slot=card]')
