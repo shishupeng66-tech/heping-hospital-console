@@ -83,14 +83,50 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
   mkdirSync('../work', { recursive: true });
   writeFileSync('../work/chart-stability-after.json', JSON.stringify(results, null, 2));
   for (const result of results) expect(result.unique, JSON.stringify(result)).toBe(1);
+  // Full vertical labels must stay inside the card, including the longest name.
+  const labels = page.locator('[data-department-name]');
+  await expect(labels).toHaveCount(22);
+  const labelLayout = await labels.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const text = node.querySelector('text')!;
+      const card = node.closest('[data-slot=card]')!.getBoundingClientRect();
+      const bounds = text.getBoundingClientRect();
+      const spans = [...text.querySelectorAll('tspan')];
+      return {
+        complete:
+          text.textContent === node.getAttribute('data-department-name')!.replace(/\s/g, ''),
+        vertical: spans.every((span) => span.getAttribute('x') === '0'),
+        fits:
+          bounds.bottom <= card.bottom && bounds.left >= card.left && bounds.right <= card.right,
+        fill: getComputedStyle(text).fill
+      };
+    })
+  );
+  expect(labelLayout.every((label) => label.complete && label.vertical && label.fits)).toBe(true);
   // Hover and a local 20-second polling refresh must not restart a size loop.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => {
     document.body.style.zoom = '1';
   });
+  const card = page
+    .locator('[data-slot=card]')
+    .filter({ has: page.getByRole('heading', { name: '科室预算与业绩', exact: true }) });
+  const initial = await card.evaluate((node) => ({
+    width: (node as HTMLElement).offsetWidth,
+    height: (node as HTMLElement).offsetHeight,
+    transform: getComputedStyle(node).transform
+  }));
   const chart = page.locator('[data-slot=chart]').nth(2);
   await chart.hover();
   await page.waitForTimeout(500);
+  const hovered = await card.evaluate((node) => ({
+    width: (node as HTMLElement).offsetWidth,
+    height: (node as HTMLElement).offsetHeight,
+    transform: getComputedStyle(node).transform
+  }));
+  expect(hovered.width).toBe(initial.width);
+  expect(hovered.height).toBe(initial.height);
+  expect(hovered.transform).not.toBe('none');
   const before = await chart.boundingBox();
   await page.waitForResponse((r) => new URL(r.url()).pathname === '/api/activities' && r.ok(), {
     timeout: 25000
@@ -98,5 +134,8 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
   await page.waitForTimeout(500);
   const after = await chart.boundingBox();
   expect(after).toEqual(before);
+  await page.screenshot({ path: '../work/activity-dashboard-hover.png' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => card.evaluate((node) => getComputedStyle(node).transform)).toBe('none');
   await context.close();
 });

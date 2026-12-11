@@ -80,6 +80,35 @@ const completion = (actual: number | null, target: number | null) =>
     : null;
 const compactTick = (value: number) =>
   Math.abs(value) >= 10000 ? `${Math.round(value / 1000) / 10}万` : number(value);
+// Stack complete department names without diagonal rotation or ellipsis.
+function DepartmentAxisTick({
+  x = 0,
+  y = 0,
+  payload
+}: {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+}) {
+  const label = String(payload?.value ?? '');
+  const characters = Array.from(label.replace(/\s/g, ''));
+  return (
+    <g
+      transform={`translate(${x},${y})`}
+      className={styles.departmentTick}
+      data-department-name={label}
+    >
+      <title>{label}</title>
+      <text textAnchor='middle' aria-label={label}>
+        {characters.map((character, index) => (
+          <tspan key={index} x={0} dy={index === 0 ? 10 : 11}>
+            {character}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
 function FilterSelect({
   label,
   value,
@@ -556,13 +585,14 @@ export function ActivityDashboard() {
                             tickLine={false}
                             axisLine={false}
                             interval={0}
-                            tick={{ fontSize: 9 }}
-                            angle={-35}
-                            textAnchor='end'
-                            height={43}
-                            tickFormatter={(v) =>
-                              String(v).length > 3 ? `${String(v).slice(0, 3)}…` : String(v)
-                            }
+                            tick={<DepartmentAxisTick />}
+                            tickMargin={6}
+                            height={Math.max(
+                              68,
+                              ...stats.departments.map(
+                                (d) => Array.from(d.name.replace(/\s/g, '')).length * 11 + 12
+                              )
+                            )}
                           />
                           <YAxis
                             width={48}

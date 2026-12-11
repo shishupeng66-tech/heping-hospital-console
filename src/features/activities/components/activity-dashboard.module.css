@@ -104,6 +104,73 @@
   inset: 0;
   flex: none;
 }
+.departmentChart .departmentTick text {
+  fill: var(--foreground);
+  font-size: 10px;
+  font-weight: 550;
+}
+/* Transform only the paint layer: grid tracks and chart measurements stay fixed. */
+.kpi,
+.panel {
+  position: relative;
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+.kpi:focus-within,
+.panel:focus-within {
+  border-color: color-mix(in oklch, var(--chart-1) 48%, var(--border));
+}
+.legend button,
+.rank,
+.rankNumber {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+.legend button:focus-visible,
+.rank:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kpi:hover,
+  .panel:hover {
+    z-index: 2;
+    border-color: color-mix(in oklch, var(--chart-1) 38%, var(--border));
+    box-shadow:
+      0 8px 20px -10px color-mix(in oklch, var(--foreground) 18%, transparent),
+      0 2px 6px -3px color-mix(in oklch, var(--chart-1) 22%, transparent);
+  }
+  .kpi:hover {
+    transform: translateY(-2px) scale(1.012);
+  }
+  .panel:hover {
+    transform: translateY(-2px) scale(1.006);
+  }
+  .legend button:hover,
+  .rank:hover {
+    box-shadow: inset 2px 0 0 var(--chart-1);
+  }
+  .rank:hover .rankNumber {
+    transform: scale(1.08);
+    background: color-mix(in oklch, var(--chart-1) 16%, var(--muted));
+    color: var(--foreground);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kpi,
+  .panel,
+  .legend button,
+  .rank,
+  .rankNumber {
+    transition: none;
+    transform: none !important;
+  }
+}
 .bottom {
   display: grid;
   grid-template-columns: 1fr 1.3fr 1.12fr;
