@@ -528,92 +528,90 @@ export function ActivityDashboard() {
                     </div>
                   </div>
                   {stats.departments.length ? (
-                    <div className={cn(styles.scroll, 'flex-1')}>
-                      <div className='h-full min-h-0'>
-                        <ChartContainer
-                          className={styles.chart}
-                          config={{
-                            budget: { label: '预算', color: 'var(--chart-2)' },
-                            revenue: { label: '业绩', color: 'var(--chart-1)' }
+                    <div className={styles.departmentChartViewport}>
+                      <ChartContainer
+                        className={cn(styles.chart, styles.departmentChart)}
+                        config={{
+                          budget: { label: '预算', color: 'var(--chart-2)' },
+                          revenue: { label: '业绩', color: 'var(--chart-1)' }
+                        }}
+                      >
+                        <BarChart
+                          accessibilityLayer
+                          data={stats.departments}
+                          barGap={1}
+                          barCategoryGap='15%'
+                          margin={{ top: 12, right: 5, left: 0, bottom: 0 }}
+                          onClick={(s) => {
+                            if (s.activeLabel)
+                              records(
+                                `${s.activeLabel}活动明细`,
+                                stats.activities.filter((a) => a.department === s.activeLabel)
+                              );
                           }}
                         >
-                          <BarChart
-                            accessibilityLayer
-                            data={stats.departments}
-                            barGap={1}
-                            barCategoryGap='15%'
-                            margin={{ top: 12, right: 5, left: 0, bottom: 0 }}
-                            onClick={(s) => {
-                              if (s.activeLabel)
+                          <CartesianGrid vertical={false} strokeDasharray='4 4' />
+                          <XAxis
+                            dataKey='name'
+                            tickLine={false}
+                            axisLine={false}
+                            interval={0}
+                            tick={{ fontSize: 9 }}
+                            angle={-35}
+                            textAnchor='end'
+                            height={43}
+                            tickFormatter={(v) =>
+                              String(v).length > 3 ? `${String(v).slice(0, 3)}…` : String(v)
+                            }
+                          />
+                          <YAxis
+                            width={48}
+                            tickLine={false}
+                            axisLine={false}
+                            tickFormatter={compactTick}
+                          />
+                          <ChartTooltip
+                            content={
+                              <ChartTooltipContent
+                                formatter={(value, name) => [
+                                  exactMoney(Number(value)),
+                                  name === 'budget' ? '预算' : '业绩'
+                                ]}
+                              />
+                            }
+                          />
+                          <Bar
+                            dataKey='budget'
+                            onClick={(_, index) => {
+                              const d = stats.departments[index];
+                              if (d)
                                 records(
-                                  `${s.activeLabel}活动明细`,
-                                  stats.activities.filter((a) => a.department === s.activeLabel)
+                                  `${d.name}活动明细`,
+                                  stats.activities.filter((a) => a.department === d.name)
                                 );
                             }}
-                          >
-                            <CartesianGrid vertical={false} strokeDasharray='4 4' />
-                            <XAxis
-                              dataKey='name'
-                              tickLine={false}
-                              axisLine={false}
-                              interval={0}
-                              tick={{ fontSize: 9 }}
-                              angle={-35}
-                              textAnchor='end'
-                              height={43}
-                              tickFormatter={(v) =>
-                                String(v).length > 3 ? `${String(v).slice(0, 3)}…` : String(v)
-                              }
-                            />
-                            <YAxis
-                              width={48}
-                              tickLine={false}
-                              axisLine={false}
-                              tickFormatter={compactTick}
-                            />
-                            <ChartTooltip
-                              content={
-                                <ChartTooltipContent
-                                  formatter={(value, name) => [
-                                    exactMoney(Number(value)),
-                                    name === 'budget' ? '预算' : '业绩'
-                                  ]}
-                                />
-                              }
-                            />
-                            <Bar
-                              dataKey='budget'
-                              onClick={(_, index) => {
-                                const d = stats.departments[index];
-                                if (d)
-                                  records(
-                                    `${d.name}活动明细`,
-                                    stats.activities.filter((a) => a.department === d.name)
-                                  );
-                              }}
-                              fill='var(--chart-2)'
-                              radius={[3, 3, 0, 0]}
-                              maxBarSize={16}
-                              isAnimationActive={false}
-                            />
-                            <Bar
-                              dataKey='revenue'
-                              onClick={(_, index) => {
-                                const d = stats.departments[index];
-                                if (d)
-                                  records(
-                                    `${d.name}活动明细`,
-                                    stats.activities.filter((a) => a.department === d.name)
-                                  );
-                              }}
-                              fill='var(--chart-1)'
-                              radius={[3, 3, 0, 0]}
-                              maxBarSize={16}
-                              isAnimationActive={false}
-                            />
-                          </BarChart>
-                        </ChartContainer>
-                      </div>
+                            fill='var(--chart-2)'
+                            radius={[3, 3, 0, 0]}
+                            maxBarSize={16}
+                            isAnimationActive={false}
+                          />
+                          <Bar
+                            dataKey='revenue'
+                            onClick={(_, index) => {
+                              const d = stats.departments[index];
+                              if (d)
+                                records(
+                                  `${d.name}活动明细`,
+                                  stats.activities.filter((a) => a.department === d.name)
+                                );
+                            }}
+                            fill='var(--chart-1)'
+                            radius={[3, 3, 0, 0]}
+                            maxBarSize={16}
+                            isAnimationActive={false}
+                          />
+                        </BarChart>
+                      </ChartContainer>
                     </div>
                   ) : (
                     <Missing>暂无预算与业绩数据</Missing>

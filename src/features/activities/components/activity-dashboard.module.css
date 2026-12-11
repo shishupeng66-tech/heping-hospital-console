@@ -90,6 +90,20 @@
   aspect-ratio: auto;
   flex: 1;
 }
+/* Keep responsive SVG dimensions out of the flex sizing calculation.
+   Rounded SVG pixels must never introduce scrollbars that resize the observer. */
+.departmentChartViewport {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  contain: size layout;
+}
+.departmentChart {
+  position: absolute;
+  inset: 0;
+  flex: none;
+}
 .bottom {
   display: grid;
   grid-template-columns: 1fr 1.3fr 1.12fr;
