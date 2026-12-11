@@ -1,0 +1,24 @@
+name: heping-model-gateway
+services:
+  new-api:
+    image: calciumion/new-api:v1.0.0-rc.52@sha256:3015ce453f9a0cc1b4f332e145b5006a813f0b9a03e7c7573fde9a6ae528f015
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:3011:3000'
+    environment:
+      TZ: Asia/Shanghai
+      SQLITE_PATH: /data/new-api.db
+      SESSION_SECRET: ${GATEWAY_SESSION_SECRET:?Run bun run models:setup first}
+      CRYPTO_SECRET: ${GATEWAY_CRYPTO_SECRET:?Run bun run models:setup first}
+      MEMORY_CACHE_ENABLED: 'false'
+      BATCH_UPDATE_ENABLED: 'false'
+      RELAY_TIMEOUT: '90'
+      STREAMING_TIMEOUT: '90'
+      ERROR_LOG_ENABLED: 'true'
+    volumes:
+      - ../../data/new-api:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

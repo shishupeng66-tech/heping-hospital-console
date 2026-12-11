@@ -61,6 +61,15 @@ The project follows a feature-based folder structure designed for scalability in
 - Enforce first-login password change server-side; do not authorize from client session data alone.
 - Keep database files and environment secrets out of Git. Never log passwords or session tokens.
 
+### AI Model Gateway
+
+- Read `docs/model-management.md` before changing AI calls or model management.
+- New API is an unmodified pinned Docker service on loopback port 3011; never access its internal database.
+- All model calls must use `src/lib/models/invoke.ts` and its persistent quota reservations.
+- Do not expose supplier keys, gateway credentials, encrypted token values, or arbitrary gateway proxy routes to browsers.
+- Each business/Agent needs a dedicated restricted token. Keep zero retries, input/output/time/concurrency bounds and server-side role checks.
+- `bun run test:e2e` model tests require Docker and Chrome and use isolated disposable data.
+
 ### Data & APIs
 
 - TanStack Table for data tables

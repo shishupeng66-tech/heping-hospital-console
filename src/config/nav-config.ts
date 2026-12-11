@@ -38,6 +38,13 @@ export const navGroups: NavGroup[] = [
     label: '系统管理',
     items: [
       {
+        title: '模型管理',
+        url: '/dashboard/system/models',
+        icon: 'sparkles',
+        access: { role: 'admin' },
+        items: []
+      },
+      {
         title: '员工管理',
         url: '/dashboard/system/employees',
         icon: 'teams',

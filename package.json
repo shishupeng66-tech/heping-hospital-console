@@ -25,9 +25,12 @@
     "test:e2e": "playwright test",
     "activities:sync": "node --env-file-if-exists=.env.local scripts/sync-activities.mjs",
     "test:activities": "node --experimental-strip-types --test tests/activities.test.ts",
-    "test:activities:ui": "playwright test --config playwright.activities.config.ts"
+    "test:activities:ui": "playwright test --config playwright.activities.config.ts",
+    "models:setup": "node scripts/setup-models.mjs",
+    "test:models": "node --experimental-strip-types --test tests/models.test.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.98",
     "@ai-sdk/react": "^4.0.183",
     "@base-ui/react": "^1.9.0",
     "@base-ui/utils": "0.5.0",

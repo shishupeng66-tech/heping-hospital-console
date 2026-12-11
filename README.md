@@ -40,3 +40,8 @@ bun run start
 ## GitHub Desktop
 
 选择 `heping-hospital-console`。开发前 Fetch/Pull；提交修改后 Push origin。`.env.local`、`data/` 和 SQLite 文件均不提交。业务页面仍使用模板演示数据，未接入医院业务系统。
+
+
+## 品牌部 AI 模型管理
+
+系统管理新增模型管理，使用本地 Docker New API + 现有 Vercel AI SDK。初始化网关：`bun run models:setup`。供应商密钥仅在本地管理员页面输入。部署、额度控制、备份和验收范围见 [模型管理说明](docs/model-management.md)。

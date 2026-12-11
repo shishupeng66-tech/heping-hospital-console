@@ -5,8 +5,15 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 const baseConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   distDir: process.env.ACTIVITY_TEST_DIST_DIR || '.next',
+  // Secrets and mutable databases are supplied at runtime, never bundled.
   outputFileTracingExcludes: {
-    '/*': ['./data/**/*', './.env*', './test-results/**/*', './playwright-report/**/*']
+    '/*': [
+      './data/**/*',
+      './.env*',
+      './.git/**/*',
+      './test-results/**/*',
+      './playwright-report/**/*'
+    ]
   },
   images: {
     remotePatterns: [

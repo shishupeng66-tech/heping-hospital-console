@@ -27,6 +27,7 @@ const routeLabels: Record<string, string> = {
   states: '错误与空状态',
   system: '系统管理',
   employees: '员工管理',
+  models: '模型管理',
   workspaces: '工作区',
   team: '团队',
   billing: '账单',

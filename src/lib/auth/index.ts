@@ -8,7 +8,9 @@ const globalAuth = globalThis as typeof globalThis & {
 export const localAuth =
   globalAuth.hospitalAuth ??
   createLocalAuth({
-    databasePath: resolve(process.env.AUTH_DATABASE_PATH || './data/auth.sqlite'),
+    databasePath: resolve(
+      /* turbopackIgnore: true */ process.env.AUTH_DATABASE_PATH || './data/auth.sqlite'
+    ),
     secret: process.env.BETTER_AUTH_SECRET || '',
     baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000'
   });
