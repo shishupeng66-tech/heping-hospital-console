@@ -50,12 +50,12 @@ export const navGroups: NavGroup[] = [
     label: '总览',
     items: [
       {
-        title: '工作台',
-        url: '/dashboard/overview',
+        title: '仪表盘',
+        url: '#',
         icon: 'dashboard',
-        isActive: false,
+        isActive: true,
         shortcut: ['d', 'd'],
-        items: []
+        items: [{ title: '活动数据', url: '/dashboard/activities', icon: 'dashboard' }]
       },
 
       {

@@ -1,0 +1,15 @@
+import { mkdtempSync,mkdirSync,writeFileSync,rmSync } from 'node:fs';
+import { join,resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { randomBytes } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import Database from 'better-sqlite3';
+import { createLocalAuth,migrateAuth } from '../src/lib/auth/core.ts';
+const directory=mkdtempSync(join(tmpdir(),'heping-activity-e2e-'));
+const secret=randomBytes(48).toString('base64url'),password=randomBytes(24).toString('base64url');const databasePath=join(directory,'auth.sqlite');const activityDatabasePath=join(directory,'activities.sqlite');
+const baseURL='http://localhost:3101';const local=createLocalAuth({databasePath,secret,baseURL});await migrateAuth(local);
+for(const [username,role] of [['activity-admin','admin'],['activity-staff','user']])await local.auth.api.createUser({body:{name:role==='admin'?'活动验收管理员':'活动验收员工',email:username+'@accounts.invalid',password,role,data:{username,displayUsername:username,mustChangePassword:false}}});local.db.close();
+const source=new Database(resolve('data/activities.sqlite'),{readonly:true});await source.backup(activityDatabasePath);source.close();
+mkdirSync('../work',{recursive:true});const runtimeFile=resolve('../work/activity-e2e-runtime.json');writeFileSync(runtimeFile,JSON.stringify({databasePath,secret,password,activityDatabasePath}),{mode:0o600});
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','localhost','--port','3101'],{stdio:'inherit',env:{...process.env,AUTH_DATABASE_PATH:databasePath,BETTER_AUTH_SECRET:secret,BETTER_AUTH_URL:baseURL,ACTIVITY_DATABASE_PATH:activityDatabasePath,ACTIVITY_AUTO_SYNC:'false',ACTIVITY_TEST_DIST_DIR:'.next-activities-test',NEXT_PUBLIC_SENTRY_DISABLED:'true'}});
+const cleanup=()=>child.kill('SIGTERM');process.on('SIGINT',cleanup);process.on('SIGTERM',cleanup);child.on('exit',code=>{rmSync(directory,{recursive:true,force:true});rmSync(runtimeFile,{force:true});process.exit(code||0);});

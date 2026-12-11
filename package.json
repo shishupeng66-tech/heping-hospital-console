@@ -22,7 +22,10 @@
     "auth:setup": "node --env-file-if-exists=.env.local scripts/setup-auth.mjs",
     "auth:migrate": "node --env-file-if-exists=.env.local scripts/setup-auth.mjs --migrate-only",
     "test:auth": "node --experimental-strip-types --test tests/auth.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "activities:sync": "node --env-file-if-exists=.env.local scripts/sync-activities.mjs",
+    "test:activities": "node --experimental-strip-types --test tests/activities.test.ts",
+    "test:activities:ui": "playwright test --config playwright.activities.config.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.183",
@@ -32,6 +35,7 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@sentry/nextjs": "^11.16.0",
     "@shadcn/helpers": "^0.2.0",
     "@shadcn/react": "^0.3.1",

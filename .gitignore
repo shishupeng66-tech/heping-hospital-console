@@ -56,3 +56,6 @@ next-env.d.ts
 *.sqlite-*
 /playwright-report/
 /test-results/
+
+# Isolated activity dashboard browser tests
+/.next-activities-test/

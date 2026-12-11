@@ -2,8 +2,9 @@
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
 const routeLabels: Record<string, string> = {
-  dashboard: '工作台',
+  dashboard: '仪表盘',
   overview: '总览',
+  activities: '活动数据',
   product: '产品管理',
   new: '新建',
   users: '用户列表',
