@@ -5,6 +5,7 @@ const routeLabels: Record<string, string> = {
   dashboard: '仪表盘',
   overview: '总览',
   activities: '活动数据',
+  'brand-influence': '品牌影响力',
   product: '产品管理',
   new: '新建',
   users: '用户列表',

@@ -1,0 +1,17 @@
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { randomBytes } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import Database from 'better-sqlite3';
+import { createLocalAuth, migrateAuth } from '../src/lib/auth/core.ts';
+const directory=mkdtempSync(join(tmpdir(),'heping-brand-e2e-'));
+const secret=randomBytes(48).toString('base64url'),password=randomBytes(24).toString('base64url');
+const databasePath=join(directory,'auth.sqlite'),activityDatabasePath=join(directory,'activities.sqlite');
+const baseURL='http://localhost:3103';const local=createLocalAuth({databasePath,secret,baseURL});await migrateAuth(local);
+for(const [username,role] of [['brand-admin','admin'],['brand-staff','user']])await local.auth.api.createUser({body:{name:role==='admin'?'品牌验收管理员':'品牌验收员工',email:username+'@accounts.invalid',password,role,data:{username,displayUsername:username,mustChangePassword:false}}});local.db.close();
+const source=new Database(resolve(process.env.ACTIVITY_DATABASE_PATH || 'data/activities.sqlite'),{readonly:true});await source.backup(activityDatabasePath);source.close();
+const brandData=join(directory,'brand');mkdirSync(brandData);copyFileSync(resolve(process.env.BRAND_DATA_DIR || 'data/brand-influence','normalized.json'),join(brandData,'normalized.json'));
+mkdirSync('../work',{recursive:true});const runtimeFile=resolve('../work/brand-e2e-runtime.json');writeFileSync(runtimeFile,JSON.stringify({password}),{mode:0o600});
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','localhost','--port','3103'],{stdio:'inherit',env:{...process.env,AUTH_DATABASE_PATH:databasePath,BETTER_AUTH_SECRET:secret,BETTER_AUTH_URL:baseURL,BRAND_DATA_DIR:brandData,ACTIVITY_DATABASE_PATH:activityDatabasePath,ACTIVITY_AUTO_SYNC:'false',ACTIVITY_TEST_DIST_DIR:'.next-brand-test',MODELS_DATABASE_PATH:join(directory,'models.sqlite'),MODELS_SECRET_PATH:join(directory,'gateway-secrets.json'),MODELS_GATEWAY_URL:'http://127.0.0.1:3012',NEXT_PUBLIC_SENTRY_DISABLED:'true'}});
+const cleanup=()=>child.kill('SIGTERM');process.on('SIGINT',cleanup);process.on('SIGTERM',cleanup);child.on('exit',code=>{rmSync(directory,{recursive:true,force:true});rmSync(runtimeFile,{force:true});process.exit(code||0);});

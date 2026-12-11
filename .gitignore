@@ -59,3 +59,6 @@ next-env.d.ts
 
 # Isolated activity dashboard browser tests
 /.next-activities-test/
+
+# Isolated brand dashboard browser tests
+/.next-brand-test/

@@ -1,0 +1,12 @@
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, renameSync, chmodSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { parseDataset } from '../src/lib/brand-influence/parse.ts';
+const root=resolve(process.env.BRAND_DATA_DIR || 'data/brand-influence');
+const raw=join(root,'raw');
+const inputs=readdirSync(raw).filter(f=>f.endsWith('.json')).toSorted().map(name=>({name,value:JSON.parse(readFileSync(join(raw,name),'utf8'))}));
+if(!inputs.length)throw new Error('没有本地样本，禁止生成虚构数据');
+const data=parseDataset(inputs);
+mkdirSync(root,{recursive:true,mode:0o700});
+const temporary=join(root,'normalized.json.tmp');
+writeFileSync(temporary,JSON.stringify(data),{mode:0o600});renameSync(temporary,join(root,'normalized.json'));chmodSync(join(root,'normalized.json'),0o600);
+console.log(JSON.stringify({samples:data.samples.length,valid:data.samples.filter(s=>s.valid).length,sources:data.samples.reduce((n,s)=>n+s.sources.length,0),credits:data.samples.reduce((n,s)=>n+s.credits,0),fingerprint:data.fingerprint}));

@@ -27,7 +27,10 @@
     "test:activities": "node --experimental-strip-types --test tests/activities.test.ts",
     "test:activities:ui": "playwright test --config playwright.activities.config.ts",
     "models:setup": "node scripts/setup-models.mjs",
-    "test:models": "node --experimental-strip-types --test tests/models.test.ts"
+    "test:models": "node --experimental-strip-types --test tests/models.test.ts",
+    "brand:import": "node --experimental-strip-types scripts/import-brand-samples.mjs",
+    "test:brand": "node --experimental-strip-types --test tests/brand-influence.test.ts",
+    "test:brand:ui": "playwright test --config playwright.brand.config.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.98",
