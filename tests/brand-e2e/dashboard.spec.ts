@@ -115,7 +115,10 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
   await page.getByRole('option', { name: '全部 AI 平台', exact: true }).click();
   await page.getByRole('tab', { name: '和平眼科医院', exact: true }).click();
   await page.getByRole('heading', { name: '完整同行排行榜', exact: true }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${output}/同行排行榜.png` });
+  await page
+    .locator('[data-slot=card]')
+    .filter({ has: page.getByRole('heading', { name: '完整同行排行榜', exact: true }) })
+    .screenshot({ path: `${output}/同行排行榜.png` });
   await page.getByRole('button', { name: '查看和平眼科医院同行详情' }).click();
   await expect(
     page.getByRole('dialog').getByText('豆包 · 2026-12-12', { exact: true })
@@ -124,6 +127,7 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(400);
   expect(await overflow()).toBe(false);
+  await page.getByRole('heading', { name: '品牌影响力', exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${output}/移动端.png` });
   await page.setViewportSize({ width: 1440, height: 1000 });
   const staff = await browser.newContext({ baseURL: origin });
