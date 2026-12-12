@@ -111,61 +111,6 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
-    label: '组件示例',
-    items: [
-      {
-        title: '表单示例',
-        url: '#',
-        icon: 'forms',
-        isActive: true,
-        items: [
-          {
-            title: '基础表单',
-            url: '/dashboard/forms/basic',
-            icon: 'forms',
-            shortcut: ['f', 'f']
-          },
-          {
-            title: '分步表单',
-            url: '/dashboard/forms/multi-step',
-            icon: 'forms'
-          },
-          {
-            title: '抽屉与弹窗',
-            url: '/dashboard/forms/sheet-form',
-            icon: 'forms'
-          },
-          {
-            title: '高级表单',
-            url: '/dashboard/forms/advanced',
-            icon: 'forms'
-          }
-        ]
-      },
-      {
-        title: '数据请求示例',
-        url: '/dashboard/react-query',
-        icon: 'code',
-        isActive: false,
-        items: []
-      },
-      {
-        title: '图标库',
-        url: '/dashboard/elements/icons',
-        icon: 'palette',
-        isActive: false,
-        items: []
-      },
-      {
-        title: '错误与空状态',
-        url: '/dashboard/elements/states',
-        icon: 'warning',
-        isActive: false,
-        items: []
-      }
-    ]
-  },
-  {
     label: '',
     items: [
       {
