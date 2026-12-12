@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  AreaChart,
+  Area,
   LineChart,
   Line,
   XAxis,
@@ -440,7 +442,17 @@ export function BrandDashboard() {
                     solo: { label: '单独推荐率', color: 'var(--chart-2)' }
                   }}
                 >
-                  <LineChart data={stats.trend} margin={{ top: 16, right: 22, left: 0, bottom: 8 }}>
+                  <AreaChart data={stats.trend} margin={{ top: 16, right: 22, left: 0, bottom: 8 }}>
+                    <defs>
+                      <linearGradient id='brand-mention-fill' x1='0' y1='0' x2='0' y2='1'>
+                        <stop offset='0%' stopColor='var(--chart-1)' stopOpacity={0.22} />
+                        <stop offset='100%' stopColor='var(--chart-1)' stopOpacity={0.01} />
+                      </linearGradient>
+                      <linearGradient id='brand-solo-fill' x1='0' y1='0' x2='0' y2='1'>
+                        <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.14} />
+                        <stop offset='100%' stopColor='var(--chart-2)' stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid vertical={false} strokeDasharray='3 5' />
                     <XAxis
                       dataKey='date'
@@ -460,8 +472,10 @@ export function BrandDashboard() {
                         <ChartTooltipContent formatter={(v, n) => [pct(Number(v)), String(n)]} />
                       }
                     />
-                    <Line
+                    <Area
                       dataKey='mention'
+                      type='monotone'
+                      fill='url(#brand-mention-fill)'
                       name='品牌提及率'
                       stroke='var(--chart-1)'
                       strokeWidth={3}
@@ -469,15 +483,17 @@ export function BrandDashboard() {
                       activeDot={{ r: 7, onClick: () => open('当日监测样本', stats.valid) }}
                       isAnimationActive={false}
                     />
-                    <Line
+                    <Area
                       dataKey='solo'
+                      type='monotone'
+                      fill='url(#brand-solo-fill)'
                       name='单独推荐率'
                       stroke='var(--chart-2)'
                       strokeWidth={2}
                       dot={{ r: 4 }}
                       isAnimationActive={false}
                     />
-                  </LineChart>
+                  </AreaChart>
                 </ChartContainer>
               ) : (
                 <Empty>当前时间与平台范围内暂无有效样本</Empty>
@@ -713,7 +729,7 @@ export function BrandDashboard() {
               onChange={setRecordPage}
             />
           </Panel>
-          <details className={cn(styles.disclosure, visuals.surface)} id='brand-detection'>
+          <details className={styles.disclosure} id='brand-detection'>
             <summary>
               <strong>检测口径与辅助线索</strong>
               <span>四类文本检测 · 跨问题证据</span>
@@ -749,7 +765,7 @@ export function BrandDashboard() {
               </Panel>
             </div>
           </details>
-          <details className={cn(styles.disclosure, visuals.surface)} id='brand-competition'>
+          <details className={styles.disclosure} id='brand-competition'>
             <summary>
               <strong>同行竞争分析</strong>
               <span>声量份额 · 历史趋势 · 完整排行榜</span>
@@ -979,7 +995,7 @@ export function BrandDashboard() {
               </Panel>
             </div>
           </details>
-          <details className={cn(styles.disclosure, visuals.surface)} id='brand-sources'>
+          <details className={styles.disclosure} id='brand-sources'>
             <summary>
               <strong>网络信源分析</strong>
               <span>原始信源 · 网站排行 · 搜索词</span>
@@ -1060,7 +1076,7 @@ export function BrandDashboard() {
               </Panel>
             </div>
           </details>
-          <details className={cn(styles.disclosure, visuals.surface)}>
+          <details className={styles.disclosure}>
             <summary>
               <strong>样本与统计说明</strong>
               <span>数据范围、限制及费用说明</span>

@@ -100,26 +100,3 @@
     font-size: 25px;
   }
 }
-
-/* Use Vercel's actual amber chart token for a clearly visible warm surface.
-   Keep both dashboards on the same gradient, including expandable sections. */
-:global(html[data-theme='vercel']) .metric,
-:global(html[data-theme='vercel']) .panel,
-:global(html[data-theme='vercel']) .surface {
-  background: linear-gradient(
-    115deg,
-    color-mix(in oklch, var(--chart-1) 9%, var(--card)) 0%,
-    color-mix(in oklch, var(--chart-1) 3%, var(--card)) 48%,
-    var(--card) 100%
-  );
-}
-:global(html.dark[data-theme='vercel']) .metric,
-:global(html.dark[data-theme='vercel']) .panel,
-:global(html.dark[data-theme='vercel']) .surface {
-  background: linear-gradient(
-    115deg,
-    color-mix(in oklch, var(--chart-1) 10%, var(--card)) 0%,
-    color-mix(in oklch, var(--chart-1) 4%, var(--card)) 48%,
-    var(--card) 100%
-  );
-}
