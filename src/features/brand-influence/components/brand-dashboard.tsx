@@ -713,7 +713,7 @@ export function BrandDashboard() {
               onChange={setRecordPage}
             />
           </Panel>
-          <details className={styles.disclosure} id='brand-detection'>
+          <details className={cn(styles.disclosure, visuals.surface)} id='brand-detection'>
             <summary>
               <strong>检测口径与辅助线索</strong>
               <span>四类文本检测 · 跨问题证据</span>
@@ -749,7 +749,7 @@ export function BrandDashboard() {
               </Panel>
             </div>
           </details>
-          <details className={styles.disclosure} id='brand-competition'>
+          <details className={cn(styles.disclosure, visuals.surface)} id='brand-competition'>
             <summary>
               <strong>同行竞争分析</strong>
               <span>声量份额 · 历史趋势 · 完整排行榜</span>
@@ -979,7 +979,7 @@ export function BrandDashboard() {
               </Panel>
             </div>
           </details>
-          <details className={styles.disclosure} id='brand-sources'>
+          <details className={cn(styles.disclosure, visuals.surface)} id='brand-sources'>
             <summary>
               <strong>网络信源分析</strong>
               <span>原始信源 · 网站排行 · 搜索词</span>
@@ -1060,7 +1060,7 @@ export function BrandDashboard() {
               </Panel>
             </div>
           </details>
-          <details className={styles.disclosure}>
+          <details className={cn(styles.disclosure, visuals.surface)}>
             <summary>
               <strong>样本与统计说明</strong>
               <span>数据范围、限制及费用说明</span>

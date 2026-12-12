@@ -2,15 +2,15 @@
 
 ## 启动与入口
 
-本模块在独立分支 `feature/activity-dashboard-v1` 开发。预览工作树使用 `http://localhost:3001/dashboard/activities`，保留原工作台的账号、主题、shadcn/ui 和布局组件。原目录的模型模块、模型网关及 3000 端口不受本分支修改影响。
+本模块在独立分支 `feature/activity-dashboard-v1` 开发。预览工作树使用 `http://localhost:3000/dashboard/activities`，保留原工作台的账号、主题、shadcn/ui 和布局组件。原目录的模型模块、模型网关及 3000 端口不受本分支修改影响。
 
 ```sh
 bun install --frozen-lockfile
 # .env.local 中配置服务端 TENCENT_DOCS_TOKEN、原有 Better Auth 配置
-bun run dev --port 3001
+bun run dev
 ```
 
-独立预览的 `BETTER_AUTH_URL` 应为 `http://localhost:3001`。本次预览使用原工作台认证数据库，员工不必重新注册；自动测试使用临时认证数据库，不创建真实员工。
+独立预览的 `BETTER_AUTH_URL` 应为 `http://localhost:3000`。本次预览使用原工作台认证数据库，员工不必重新注册；自动测试使用临时认证数据库，不创建真实员工。
 
 侧边栏：仪表盘 → 活动数据。旧 `/dashboard/overview` 页面保留，其他业务功能未更改。仪表盘菜单可继续增加其他独立子项，本次只新增活动数据。
 

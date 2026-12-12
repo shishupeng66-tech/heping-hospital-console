@@ -1,6 +1,6 @@
 # 品牌影响力仪表盘 V1
 
-入口：`http://localhost:3001/dashboard/brand-influence`，侧栏「仪表盘 → 品牌影响力」。复用当前工作台、Better Auth、shadcn/ui、React Query、Recharts 与主题。品牌页面及详情抽屉统一继承全局主题和浅色/深色模式，不再强制深色。两页统一使用 `src/components/dashboard/dashboard-visuals.module.css`，以活动页原有卡片样式为基准；不再使用品牌页专属的主题配色覆盖。
+入口：`http://localhost:3000/dashboard/brand-influence`，侧栏「仪表盘 → 品牌影响力」。复用当前工作台、Better Auth、shadcn/ui、React Query、Recharts 与主题。品牌页面及详情抽屉统一继承全局主题和浅色/深色模式，不再强制深色。两页统一使用 `src/components/dashboard/dashboard-visuals.module.css`，以活动页原有卡片样式为基准；不再使用品牌页专属的主题配色覆盖。
 
 ## 开发前版本保护
 
@@ -24,7 +24,7 @@
 ```sh
 # 在服务端放入真实 JSON 后进行确定性本地导入，不访问网络
 bun run brand:import
-bun run dev --port 3001
+bun run dev
 ```
 
 独立运行 standalone 构建时，需挂载本地数据并以绝对路径设置 `BRAND_DATA_DIR`；构建包不携带业务样本。
@@ -98,3 +98,9 @@ ACTIVITY_TEST_DIST_DIR=.next-brand-test ACTIVITY_AUTO_SYNC=false BUILD_STANDALON
 ## 共用视觉样式
 
 以活动页面为视觉基准，将卡片与指标、标题、页面边距和悬停效果提取为共用 CSS module，两页直接引用。活动页仍保留视口高度驱动的单屏布局；品牌页保留紧凑布局、折叠分析和滚动，不混用业务数据或图表布局。活动图表在6组尺寸/缩放、悬停和刷新条件下的稳定性回归通过。
+
+## Vercel 渐变与统一运行入口
+
+Vercel 使用主题已有的橘黄色 `--chart-1`，两仪表盘共用更明显的暖色渐变：浅色从9%过渡到3%再到卡片原色，深色从10%过渡到4%再到原色。主卡片和可展开分析区域均使用该效果，其他主题配色不变。测试按实际渐变色节点计算最低文字对比，并继续核对两页面视觉一致性。
+
+统一运行入口为 `http://localhost:3000`，本机 `BETTER_AUTH_URL` 应对应3000。账号、模型、活动、品牌样本继续使用既有本地存储；原始数据、环境文件及数据库不上传 GitHub。

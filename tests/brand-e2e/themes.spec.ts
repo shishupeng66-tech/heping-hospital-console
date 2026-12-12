@@ -54,8 +54,16 @@ test('全部主题明暗切换正确，两页卡片、字体、边距及悬停�
           card = getComputedStyle(panel).backgroundColor,
           border = getComputedStyle(panel).borderTopColor,
           foreground = getComputedStyle(panel).color;
+        const gradient = getComputedStyle(panel).backgroundImage;
+        const stops =
+          gradient === 'none'
+            ? [card]
+            : [...gradient.matchAll(/(?:oklch|oklab|lab|lch|rgba?|hsla?|color)\([^()]*\)/g)].map(
+                (m) => m[0]
+              );
+        if (!stops.length) throw new Error('无法解析实际渐变色，不能检查文字对比');
         const bg = luminance(background),
-          surface = luminance(card),
+          surface = luminance(stops[0]),
           line = luminance(border),
           text = luminance(foreground);
         const contrast = (a: number, b: number) =>
@@ -68,7 +76,7 @@ test('全部主题明暗切换正确，两页卡片、字体、边距及悬停�
           bg,
           surface,
           text,
-          textContrast: contrast(text, surface),
+          textContrast: Math.min(...stops.map((color) => contrast(text, luminance(color)))),
           surfaceContrast: contrast(bg, surface),
           borderContrast: contrast(bg, line),
           borderWidth: parseFloat(getComputedStyle(panel).borderTopWidth),
