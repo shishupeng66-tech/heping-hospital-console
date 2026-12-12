@@ -4,9 +4,9 @@
   color: var(--foreground);
   background: var(--background);
   border-radius: var(--radius);
-  --brand-positive: oklch(0.77 0.14 157);
-  --brand-negative: oklch(0.74 0.17 25);
-  --brand-neutral: var(--chart-3);
+  --brand-positive: oklch(0.46 0.12 157);
+  --brand-negative: oklch(0.52 0.17 25);
+  --brand-neutral: var(--muted-foreground);
 }
 .content {
   display: flex;
@@ -38,7 +38,7 @@
 }
 .dates input {
   width: 148px;
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 .kpis {
   display: grid;
@@ -580,4 +580,26 @@
 .ringCenter span {
   font-size: 9px;
   color: var(--muted-foreground);
+}
+
+/* Inherit mode and palette from html, including portaled detail sheets. */
+:global(html.dark) .page {
+  --brand-positive: oklch(0.77 0.14 157);
+  --brand-negative: oklch(0.74 0.17 25);
+}
+.metric,
+.panel,
+.disclosure {
+  background: var(--brand-surface, var(--card));
+  border: 1px solid var(--brand-panel-border, var(--border));
+}
+/* These two dark palettes need a stronger surface hierarchy on this dashboard.
+   Scope overrides here so activity/model pages and other themes keep their tokens. */
+:global(html.dark[data-theme='vercel']) .page {
+  --brand-surface: color-mix(in oklch, var(--muted) 96%, var(--foreground) 4%);
+  --brand-panel-border: color-mix(in oklch, var(--border) 80%, var(--foreground) 20%);
+}
+:global(html.dark[data-theme='claude']) .page {
+  --brand-surface: color-mix(in oklch, var(--card) 86%, var(--foreground) 14%);
+  --brand-panel-border: color-mix(in oklch, var(--border) 75%, var(--foreground) 25%);
 }

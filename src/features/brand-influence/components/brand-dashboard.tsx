@@ -45,7 +45,6 @@ import {
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Icons } from '@/components/icons';
-import { useThemeConfig } from '@/components/themes/active-theme';
 import { cn } from '@/lib/utils';
 import { brandQueries } from '../api/queries';
 import { aggregateBrand } from '../api/aggregate';
@@ -210,7 +209,6 @@ function ReferenceCard({ source, keyword }: { source: Reference; keyword: string
 }
 export function BrandDashboard() {
   const { data } = useSuspenseQuery(brandQueries.dashboard());
-  const { activeTheme } = useThemeConfig();
   const [target, setTarget] = useState<TargetId>('hospital');
   const [range, setRange] = useState('7');
   const [platform, setPlatform] = useState('all');
@@ -313,7 +311,7 @@ export function BrandDashboard() {
       )
   );
   return (
-    <div className={cn('dark', styles.page)} data-theme={activeTheme}>
+    <div className={styles.page} data-slot='brand-dashboard'>
       <PageContainer
         pageTitle='品牌影响力'
         pageDescription='看见 AI 回答中的品牌位置 · 品牌部内部试点'
@@ -1081,11 +1079,7 @@ export function BrandDashboard() {
         >
           <SheetContent
             style={{ width: 'min(850px, 94vw)', maxWidth: '94vw' }}
-            data-theme={activeTheme}
-            className={cn(
-              'dark w-full max-w-none gap-0 p-0 sm:w-[850px] sm:max-w-[94vw]',
-              styles.page
-            )}
+            className={cn('w-full max-w-none gap-0 p-0 sm:w-[850px] sm:max-w-[94vw]', styles.page)}
           >
             <SheetHeader className='border-b p-5 pr-12'>
               <SheetTitle>{drawer?.title}</SheetTitle>

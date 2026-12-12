@@ -55,7 +55,7 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
   const capture = async (name: string) => {
     const height = await page
       .locator('h1')
-      .evaluate((el) => el.closest('[data-theme]')!.scrollHeight);
+      .evaluate((el) => el.closest('[data-slot=brand-dashboard]')!.scrollHeight);
     await page.setViewportSize({ width: 1440, height: Math.min(10000, height + 110) });
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${output}/${name}.png`, fullPage: true });
@@ -63,7 +63,7 @@ test('真实六平台品牌指标、四维检测、筛选、详情与原功能�
   };
   const compact = await page
     .locator('h1')
-    .evaluate((el) => el.closest('[data-theme]')!.scrollHeight);
+    .evaluate((el) => el.closest('[data-slot=brand-dashboard]')!.scrollHeight);
   expect(compact, '默认页面应紧凑，不让次级分析占满页面').toBeLessThan(1600);
   for (const title of ['各 AI 平台表现', '自身品牌评价', '自身品牌印象']) {
     const box = await page
