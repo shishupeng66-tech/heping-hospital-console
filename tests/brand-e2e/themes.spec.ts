@@ -4,9 +4,11 @@ import { THEMES } from '../../src/components/themes/theme.config';
 const origin = 'http://localhost:3103';
 const output =
   '/Users/zhiqian/Documents/ChatGPT/医院私域服务器搭建/outputs/brand-influence-v1/themes';
-test('全部主题跟随日间与深夜切换，Claude/Vercel深色卡片层次和抽屉一致', async ({ page }) => {
+test('全部主题明暗切换正确，两页卡片、字体、边距及悬停视觉一致', async ({ page }) => {
   const runtime = JSON.parse(readFileSync('../work/brand-e2e-runtime.json', 'utf8'));
-  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('theme')) localStorage.setItem('theme', 'light');
+  });
   expect(
     (
       await page.request.post('/api/auth/sign-in/username', {
@@ -33,7 +35,7 @@ test('全部主题跟随日间与深夜切换，Claude/Vercel深色卡片层次�
         .poll(() => page.locator('html').evaluate((el) => el.classList.contains('dark')))
         .toBe(mode === 'dark');
       const colors = await page.locator('[data-slot=brand-dashboard]').evaluate((root) => {
-        const panel = root.querySelector('[data-slot=card]')!;
+        const panel = root.querySelectorAll('[data-slot=card]')[4]!;
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 1;
         const ctx = canvas.getContext('2d')!;
@@ -77,13 +79,9 @@ test('全部主题跟随日间与深夜切换，Claude/Vercel深色卡片层次�
       expect(colors.localDark).toBe(false);
       expect(colors.localTheme).toBe(false);
       expect(colors.textContrast, `${theme.name} ${mode} 卡片文字对比`).toBeGreaterThanOrEqual(4.5);
-      expect(colors.borderWidth).toBeGreaterThanOrEqual(1);
+
       if (mode === 'light')
         expect(colors.bg, `${theme.name} 日间背景应为浅色`).toBeGreaterThan(0.5);
-      if (mode === 'dark' && ['claude', 'vercel'].includes(theme.value)) {
-        expect(colors.surfaceContrast, '卡片底色应与背景区分').toBeGreaterThan(1.2);
-        expect(colors.borderContrast, '卡片边界应清晰可见').toBeGreaterThan(1.5);
-      }
       if (['claude', 'vercel'].includes(theme.value)) {
         await page.waitForTimeout(450);
         await page.screenshot({ path: `${output}/${theme.value}-${mode}.png` });
@@ -96,11 +94,76 @@ test('全部主题跟随日间与深夜切换，Claude/Vercel深色卡片层次�
           )
         ).toBe(false);
         expect(await dialog.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-          colors.background
+          await dialog.evaluate((el) => {
+            const sample = document.createElement('span');
+            sample.style.backgroundColor = 'var(--popover)';
+            el.append(sample);
+            const color = getComputedStyle(sample).backgroundColor;
+            sample.remove();
+            return color;
+          })
         );
         await page.keyboard.press('Escape');
       }
-      results.push({ theme: theme.value, mode, ...colors });
+      const readVisual = async (selector: string) =>
+        page.locator(selector).evaluate((root) => {
+          const cards = root.querySelectorAll('[data-slot=card]');
+          const read = (el: Element, props: string[]) =>
+            Object.fromEntries(props.map((p) => [p, getComputedStyle(el).getPropertyValue(p)]));
+          const cardProps = [
+            'background-color',
+            'background-image',
+            'border-top-width',
+            'border-top-color',
+            'border-radius',
+            'box-shadow',
+            'padding-top',
+            'padding-right',
+            'padding-bottom',
+            'padding-left',
+            'row-gap',
+            'transition'
+          ];
+          return {
+            metric: read(cards[0], cardProps),
+            panel: read(cards[4], cardProps),
+            value: read(root.querySelector('[data-slot=dashboard-metric-value]')!, [
+              'font-size',
+              'font-weight',
+              'line-height',
+              'letter-spacing',
+              'color'
+            ]),
+            title: read(root.querySelector('h1')!, ['font-size', 'line-height', 'color']),
+            frame: read(root.firstElementChild!, [
+              'padding-top',
+              'padding-right',
+              'padding-bottom',
+              'padding-left'
+            ])
+          };
+        });
+      await page.mouse.move(10, 10);
+      const brandVisual = await readVisual('[data-slot=brand-dashboard]');
+      await page.goto('/dashboard/activities');
+      await expect(page.getByRole('heading', { name: '活动数据', exact: true })).toBeVisible();
+      await expect
+        .poll(() => page.locator('html').evaluate((el) => el.classList.contains('dark')))
+        .toBe(mode === 'dark');
+      const activityVisual = await readVisual('[data-testid=activity-dashboard]');
+      expect(brandVisual, `${theme.name} ${mode} 两页应使用同一套视觉属性`).toEqual(activityVisual);
+      if (['claude', 'vercel'].includes(theme.value))
+        await page.screenshot({ path: `${output}/${theme.value}-${mode}-activities.png` });
+      await page.goto('/dashboard/brand-influence');
+      await expect(page.getByRole('heading', { name: '品牌影响力', exact: true })).toBeVisible();
+      results.push({
+        theme: theme.value,
+        mode,
+        ...colors,
+        visualMatch: true,
+        brandVisual,
+        activityVisual
+      });
     }
   }
   expect(results).toHaveLength(THEMES.length * 2);

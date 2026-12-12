@@ -50,6 +50,7 @@ import { activityQueries, activityMutations } from '../api/queries';
 import { aggregateActivities, sumKnown } from '../api/aggregate';
 import type { ActivityRecord, ParsedActivities, ActivityDashboardData } from '../api/types';
 import styles from './activity-dashboard.module.css';
+import visuals from '@/components/dashboard/dashboard-visuals.module.css';
 
 type View = 'revenue' | 'count' | 'budget' | 'conversion';
 type Drawer =
@@ -242,7 +243,7 @@ export function ActivityDashboard() {
         ? '实时源表已接入'
         : '待接入';
   return (
-    <div className={styles.page} data-testid='activity-dashboard'>
+    <div className={cn(styles.page, visuals.frame)} data-testid='activity-dashboard'>
       <PageContainer
         pageTitle='活动数据'
         pageDescription='品牌内容共享 / 26活动 · 经营分析'
@@ -328,10 +329,10 @@ export function ActivityDashboard() {
                   icon='teams'
                 />
               </div>
-              <Card className={styles.panel}>
+              <Card className={visuals.panel}>
                 <div className={styles.panelHeader}>
                   <div>
-                    <h2 className={styles.panelTitle}>年度月度趋势</h2>
+                    <h2 className={visuals.panelTitle}>年度月度趋势</h2>
                     <p className='text-muted-foreground mt-0.5 text-[11px]'>
                       {year} 年 · {department ?? '全部科室'} · 点击月份查看明细
                     </p>
@@ -462,9 +463,9 @@ export function ActivityDashboard() {
                 )}
               </Card>
               <div className={styles.bottom}>
-                <Card className={styles.panel}>
+                <Card className={visuals.panel}>
                   <div className={styles.panelHeader}>
-                    <h2 className={styles.panelTitle}>科室活动分布</h2>
+                    <h2 className={visuals.panelTitle}>科室活动分布</h2>
                     <span className='text-muted-foreground text-[11px]'>按活动场次</span>
                   </div>
                   {stats.departments.length ? (
@@ -535,9 +536,9 @@ export function ActivityDashboard() {
                     <Missing>暂无科室分布数据</Missing>
                   )}
                 </Card>
-                <Card className={styles.panel}>
+                <Card className={visuals.panel}>
                   <div className={styles.panelHeader}>
-                    <h2 className={styles.panelTitle}>科室预算与业绩</h2>
+                    <h2 className={visuals.panelTitle}>科室预算与业绩</h2>
                     <Button
                       variant='link'
                       className='h-auto p-0 text-[10px]'
@@ -647,9 +648,9 @@ export function ActivityDashboard() {
                     <Missing>暂无预算与业绩数据</Missing>
                   )}
                 </Card>
-                <Card className={styles.panel}>
+                <Card className={visuals.panel}>
                   <div className={styles.panelHeader}>
-                    <h2 className={styles.panelTitle}>活动业绩排行</h2>
+                    <h2 className={visuals.panelTitle}>活动业绩排行</h2>
                     <Button
                       variant='link'
                       className='h-auto p-0 text-[11px]'
@@ -698,14 +699,16 @@ export function ActivityDashboard() {
             <>
               <div className={styles.kpis}>
                 {['活动场次', '活动总业绩', '活动总预算', '活动转化'].map((label) => (
-                  <Card key={label} className={styles.kpi}>
+                  <Card key={label} className={cn(styles.kpi, visuals.metric)}>
                     <p className='text-muted-foreground text-xs'>{label}</p>
-                    <div className={styles.kpiValue}>待接入</div>
+                    <div className={visuals.metricValue} data-slot='dashboard-metric-value'>
+                      待接入
+                    </div>
                     <p className='text-muted-foreground text-xs'>尚无成功快照</p>
                   </Card>
                 ))}
               </div>
-              <Card className={styles.panel}>
+              <Card className={visuals.panel}>
                 <Missing>
                   {data.sync.lastError ||
                     '正在等待首次腾讯文档只读同步，请稍后刷新或由管理员手动同步。'}
@@ -713,8 +716,8 @@ export function ActivityDashboard() {
               </Card>
               <div className={styles.bottom}>
                 {['科室活动分布', '科室预算与业绩', '活动业绩排行'].map((title) => (
-                  <Card key={title} className={styles.panel}>
-                    <h2 className={styles.panelTitle}>{title}</h2>
+                  <Card key={title} className={visuals.panel}>
+                    <h2 className={visuals.panelTitle}>{title}</h2>
                     <Missing>未接入真实数据，不生成模拟记录。</Missing>
                   </Card>
                 ))}
@@ -793,7 +796,7 @@ function Kpi({
 }) {
   const Icon = Icons[icon] ?? Icons.dashboard;
   return (
-    <Card className={styles.kpi}>
+    <Card className={cn(styles.kpi, visuals.metric)}>
       <button
         className='flex h-full min-h-0 flex-col gap-1 text-left'
         onClick={onClick}
@@ -803,7 +806,7 @@ function Kpi({
           {label}
           <Icon className='text-chart-1 size-4' />
         </span>
-        <span className={styles.kpiValue}>
+        <span className={visuals.metricValue} data-slot='dashboard-metric-value'>
           {value}
           {suffix && (
             <span className='text-muted-foreground ml-1 text-xs font-normal'>{suffix}</span>

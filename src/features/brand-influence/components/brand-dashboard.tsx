@@ -51,6 +51,7 @@ import { aggregateBrand } from '../api/aggregate';
 import type { TargetId, Sample, Reference, BrandDataset, PeerRow } from '../api/types';
 import { SafeAnswer, Highlight } from './safe-answer';
 import styles from './brand-dashboard.module.css';
+import visuals from '@/components/dashboard/dashboard-visuals.module.css';
 
 const pct = (v: number | null) => (v === null ? '暂无样本' : `${v.toFixed(1)}%`);
 const statusNames: Record<string, string> = {
@@ -130,10 +131,10 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <Card className={styles.panel}>
+    <Card className={visuals.panel}>
       <div className={styles.header}>
         <div>
-          <h2>{title}</h2>
+          <h2 className={visuals.panelTitle}>{title}</h2>
           {note && <p className={styles.muted}>{note}</p>}
         </div>
         {action}
@@ -156,7 +157,7 @@ function Metric({
   onClick: () => void;
 }) {
   return (
-    <Card className={styles.metric}>
+    <Card className={cn(styles.metric, visuals.metric)}>
       <div className={styles.metricHeader}>
         <span>{name}</span>
         <Tooltip>
@@ -166,10 +167,15 @@ function Metric({
           <TooltipContent className='max-w-72'>{definition}</TooltipContent>
         </Tooltip>
       </div>
-      <button className={styles.metricValue} aria-label={`查看${name}样本`} onClick={onClick}>
+      <button
+        className={visuals.metricValue}
+        data-slot='dashboard-metric-value'
+        aria-label={`查看${name}样本`}
+        onClick={onClick}
+      >
         {value}
       </button>
-      <p className={styles.muted}>{note}</p>
+      <p className={visuals.metricNote}>{note}</p>
     </Card>
   );
 }
@@ -311,7 +317,7 @@ export function BrandDashboard() {
       )
   );
   return (
-    <div className={styles.page} data-slot='brand-dashboard'>
+    <div className={cn(styles.page, visuals.frame)} data-slot='brand-dashboard'>
       <PageContainer
         pageTitle='品牌影响力'
         pageDescription='看见 AI 回答中的品牌位置 · 品牌部内部试点'

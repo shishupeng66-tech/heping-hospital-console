@@ -2,8 +2,6 @@
   min-width: 0;
   flex: 1;
   color: var(--foreground);
-  background: var(--background);
-  border-radius: var(--radius);
   --brand-positive: oklch(0.46 0.12 157);
   --brand-negative: oklch(0.52 0.17 25);
   --brand-neutral: var(--muted-foreground);
@@ -45,12 +43,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.metric {
-  padding: 12px 14px;
-  gap: 6px;
-  min-width: 0;
-  box-shadow: none;
-}
+
 .metricHeader {
   display: flex;
   align-items: center;
@@ -59,17 +52,7 @@
   color: var(--muted-foreground);
   font-size: 12px;
 }
-.metricValue {
-  font-size: clamp(26px, 2.4vw, 34px);
-  font-weight: 650;
-  letter-spacing: -1px;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-}
-.metricValue:hover {
-  color: var(--chart-1);
-}
+
 .muted {
   color: var(--muted-foreground);
   font-size: 12px;
@@ -85,20 +68,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-.panel {
-  padding: 12px 14px;
-  gap: 6px;
-  min-width: 0;
-  box-shadow: none;
-}
+
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
-.header h2,
 .sectionTitle {
   font-size: 15px;
   line-height: 1.6;
@@ -402,10 +379,6 @@
   }
 }
 @media (max-width: 680px) {
-  .panel,
-  .metric {
-    padding: 14px;
-  }
   .content {
     gap: 14px;
   }
@@ -429,37 +402,14 @@
   }
 }
 
-.chart :global(.recharts-cartesian-axis-tick) text {
-  fill: color-mix(in oklch, var(--foreground) 82%, var(--background));
-}
-
-.page > div {
-  padding: 14px 18px;
-}
-.page > div > div:first-child {
-  margin-bottom: 12px;
-}
-.page h1 {
-  font-size: 22px;
-  line-height: 1.3;
-}
-.page h1 + p {
-  margin-top: 3px;
-  font-size: 11px;
-}
 .header > input {
   width: 200px;
   max-width: 100%;
   height: 28px;
   font-size: 11px;
 }
-.metric .muted {
-  font-size: 11px;
-}
-.panel .header h2 {
-  font-size: 13px;
-}
-.panel .header .muted {
+
+.header .muted {
   font-size: 11px;
 }
 .platform strong {
@@ -530,12 +480,6 @@
   min-width: 0;
 }
 @media (max-width: 680px) {
-  .page > div {
-    padding: 12px;
-  }
-  .page h1 {
-    font-size: 20px;
-  }
   .disclosure > summary span {
     display: block;
     margin-left: 14px;
@@ -545,9 +489,6 @@
   }
 }
 
-.content {
-  gap: 10px;
-}
 .tags .tag {
   flex-direction: row;
   align-items: center;
@@ -587,19 +528,7 @@
   --brand-positive: oklch(0.77 0.14 157);
   --brand-negative: oklch(0.74 0.17 25);
 }
-.metric,
-.panel,
-.disclosure {
-  background: var(--brand-surface, var(--card));
-  border: 1px solid var(--brand-panel-border, var(--border));
-}
-/* These two dark palettes need a stronger surface hierarchy on this dashboard.
-   Scope overrides here so activity/model pages and other themes keep their tokens. */
-:global(html.dark[data-theme='vercel']) .page {
-  --brand-surface: color-mix(in oklch, var(--muted) 96%, var(--foreground) 4%);
-  --brand-panel-border: color-mix(in oklch, var(--border) 80%, var(--foreground) 20%);
-}
-:global(html.dark[data-theme='claude']) .page {
-  --brand-surface: color-mix(in oklch, var(--card) 86%, var(--foreground) 14%);
-  --brand-panel-border: color-mix(in oklch, var(--border) 75%, var(--foreground) 25%);
+
+.metric {
+  min-height: 110px;
 }
