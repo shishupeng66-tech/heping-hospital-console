@@ -1,0 +1,213 @@
+# 开发交接 · 和平医院中控台
+
+当前状态：**第一至第四阶段均已通过管理者产品验收并归档**。第四阶段代码已合并至 `main`（集成提交 `a00a03baaa06c2898960c3a452ef4b57bfae1e78`），正式口碑数据库已完成可重复执行的增量迁移，`http://localhost:3000` 已完成现有管理员会话下的页面与 API 验证。按管理者授权完成归档、推送与交接后停止开发；模型网关仍未配置，未调用付费模型 API。
+
+---
+
+## 第一部分 · 第一阶段：全局主题与设计规范（已归档）
+
+| 项目 | 值 |
+| ---- | ---- |
+| 归档提交 | `b17c0745a310f79623533765416aa11bc0e2f740`（`feat: unify dashboard themes and design system`） |
+| 推送 | 已推送 `origin/main` |
+| 备份标签 | `backup/phase1-start`（`e7451ba21cb397749a3599caab40882ca82fb637`） |
+| 验收包 | `第一阶段-全局主题与设计规范验收.zip`（28 文件，4.09MB） |
+
+已确认的决策：10 套中文主题名称；主题内部 ID、配色与用户设置不变；业务语义色独立于主题；`dashboard-accent` / `dashboard-accent-text` 与 chart 数据系列色分离；排行序号小方块静止态文字改用 `--foreground`。
+
+收尾四项修复：活动排行悬停次要文字（最低 3.23 → 6.34）；活动同步状态徽章改用业务状态色；品牌状态文字与徽章一致；排行序号小方块（最低 4.12 → 7.92）。
+
+规范文档：`docs/dashboard-design-system.md`；公共组件：`src/components/dashboard/dashboard-primitives.tsx`。
+
+---
+
+## 第二部分 · 第二阶段：活动数据仪表盘布局重构（已归档）
+
+### 1. 版本与归档
+
+| 项目 | 值 |
+| ---- | ---- |
+| 开发前标签 | `backup/phase2-start`（指向 `b17c074`） |
+| 正式提交 | `11b6a70fa7f536b5caf1194db17e8be7b0b129b2` |
+| 提交信息 | `feat: redesign activities dashboard with shared design system` |
+| 推送结果 | 成功：`b17c074..11b6a70  main -> main`，推送后本地/远程 ahead-behind 为 0/0 |
+| 提交范围 | 仅 8 个已跟踪文件，未执行 `git add .`，未提交数据库、环境变量、凭证、原始业务数据或验收压缩包 |
+| 回滚方式 | `git revert 11b6a70`（保留历史）或 `git reset --hard backup/phase2-start`（回到开发前） |
+
+提交钩子 lint-staged 对 6 个文件执行了 `oxfmt --write` 并重新暂存；钩子执行后重跑 `bun run typecheck` 与 `bun run lint` 均通过。
+
+其他 Codex 任务使用的独立 Worktree 与开发分支未合并、未修改、未清理：`feat/geo-dashboard-redesign`、`feature/brand-influence-v1`、`feature/brand-reputation-v1`、`feature/activity-dashboard-v1` 等。
+
+### 2. 管理者已确认的决策（不再调整）
+
+1. 保留 12 列网格布局。
+2. 保留四张核心指标卡片。
+3. 保留月度趋势与年度目标左右布局。
+4. 保留科室活动贡献及活动业绩排行。
+5. 保留 720px 及 850px 详情抽屉规格。
+6. 保留目前响应式高度策略，不强制限制大屏趋势图高度。
+7. 1280×800 等较小视口允许纵向滚动。
+8. 不再进行其他布局调整。
+
+### 3. 修改文件（8 个已跟踪文件）
+
+| 文件 | 改动 |
+| ---- | ---- |
+| `src/features/activities/components/activity-dashboard.tsx` | 12 列网格重组；公共 `MetricCard`/`ChartCard`/`DetailEntry`；新增年度目标完成情况与科室活动贡献；科室占比分布与预算业绩对比移入科室分析详情；抽屉宽度令牌 |
+| `src/features/activities/components/activity-dashboard.module.css` | 12 列网格、趋势图区域、目标进度条、科室横向条形、单行排行、抽屉图表；断点拆分 |
+| `src/components/dashboard/dashboard-primitives.tsx` | `MetricCard` 新增 `hint` 与 `actionLabel` |
+| `src/components/dashboard/dashboard-visuals.module.css` | `.metricAction`、`.metricHint` |
+| `tests/activity-e2e/dashboard.spec.ts` | 适配新结构与新增断言 |
+| `tests/activity-e2e/chart-stability.spec.ts` | 科室对比图改在抽屉内测量 |
+| `docs/dashboard-design-system.md` | 抽屉令牌接入说明、`MetricCard` 新属性 |
+| `docs/activity-dashboard-v1.md` | 布局与交互章节更新 |
+
+未改动：`api/aggregate.ts`、`src/lib/activities/*`（解析、同步、数据库）、总览页、品牌影响力页、品牌口碑页、左侧导航、主题体系。
+
+### 4. 页面结构（1440×900 实测）
+
+| 区域 | 列宽 | 实测 |
+| ---- | ---- | ---- |
+| 顶部标题与筛选区 | 整行 | 标题、年度/月份/科室、口径与目标、手动同步；下一行同步状态、最后同步时间、自动同步周期、核对提示 |
+| 四张核心指标卡 | 4 × 3 列 | 各 275×100px |
+| 年度月度趋势 | 左 7 列 | 658×300px，图内 229px |
+| 年度目标完成情况 | 右 5 列 | 466×300px |
+| 科室活动贡献 | 左 7 列 | 658×250px，前 6 个有效科室 |
+| 活动业绩排行 | 右 5 列 | 466×250px，前 5 名 |
+
+抽屉：单项活动 720px（`--dashboard-sheet-width-md`）；明细列表、科室分析详情、口径与目标、数据质量 850px（`--dashboard-sheet-width-lg`），保留 `max-width: 90vw`。
+
+### 5. 主题状态检查结论
+
+验收包里「图表颜色已切换但右上角仍显示极简黑白」**只是截图脚本的直接 DOM 属性设置造成的显示差异，不是应用状态不同步**：脚本直接改 `data-theme` 与 `.dark`，CSS 立即跟随，但选择器标签来自 React context `activeTheme`（cookie `active_theme`），深浅来自 `next-themes`，两者未被脚本更新。
+
+通过真实选择器交互验证 9/9 通过：蓝紫、翡翠绿、极简黑白依次切换时 `data-theme`、选择器文案、cookie 与 `--chart-1` 同步变化；深浅按钮切换正常；选择蓝紫 + 深色后刷新仍保持。未修改任何业务代码。证据见验收包 `主题状态检查报告.md`、`主题状态检查数据.json` 与 4 张 `real-selector-*.png`。
+
+### 6. 公共组件改动（GEO 并行合并必须保留）
+
+- `src/components/dashboard/dashboard-primitives.tsx`：`MetricCardProps` 新增可选 `hint`（ReactNode，标签行内、卡片按钮之外的 Tooltip 触发器，避免交互元素嵌套）与 `actionLabel`（string，下钻按钮无障碍名称）。标签行移到按钮之外，按钮用 `skin.metricAction` 通过 `::after` 覆盖整卡；`data-slot='dashboard-metric-value'` 保持不变。
+- `src/components/dashboard/dashboard-visuals.module.css`：新增 `.metricAction`（整卡点击区域，`button.metricAction::after` 绝对定位 `inset:0`）与 `.metricHint`（`position: relative; z-index: 1`，保证 Tooltip 触发器位于点击覆盖层之上，默认 `--muted-foreground`、悬停 `--foreground`）。其余共享类未改动。
+- `docs/dashboard-design-system.md`：§4 抽屉令牌接入说明；§5.2 `MetricCard` 新属性表、整卡点击说明、活动页已改用公共组件。
+
+详细合并检查清单见 `第二阶段-活动数据仪表盘验收/公共组件改动与合并注意.md`。
+
+### 7. 测试结果
+
+| 检查 | 结果 |
+| ---- | ---- |
+| `bun run typecheck` | 通过 |
+| `bun run lint` | 0 错误；13 条警告均为改动前既有 |
+| `bun run build`（独立 distDir 与提交钩子） | 通过，未影响 3000 开发服务 |
+| `bun run test:activities` | 12/12 通过 |
+| `bun run test:activities:ui` | 2/2 通过（3101 隔离服务，含真实只读同步） |
+| 自建隔离验收（3105 + 冻结快照） | 18/18 通过 |
+| 数据一致性 | 13/13 一致（同一冻结快照，snapshotId 2，syncedAt 2026-12-13T07:52:07.148Z） |
+| 真实主题选择器交互 | 9/9 通过（含刷新后状态保持） |
+| 主题与响应式 | 10 主题 × 深浅无横向溢出；1440×900、1440×1000、1920×1080 无纵向溢出；390×844 无横向溢出 |
+
+### 8. 已知问题（管理者已确认保留）
+
+1. 趋势图在 1440×1000 实测 284px（1440×900 为 229px）：按已确认决策，不强制限制大屏趋势图高度。
+2. 1280×800（高度 ≤820px）保持 12 列但需要纵向滚动（约 180px），趋势图固定 230px：按已确认决策允许。
+3. 科室条形使用 `--dashboard-accent`（图形对比度保护），趋势图与抽屉内对比图仍用 `--chart-*`。
+4. 顺带修复：科室对比图最长名称标签底部 1px 被 SVG 裁切（轴高由 68 调整为 `max(72, 字数×11+18)`）。
+5. 运行 `bun run test:activities:ui` 前需先删除 `.next-activities-test`（遗留 `dev/logs` 会让 Next 启动清理失败）。
+
+### 9. 验收材料
+
+`第二阶段-活动数据仪表盘验收/`（含 `README.md`、`数据一致性报告.md`、`主题状态检查报告.md`、`公共组件改动与合并注意.md`、`修改文件清单.md`、`测试结果.md`、`已知问题.md`、42 张截图）与同名压缩包。
+
+### 10. 当前工作区
+
+已跟踪文件无修改；以下未跟踪文件保持原样，未纳入提交：`DEVELOPMENT-HANDOVER.md`、`dashboard-audit-screenshots/`、`dashboard-theme-audit.md`、`dashboard-ui-audit.md`、`归档.zip`、两阶段验收文件夹与压缩包。
+
+---
+
+## 第三部分 · 第三阶段：GEO/品牌影响力（已归档）
+
+| 项目 | 值 |
+| ---- | ---- |
+| 功能提交 | `1a8cfda`（`feat(geo): align Bento hierarchy and chart palette with overview`） |
+| 归档合并 | `a304f6f`（`merge: archive approved phase3 GEO Bento dashboard`） |
+| 归档文档 | `e28573c`（`docs: finalize approved phase3 archive and renamed-theme regression`） |
+| 集成前主线 | `baa302e`（`fix(theme): map business sentiment and charts to active theme palette`） |
+
+保留管理者已确认的 Bento 层级、12 列密度、品牌影响力数据与图表配色；业务情感色、图表系列色与主题强调色分离，所有颜色使用主题令牌，不写死调色板色值。
+
+---
+
+## 第四部分 · 第四阶段：品牌口碑与舆情 AI 分析（已归档）
+
+| 项目 | 值 |
+| ---- | ---- |
+| 功能分支 | `feat/reputation-dashboard-redesign` |
+| 集成提交 | `a00a03baaa06c2898960c3a452ef4b57bfae1e78`（`feat(reputation): finalize phase4 dashboard and AI analysis`） |
+| 提交范围 | 20 个代码/文档文件；未执行 `git add .`；未提交数据库、Excel、环境变量、凭证、构建产物、截图或验收压缩包 |
+| 合并结果 | 主线快进至 `a00a03b`，包含阶段 1–4 全部已验收祖先提交 |
+
+### 1. 已验收并必须保留的行为
+
+- 口碑页采用管理者确认的最终布局：统一网格、左右双板块与最新舆情区域，入口与卡片顺序不再重排。
+- 卡片 hover 独立触发，不牵连同排或同组卡片；交互覆盖层与内部按钮分层保持现有实现。
+- 主题配色继续通过 CSS 变量与主题令牌生效；业务情感色、`--dashboard-accent` 与 `--chart-*` 系列色职责不混用。
+- AI 分析保留提示词解析与主题/话题提取；未配置模型时不调用付费 API，不展示伪造分析结果。
+- 人工修正具有最高优先级；修正情感后重新计算关联报警，旧报警标记为 `superseded` 且不再出现在有效监测记录。
+- 新增抖音数据与既有小红书数据合并展示，导入去重与事务回滚逻辑保持不变。
+
+### 2. 受保护的人工修正
+
+正式库中保留两条管理员人工修正：
+
+- `classify:comment:7644930078225056564` → `hospital / neutral`（中性）
+- `classify:post:7644575352871106432` → `hospital / neutral`（中性）
+
+对应旧报警均已标记 `superseded: true`：
+
+- `hospital:comment:7644930078225056564`
+- `hospital:post:7644575352871106432`
+
+不得重置、覆盖或重新激活上述修正与报警状态。
+
+---
+
+## 第五部分 · 正式数据迁移与 3000 交付验证
+
+### 1. 备份与迁移
+
+| 项目 | 值 |
+| ---- | ---- |
+| 正式库 | `data/reputation.sqlite` |
+| 备份目录 | `/Users/zhiqian/.codex/worktrees/reputation-dashboard-redesign/work/backups/2026-12-13-phase4-integration/` |
+| 迁移前正式库 | `reputation-formal-before.sqlite`，SHA-256 `25768f5e83520e755e824535ad331044a8332e10b487613dcaa35ca7c675d8ee` |
+| 迁移前开发库 | `reputation-dev-before.sqlite`，SHA-256 `9b46894e7fcc222ad434a33f4fd6f33f67e306931ffe1822fca89a3849e0bbc2` |
+| 迁移脚本 | `/Users/zhiqian/.codex/worktrees/reputation-dashboard-redesign/work/migrate-reputation-phase4.mjs` |
+| 策略 | 冲突检查 + `INSERT OR IGNORE`；仅受控更新账号/元数据/报警；新增 `reputation_ai_analysis` 表；不使用开发库覆盖正式库 |
+
+先在正式库副本验证：第一次执行文档 `232→765`、人工修正 `0→2`、报警 `1→3`、审计 `0→4`；第二次执行无变化，确认幂等。随后对正式库执行一次，结果与副本一致。迁移后 `PRAGMA integrity_check` 为 `ok`；正式库现有 765 份文档、2 条人工修正、3 条报警、4 条审计记录，既有小红书记录变更数为 0。
+
+### 2. 3000 验证
+
+服务：`http://localhost:3000`，由当前主项目目录运行 `bun run dev`；正式认证库现有管理员账号 `001 / shishupeng / admin` 未重置密码、未新增账号、未撤销权限。使用现有有效会话签名 Cookie 完成验证，未修改账号或密码。
+
+页面全部 200：`/dashboard/overview`、`/dashboard/activities`、`/dashboard/brand-influence`、`/dashboard/reputation/xiaohongshu`、`/dashboard/reputation/douyin`、`/dashboard/reputation/wechat`、`/dashboard/reputation/channels`、`/dashboard/system/models`、`/dashboard/system/employees`。
+
+API 全部 200：`/api/activities`、`/api/brand-influence`、`/api/reputation`、`/api/models`、`/api/employees`。其中 `/api/models` 返回 `ready:false` 与“模型网关无法连接”，为未配置模型的预期状态；没有触发连接测试或付费调用。
+
+### 3. 最终技术自测
+
+| 检查 | 结果 |
+| ---- | ---- |
+| `bun run typecheck` | 通过 |
+| `bun run lint` | 0 错误，13 条既有警告 |
+| `ACTIVITY_TEST_DIST_DIR=.next-final-integration-a00a03b bun run build` | 通过；构建目录不属于交付物，校验后已删除 |
+| `bun run test:reputation` | 16/16 通过 |
+| `bun run test:models` | 4/4 通过 |
+| `bun run test:activities` | 12/12 通过 |
+
+### 4. 流程与后续范围
+
+流程规则：**开发者负责技术自测；管理者负责产品验收**。技术检查通过不等于产品验收通过；后续任何改动仍需管理者确认。
+
+管理者已记录的下一阶段范围仅限：微信公众号数据、微信视频号数据、新媒体仪表盘、真实模型 API、社交数据自动采集、GEO 自动监测、总览仪表盘重建。未授权前不新增功能、不重做已验收页面、不自行接入付费模型。
+
+临时预览服务 3113/3114/3116 在 3000 验证通过后停止；3000 保留供管理者验收。完成交接后停止开发，等待管理者下一步明确指令。

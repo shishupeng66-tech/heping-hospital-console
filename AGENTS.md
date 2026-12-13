@@ -742,6 +742,20 @@ See "Theming System" section above or `docs/themes.md`.
 12. **Link buttons** - Style a `Link` as a button with `cn(buttonVariants({ variant }))`. Raw `buttonVariants()` keeps both `border-transparent` and the variant's border class, so outline links lose their border.
 13. **Data layer** - Browser code goes `queries.ts` → `service.ts` → `/api/<name>` route handlers → `data.ts`; server prefetches call `data.ts` directly with the same query key. Components import types from `types.ts` and query/mutation options from `queries.ts`; mutation components own invalidation in `onSettled`. Only `data.ts` imports from `@/constants/mock-api*`.
 
+---
+
+## Current Delivery State (authoritative)
+
+- Phases 1–4 are manager-accepted and archived. The phase-4 integration commit is `a00a03baaa06c2898960c3a452ef4b57bfae1e78` on `main`; do not redesign or re-sequence the accepted dashboards.
+- Preserve the final reputation layout, independent card hover behavior, AI prompt/topic extraction, highest-priority manual corrections, and alert recalculation. Superseded alerts must stay superseded.
+- Theme colors must continue to come from theme tokens/CSS variables. Keep business sentiment colors, `--dashboard-accent`, and `--chart-*` series colors separate; do not hard-code palette colors.
+- The formal reputation database is `data/reputation.sqlite`. Backups and the idempotent migration record are in `/Users/zhiqian/.codex/worktrees/reputation-dashboard-redesign/work/backups/2026-12-13-phase4-integration/`. Never overwrite it with the dev database.
+- Preserve manual corrections `classify:comment:7644930078225056564` and `classify:post:7644575352871106432` (`hospital / neutral`) and the `superseded: true` state of their old alerts.
+- Port 3000 is the manager acceptance service. All nine specified dashboard pages and five business APIs were verified with the existing admin session; do not reset accounts or passwords.
+- The model gateway is intentionally unconfigured. Do not call paid model APIs or simulate AI results.
+- Workflow rule: developers run technical self-tests; the manager performs product acceptance. Technical success does not authorize new features.
+- Only recorded next-stage candidates may be considered after explicit approval: WeChat Official Account data, WeChat Channels data, new-media dashboard, real model API, automated social data collection, automated GEO monitoring, and overview dashboard rebuild.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
