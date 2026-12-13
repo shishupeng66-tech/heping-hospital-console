@@ -63,13 +63,45 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
   const [brand, setBrand] = useState<Brand>('hospital'),
     [days, setDays] = useState(0),
     [historical, setHistorical] = useState(false);
+  const [calendar, setCalendar] = useState({ year: 0, month: 0, day: 0 });
   const [detail, setDetail] = useState<{ title: string; rows: Assessment[] } | null>(null),
     [postId, setPostId] = useState<string | null>(null),
     [settings, setSettings] = useState(false),
     [sort, setSort] = useState('new');
   const target = reputationBrands.find((b) => b.id === brand)!,
     platformName = reputationPlatforms.find((p) => p.id === platform)!.name;
-  const view = reputationView(data, brand, platform, days, data.asOf);
+  const view = reputationView(
+    data,
+    brand,
+    platform,
+    days,
+    data.asOf,
+    days === -1 ? calendar : undefined
+  );
+  const platformPostIds = new Set(
+    data.posts.filter((p) => p.platform === platform).map((p) => p.id)
+  );
+  const years = [
+    ...new Set(
+      [
+        ...data.posts.filter((p) => p.platform === platform).map((p) => p.publishedAt),
+        ...data.comments.filter((c) => platformPostIds.has(c.postId)).map((c) => c.publishedAt),
+        data.asOf
+      ]
+        .filter((v): v is string => !!v)
+        .map((v) => new Date(Date.parse(v) + 8 * 3600000).getUTCFullYear())
+    )
+  ].toSorted((a, b) => b - a);
+  const calendarChange = (next: typeof calendar) => {
+    setCalendar(next);
+    setDays(-1);
+    setDetail(null);
+    setPostId(null);
+  };
+  const dayCount =
+    calendar.year && calendar.month
+      ? new Date(Date.UTC(calendar.year, calendar.month, 0)).getUTCDate()
+      : 31;
   const allPending = view.visible.filter(
     (a) =>
       !a.excluded &&
@@ -251,16 +283,62 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
               <NativeSelect
                 aria-label='时间范围'
                 value={days}
-                onChange={(e) => setDays(Number(e.target.value))}
+                onChange={(e) => {
+                  setDays(Number(e.target.value));
+                  setCalendar({ year: 0, month: 0, day: 0 });
+                  setDetail(null);
+                  setPostId(null);
+                }}
               >
                 {[
                   [0, '全部历史测试样本'],
+                  [-1, '按年月日'],
                   [7, '最近7天'],
                   [30, '最近30天'],
                   [90, '最近90天']
                 ].map(([n, label]) => (
                   <NativeSelectOption key={n} value={n}>
                     {label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <NativeSelect
+                aria-label='筛选年份'
+                value={calendar.year}
+                onChange={(e) => calendarChange({ year: Number(e.target.value), month: 0, day: 0 })}
+              >
+                <NativeSelectOption value={0}>全部年份</NativeSelectOption>
+                {years.map((y) => (
+                  <NativeSelectOption key={y} value={y}>
+                    {y}年
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <NativeSelect
+                aria-label='筛选月份'
+                value={calendar.month}
+                disabled={!calendar.year}
+                onChange={(e) =>
+                  calendarChange({ ...calendar, month: Number(e.target.value), day: 0 })
+                }
+              >
+                <NativeSelectOption value={0}>全部月份</NativeSelectOption>
+                {Array.from({ length: 12 }, (_, i) => (
+                  <NativeSelectOption key={i + 1} value={i + 1}>
+                    {i + 1}月
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <NativeSelect
+                aria-label='筛选日期'
+                value={calendar.day}
+                disabled={!calendar.month}
+                onChange={(e) => calendarChange({ ...calendar, day: Number(e.target.value) })}
+              >
+                <NativeSelectOption value={0}>全部日期</NativeSelectOption>
+                {Array.from({ length: dayCount }, (_, i) => (
+                  <NativeSelectOption key={i + 1} value={i + 1}>
+                    {i + 1}日
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -271,6 +349,7 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
           <div className={s.meta}>
             <span>检测关键词：{target.keyword}</span>
             <span>数据更新：{platform === 'xiaohongshu' ? date(data.importedAt) : '待接入'}</span>
+            <span>按发布时间筛选（北京时间）</span>
             <span>仅本地解析 · 无自动采集 · 无模型调用</span>
           </div>
           <div className={s.metrics}>

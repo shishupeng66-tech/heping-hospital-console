@@ -161,3 +161,27 @@ test('事务持久化、重导入去重、审核状态与追踪周期不被覆�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('年月日独立筛选及北京时间跨日边界', async () => {
+  const { matchesCalendar } = await import('../src/lib/reputation/aggregate.ts');
+  assert.equal(matchesCalendar('2026-12-12T17:00:00Z', { year: 2026, month: 12, day: 13 }), true);
+  assert.equal(matchesCalendar('2026-12-12T15:59:59Z', { year: 2026, month: 12, day: 13 }), false);
+  assert.equal(matchesCalendar(null, { year: 2026, month: 0, day: 0 }), false);
+  assert.equal(matchesCalendar(null, { year: 0, month: 0, day: 0 }), true);
+  const d = fixture();
+  assert.equal(
+    reputationView(d, 'hospital', 'xiaohongshu', 0, now, { year: 2025, month: 12, day: 1 }).works
+      .length,
+    1
+  );
+  assert.equal(
+    reputationView(d, 'hospital', 'xiaohongshu', 0, now, { year: 2026, month: 12, day: 12 }).replies
+      .length,
+    1
+  );
+  assert.equal(
+    reputationView(d, 'hospital', 'xiaohongshu', 0, now, { year: 2026, month: 1, day: 0 }).visible
+      .length,
+    0
+  );
+});

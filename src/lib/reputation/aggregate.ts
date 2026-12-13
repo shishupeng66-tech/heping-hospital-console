@@ -16,6 +16,21 @@ const distribution = (all: Assessment[]) => ({
   neutral: all.filter((a) => a.sentiment === 'neutral').length,
   negative: all.filter((a) => a.sentiment === 'negative').length
 });
+export interface CalendarFilter {
+  year: number;
+  month: number;
+  day: number;
+}
+export function matchesCalendar(date: string | null, filter?: CalendarFilter): boolean {
+  if (!filter?.year) return true;
+  if (!date || !Number.isFinite(Date.parse(date))) return false;
+  const key = new Date(Date.parse(date) + 8 * 3600000).toISOString().slice(0, 10);
+  return (
+    Number(key.slice(0, 4)) === filter.year &&
+    (!filter.month || Number(key.slice(5, 7)) === filter.month) &&
+    (!filter.day || Number(key.slice(8, 10)) === filter.day)
+  );
+}
 export function inRange(date: string | null, days: number, now: string): boolean {
   if (!days) return true;
   if (!date) return false;
@@ -57,7 +72,8 @@ export function reputationView(
   brand: Brand,
   platform: Platform,
   days: number,
-  now: string
+  now: string,
+  calendar?: CalendarFilter
 ) {
   const posts = data.posts.filter((p) => p.platform === platform);
   const byId = new Map(posts.map((p) => [p.id, p]));
@@ -66,13 +82,10 @@ export function reputationView(
     (a) =>
       a.brand === brand && byId.has(a.kind === 'post' ? a.id : comments.get(a.id)?.postId || '')
   );
-  const visible = rows.filter((a) =>
-    inRange(
-      a.kind === 'post' ? byId.get(a.id)!.publishedAt : comments.get(a.id)!.publishedAt,
-      days,
-      now
-    )
-  );
+  const visible = rows.filter((a) => {
+    const date = a.kind === 'post' ? byId.get(a.id)!.publishedAt : comments.get(a.id)!.publishedAt;
+    return inRange(date, Math.max(0, days), now) && matchesCalendar(date, calendar);
+  });
   const works = visible.filter(
     (a) => a.kind === 'post' && byId.get(a.id)!.account === 'external' && valid(a)
   );

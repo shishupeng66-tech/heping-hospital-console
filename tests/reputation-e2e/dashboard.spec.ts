@@ -67,6 +67,31 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
   await expect(page.getByRole('button', { name: '查看待核实品牌反馈数', exact: true })).toHaveText(
     '1'
   );
+  await page.getByRole('combobox', { name: '筛选年份', exact: true }).selectOption('2026');
+  await expect(page.getByRole('button', { name: '查看有效外部作品数', exact: true })).toHaveText(
+    '1'
+  );
+  await page.getByRole('combobox', { name: '筛选月份', exact: true }).selectOption('2');
+  await expect(
+    page.getByRole('combobox', { name: '筛选日期', exact: true }).getByRole('option')
+  ).toHaveCount(29);
+  await page.getByRole('combobox', { name: '筛选月份', exact: true }).selectOption('12');
+  await page.getByRole('combobox', { name: '筛选日期', exact: true }).selectOption('12');
+  await expect(page.getByRole('button', { name: '查看评论正面评价率', exact: true })).toHaveText(
+    '0.0%'
+  );
+  await expect(page.getByRole('button', { name: '查看待核实品牌反馈数', exact: true })).toHaveText(
+    '1'
+  );
+  await page.getByRole('combobox', { name: '筛选日期', exact: true }).selectOption('13');
+  await expect(page.getByRole('button', { name: '查看评论正面评价率', exact: true })).toHaveText(
+    '—'
+  );
+  await page.getByRole('combobox', { name: '时间范围', exact: true }).selectOption('0');
+  await expect(page.getByRole('combobox', { name: '筛选年份', exact: true })).toHaveValue('0');
+  await expect(page.getByRole('button', { name: '查看有效外部作品数', exact: true })).toHaveText(
+    '3'
+  );
   const root = page.locator('[data-slot=reputation-dashboard]');
   const contentBox = await root.boundingBox();
   const metricsBox = await page
