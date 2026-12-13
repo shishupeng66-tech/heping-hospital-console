@@ -36,6 +36,10 @@ const date = (v: string | null) =>
   v ? new Date(v).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) : '未提供';
 const shortDate = (v: string | null) => (v ? date(v).split(' ')[0] : '日期缺失');
 const tones = ['positive', 'neutral', 'negative'] as const;
+/* Review progress is a status, not a sentiment: pending work is a warning,
+   finished work is a success. Colours come from the shared status tokens. */
+const statusTone = (v: ReviewStatus) =>
+  v === '待关注' || v === '待核实' ? skin.statusWarning : skin.statusSuccess;
 function Highlight({ text, keyword }: { text: string; keyword: string }) {
   return text.split(keyword).map((part, i) => (
     <span key={i}>
@@ -168,7 +172,9 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
         ))}
       </NativeSelect>
     ) : (
-      <Badge variant='outline'>{a.status}</Badge>
+      <Badge variant='outline' className={statusTone(a.status)}>
+        {a.status}
+      </Badge>
     );
   const currentRows =
     detail?.rows.map(
@@ -407,7 +413,7 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                                 cy='60'
                                 r='45'
                                 fill='none'
-                                stroke={`var(--rep-${t})`}
+                                stroke={`var(--sentiment-${t})`}
                                 strokeWidth='15'
                                 strokeDasharray={`${length} ${282.743 - length}`}
                                 strokeDashoffset={-start}
@@ -555,10 +561,18 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                 const a = alert.assessment;
                 return (
                   <article className={s.record} key={alert.id}>
-                    <Icons.warning className={cn('mt-1 size-4 shrink-0', s[alert.type])} />
+                    <Icons.warning
+                      className={cn(
+                        'mt-1 size-4 shrink-0',
+                        alert.type === 'negative' ? s.negative : s.positive
+                      )}
+                    />
                     <div className={s.recordBody}>
                       <div className={s.titleRow}>
-                        <Badge variant='outline' className={s[alert.type]}>
+                        <Badge
+                          variant='outline'
+                          className={alert.type === 'negative' ? s.negative : s.positive}
+                        >
                           {alert.type === 'negative' ? '负面用户反馈' : '正向传播提醒'}
                         </Badge>
                         {statusControl(a)}
@@ -840,7 +854,7 @@ function RulesForm({
       <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
         {(error) =>
           error ? (
-            <p role='alert' className={s.negative}>
+            <p role='alert' className={skin.statusError}>
               {String(error)}
             </p>
           ) : null

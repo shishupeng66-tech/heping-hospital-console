@@ -22,6 +22,113 @@
 
 @import './theme.css';
 
+/* ============================================================
+   Business semantic colors
+
+   These carry a fixed business meaning and must NOT follow the theme
+   palette: switching between the ten themes may never turn "positive"
+   purple or "negative" orange. Only light/dark mode changes them, and
+   each mode is picked so small text keeps at least a 4.5:1 contrast
+   against every theme's card, popover and page background.
+
+   - sentiment-*: 正面 / 中性 / 负面 评价
+   - status-*:    操作成功 / 待核实与警告 / 错误与高风险
+
+   Use the raw variable for text, icons, thin chart marks; use the
+   *-soft variant for tinted backgrounds behind that text. Graphic-only
+   marks may also use the raw value.
+   ============================================================ */
+
+:root {
+  --sentiment-positive: oklch(0.46 0.12 157);
+  --sentiment-neutral: var(--muted-foreground);
+  --sentiment-negative: oklch(0.52 0.17 25);
+
+  --status-success: oklch(0.46 0.12 157);
+  --status-warning: oklch(0.5 0.14 62);
+  --status-error: oklch(0.52 0.17 25);
+
+  --sentiment-positive-soft: color-mix(in oklch, var(--sentiment-positive) 12%, var(--card));
+  --sentiment-neutral-soft: color-mix(in oklch, var(--sentiment-neutral) 12%, var(--card));
+  --sentiment-negative-soft: color-mix(in oklch, var(--sentiment-negative) 12%, var(--card));
+  --status-success-soft: color-mix(in oklch, var(--status-success) 12%, var(--card));
+  --status-warning-soft: color-mix(in oklch, var(--status-warning) 12%, var(--card));
+  --status-error-soft: color-mix(in oklch, var(--status-error) 12%, var(--card));
+}
+
+.dark {
+  --sentiment-positive: oklch(0.77 0.14 157);
+  --sentiment-negative: oklch(0.74 0.17 25);
+
+  --status-success: oklch(0.77 0.14 157);
+  --status-warning: oklch(0.8 0.14 80);
+  --status-error: oklch(0.74 0.17 25);
+}
+
+/* Tailwind utilities: text-sentiment-positive, bg-status-warning-soft, … */
+@theme inline {
+  --color-sentiment-positive: var(--sentiment-positive);
+  --color-sentiment-neutral: var(--sentiment-neutral);
+  --color-sentiment-negative: var(--sentiment-negative);
+  --color-sentiment-positive-soft: var(--sentiment-positive-soft);
+  --color-sentiment-neutral-soft: var(--sentiment-neutral-soft);
+  --color-sentiment-negative-soft: var(--sentiment-negative-soft);
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-error: var(--status-error);
+  --color-status-success-soft: var(--status-success-soft);
+  --color-status-warning-soft: var(--status-warning-soft);
+  --color-status-error-soft: var(--status-error-soft);
+  --color-dashboard-accent: var(--dashboard-accent);
+  --color-dashboard-accent-text: var(--dashboard-accent-text);
+}
+
+/* ============================================================
+   Dashboard design tokens
+
+   Sizes shared by every business dashboard. They are plain px/rem on
+   purpose: themes change --spacing, --radius and fonts, and the
+   dashboards must keep the same density across all ten themes.
+   Values mirror what the pages measure today, so adopting them does not
+   move any existing block.
+   ============================================================ */
+
+:root {
+  --dashboard-page-padding: 16px 20px;
+  --dashboard-page-padding-mobile: 14px;
+  --dashboard-page-title-size: 20px;
+  --dashboard-page-title-leading: 1.3;
+  --dashboard-page-description-size: 12px;
+  --dashboard-grid-gap: 12px;
+
+  --dashboard-card-padding: 12px 16px;
+  --dashboard-card-padding-mobile: 12px;
+  --dashboard-card-gap: 8px;
+  --dashboard-card-title-size: 14px;
+
+  --dashboard-metric-size: clamp(23px, 2.1vw, 34px);
+  --dashboard-metric-size-mobile: 25px;
+  --dashboard-metric-note-size: 10px;
+
+  /* Recommended ranges: KPI card 100–115px, trend card 200–230px. */
+  --dashboard-kpi-min-height: 100px;
+  --dashboard-chart-min-height: 200px;
+
+  /* Detail drawer presets: summary list / record reading / source reading. */
+  --dashboard-sheet-width-sm: 480px;
+  --dashboard-sheet-width-md: 720px;
+  --dashboard-sheet-width-lg: 850px;
+
+  /* Theme-following accent with a contrast guard. Keeps the theme's chart-1
+     hue but mixes in the foreground, so the same token stays legible on every
+     theme: thin marks keep at least 3:1 and small text at least 4.5:1 against
+     the card and page background. Use --dashboard-accent for icons, bars,
+     borders and highlights, --dashboard-accent-text for links and small
+     emphasised text. Raw --chart-* stays for data series identity. */
+  --dashboard-accent: color-mix(in oklch, var(--chart-1) 55%, var(--foreground));
+  --dashboard-accent-text: color-mix(in oklch, var(--chart-1) 45%, var(--foreground));
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

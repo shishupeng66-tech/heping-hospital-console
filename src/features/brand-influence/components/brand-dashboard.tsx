@@ -13,8 +13,7 @@ import {
   BarChart,
   Bar,
   PieChart,
-  Pie,
-  Tooltip as RechartsTooltip
+  Pie
 } from 'recharts';
 import PageContainer from '@/components/layout/page-container';
 import { Card } from '@/components/ui/card';
@@ -71,6 +70,18 @@ const sentimentNames: Record<string, string> = {
   none: '无评价',
   unknown: '待判断'
 };
+/* Collection status and review sentiment carry a fixed business meaning, so
+   they use the global status/sentiment tokens instead of a theme colour. */
+const platformStatusTone = (v: string) =>
+  v === 'failed' ? visuals.statusError : v === 'untested' ? visuals.statusWarning : '';
+const sentimentTone = (v: string) =>
+  v === 'positive'
+    ? styles.positive
+    : v === 'negative'
+      ? styles.negative
+      : v === 'neutral'
+        ? styles.neutral
+        : '';
 const dimensionNames = {
   answer: '最终回答正文',
   queries: '实际搜索关键词',
@@ -298,7 +309,7 @@ export function BrandDashboard() {
     key,
     name: sentimentNames[key],
     value: stats.evaluated.filter((s) => s.analyses[target].sentiment === key).length,
-    fill: `var(--brand-${key})`
+    fill: `var(--sentiment-${key})`
   }));
   const sourceRows = stats.sources.filter(
     (s) => !sourceOnly || (s.title + (s.snippet ?? '')).includes(brand.keyword)
@@ -574,7 +585,9 @@ export function BrandDashboard() {
                     }
                   >
                     <strong>{p.name}</strong>
-                    <Badge variant='outline'>{statusNames[p.status]}</Badge>
+                    <Badge variant='outline' className={platformStatusTone(p.status)}>
+                      {statusNames[p.status]}
+                    </Badge>
                   </button>
                 ))}
               </div>
@@ -588,7 +601,11 @@ export function BrandDashboard() {
                       config={{ value: { label: '评价样本' } }}
                     >
                       <PieChart>
-                        <RechartsTooltip formatter={(v, n) => [`${v} 份`, String(n)]} />
+                        <ChartTooltip
+                          content={
+                            <ChartTooltipContent formatter={(v, n) => [`${v} 份`, String(n)]} />
+                          }
+                        />
                         <Pie
                           data={sentiments}
                           dataKey='value'
@@ -696,14 +713,18 @@ export function BrandDashboard() {
                       <TableCell>{platformName(s.platform)}</TableCell>
                       <TableCell className={styles.question}>{s.query}</TableCell>
                       <TableCell>
-                        {!s.valid
-                          ? '采集失败'
-                          : s.analyses[target].answer.count
-                            ? `已提及 · ${s.analyses[target].answer.count} 次`
-                            : '未提及'}
+                        {!s.valid ? (
+                          <span className={visuals.statusError}>采集失败</span>
+                        ) : s.analyses[target].answer.count ? (
+                          `已提及 · ${s.analyses[target].answer.count} 次`
+                        ) : (
+                          '未提及'
+                        )}
                       </TableCell>
                       <TableCell>{statusNames[s.analyses[target].recommendation]}</TableCell>
-                      <TableCell>{sentimentNames[s.analyses[target].sentiment]}</TableCell>
+                      <TableCell className={sentimentTone(s.analyses[target].sentiment)}>
+                        {sentimentNames[s.analyses[target].sentiment]}
+                      </TableCell>
                       <TableCell className={styles.name}>{s.analyses[target].position}</TableCell>
                       <TableCell>{s.sources.length}</TableCell>
                       <TableCell>
@@ -790,11 +811,15 @@ export function BrandDashboard() {
                         config={{ value: { label: '提及样本数' } }}
                       >
                         <PieChart>
-                          <RechartsTooltip
-                            formatter={(v, n) => [
-                              `${v} 份 · ${((Number(v) / stats.totalVoice) * 100).toFixed(1)}%`,
-                              String(n)
-                            ]}
+                          <ChartTooltip
+                            content={
+                              <ChartTooltipContent
+                                formatter={(v, n) => [
+                                  `${v} 份 · ${((Number(v) / stats.totalVoice) * 100).toFixed(1)}%`,
+                                  String(n)
+                                ]}
+                              />
+                            }
                           />
                           <Pie
                             data={voice}
@@ -809,7 +834,7 @@ export function BrandDashboard() {
                         </PieChart>
                       </ChartContainer>
                       <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center'>
-                        <strong className='text-chart-1 text-2xl font-semibold'>
+                        <strong className='text-dashboard-accent-text text-2xl font-semibold'>
                           {pct(stats.own.share)}
                         </strong>
                         <span className={styles.muted}>自身品牌声量</span>
@@ -1020,9 +1045,11 @@ export function BrandDashboard() {
                     <div className={styles.header} key={p.id}>
                       <span className={styles.muted}>{p.name}</span>
                       <strong className='text-xs'>
-                        {stats.records.some((s) => s.platform === p.id)
-                          ? stats.sources.filter((s) => s.platform === p.id).length
-                          : '未测试'}
+                        {stats.records.some((s) => s.platform === p.id) ? (
+                          stats.sources.filter((s) => s.platform === p.id).length
+                        ) : (
+                          <span className={visuals.statusWarning}>未测试</span>
+                        )}
                       </strong>
                     </div>
                   ))}
@@ -1246,7 +1273,7 @@ function SampleDetail({
           </Button>
           {s.shareLink ? (
             <a
-              className='text-chart-1 text-xs underline'
+              className='text-dashboard-accent-text text-xs underline'
               href={s.shareLink}
               target='_blank'
               rel='noopener noreferrer'

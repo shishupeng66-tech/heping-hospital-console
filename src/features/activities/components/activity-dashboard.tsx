@@ -12,8 +12,7 @@ import {
   PieChart,
   Pie,
   BarChart,
-  Bar,
-  Tooltip as RechartsTooltip
+  Bar
 } from 'recharts';
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -242,6 +241,14 @@ export function ActivityDashboard() {
       : data.syncedAt
         ? '实时源表已接入'
         : '待接入';
+  /* Sync state is a status, not a theme colour: only a healthy source is a
+     success, anything unfinished or not yet connected is a warning, a failed
+     sync is an error. */
+  const syncTone = data.sync.lastError
+    ? visuals.statusError
+    : data.sync.running || !data.syncedAt
+      ? visuals.statusWarning
+      : visuals.statusSuccess;
   return (
     <div className={cn(styles.page, visuals.frame)} data-testid='activity-dashboard'>
       <PageContainer
@@ -252,7 +259,9 @@ export function ActivityDashboard() {
         <div className={styles.cockpit}>
           <div className={styles.status}>
             <div className='flex flex-wrap items-center gap-2'>
-              <Badge variant={data.sync.lastError ? 'destructive' : 'outline'}>{infoLabel}</Badge>
+              <Badge variant='outline' className={syncTone}>
+                {infoLabel}
+              </Badge>
               <span>
                 最后同步：
                 {data.syncedAt
@@ -275,7 +284,10 @@ export function ActivityDashboard() {
               )}
             </div>
             <button
-              className='hover:text-foreground flex items-center gap-1 text-xs'
+              className={cn(
+                'hover:text-foreground flex items-center gap-1 text-xs',
+                parsed?.issues.length ? visuals.statusWarning : ''
+              )}
               onClick={() => setDrawer({ kind: 'quality' })}
             >
               <Icons.info className='size-3.5' />
@@ -476,11 +488,15 @@ export function ActivityDashboard() {
                           config={{ count: { label: '场次' } }}
                         >
                           <PieChart accessibilityLayer>
-                            <RechartsTooltip
-                              formatter={(value, name) => [
-                                `${number(Number(value))} 场`,
-                                String(name)
-                              ]}
+                            <ChartTooltip
+                              content={
+                                <ChartTooltipContent
+                                  formatter={(value, name) => [
+                                    `${number(Number(value))} 场`,
+                                    String(name)
+                                  ]}
+                                />
+                              }
                             />
                             <Pie
                               data={stats.departments.map((d, i) => ({
@@ -663,7 +679,7 @@ export function ActivityDashboard() {
                     {stats.ranking.map((a, i) => (
                       <button
                         key={a.id}
-                        className={styles.rank}
+                        className={cn(styles.rank, 'group')}
                         onClick={() => setDrawer({ kind: 'record', record: a })}
                       >
                         <span className={styles.rankNumber}>{i + 1}</span>
@@ -671,7 +687,7 @@ export function ActivityDashboard() {
                           <p className='truncate text-xs font-medium' title={a.theme}>
                             {a.theme}
                           </p>
-                          <p className='text-muted-foreground mt-0.5 text-[10px]'>
+                          <p className='text-muted-foreground group-hover:text-accent-foreground mt-0.5 text-[10px]'>
                             {a.department} · {a.month ? `${a.month}月` : '月份待补'}
                           </p>
                         </div>
@@ -804,7 +820,7 @@ function Kpi({
       >
         <span className='text-muted-foreground flex w-full items-center justify-between text-xs'>
           {label}
-          <Icon className='text-chart-1 size-4' />
+          <Icon className='text-dashboard-accent size-4' />
         </span>
         <span className={visuals.metricValue} data-slot='dashboard-metric-value'>
           {value}
@@ -816,7 +832,7 @@ function Kpi({
         {ratio !== null && ratio !== undefined && (
           <span className='bg-muted h-1 w-full overflow-hidden rounded-full'>
             <span
-              className='bg-chart-1 block h-full rounded-full'
+              className='bg-dashboard-accent block h-full rounded-full'
               style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%` }}
             />
           </span>
@@ -1019,7 +1035,7 @@ function SummaryDetails({ parsed }: { parsed: ParsedActivities }) {
               <TableCell>
                 {m.actualRaw ?? '缺失'}
                 {m.status === 'ambiguous' && (
-                  <p className='text-destructive text-xs'>待确认：原值 {m.raw}</p>
+                  <p className='text-status-error text-xs'>待确认：原值 {m.raw}</p>
                 )}
               </TableCell>
               <TableCell>{m.cell}</TableCell>

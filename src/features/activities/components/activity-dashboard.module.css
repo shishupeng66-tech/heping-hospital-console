@@ -91,11 +91,11 @@
 @media (hover: hover) and (pointer: fine) {
   .legend button:hover,
   .rank:hover {
-    box-shadow: inset 2px 0 0 var(--chart-1);
+    box-shadow: inset 2px 0 0 var(--dashboard-accent);
   }
   .rank:hover .rankNumber {
     transform: scale(1.08);
-    background: color-mix(in oklch, var(--chart-1) 16%, var(--muted));
+    background: color-mix(in oklch, var(--dashboard-accent) 16%, var(--muted));
     color: var(--foreground);
   }
 }
@@ -170,7 +170,9 @@
   align-items: center;
   justify-content: center;
   background: var(--muted);
-  color: var(--muted-foreground);
+  /* Readable on the muted chip in every theme: --muted-foreground dropped to
+     4.12:1 (zen light, notebook dark); --foreground stays at 7.92:1 or more. */
+  color: var(--foreground);
   font-size: 11px;
   flex-shrink: 0;
 }

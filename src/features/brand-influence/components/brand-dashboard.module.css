@@ -2,9 +2,6 @@
   min-width: 0;
   flex: 1;
   color: var(--foreground);
-  --brand-positive: oklch(0.46 0.12 157);
-  --brand-negative: oklch(0.52 0.17 25);
-  --brand-neutral: var(--muted-foreground);
 }
 .content {
   display: flex;
@@ -114,17 +111,17 @@
   opacity: 0.7;
 }
 .platform:not(:disabled):hover {
-  border-color: var(--chart-1);
+  border-color: var(--dashboard-accent);
   background: var(--accent);
 }
 .positive {
-  color: var(--brand-positive);
+  color: var(--sentiment-positive);
 }
 .negative {
-  color: var(--brand-negative);
+  color: var(--sentiment-negative);
 }
 .neutral {
-  color: var(--brand-neutral);
+  color: var(--sentiment-neutral);
 }
 .tags {
   display: flex;
@@ -148,7 +145,7 @@
   font-size: 10px;
 }
 .tag:hover {
-  border-color: var(--chart-1);
+  border-color: var(--dashboard-accent);
 }
 .tableWrap {
   width: 100%;
@@ -159,10 +156,10 @@
   vertical-align: middle;
 }
 .ownRow {
-  background: color-mix(in oklch, var(--chart-1) 7%, var(--card));
+  background: color-mix(in oklch, var(--dashboard-accent) 7%, var(--card));
 }
 .ownRow td:first-child {
-  box-shadow: inset 3px 0 var(--chart-1);
+  box-shadow: inset 3px 0 var(--dashboard-accent);
 }
 .name {
   max-width: 270px;
@@ -257,7 +254,7 @@
 }
 .source a,
 .answer a {
-  color: var(--chart-1);
+  color: var(--dashboard-accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -269,9 +266,11 @@
   margin-top: 8px;
   font-size: 11px;
 }
+/* Keyword highlight: a 22% accent tint keeps the foreground text at >= 4.5:1 in
+   every theme (the previous 32% chart-1 tint dropped to 3.66:1 in notebook dark). */
 .hit {
   color: var(--foreground);
-  background: color-mix(in oklch, var(--chart-1) 32%, transparent);
+  background: color-mix(in oklch, var(--dashboard-accent) 22%, transparent);
   padding: 1px 2px;
   border-radius: 3px;
 }
@@ -323,7 +322,7 @@
   flex-wrap: wrap;
 }
 .evidence {
-  border-left: 2px solid var(--chart-1);
+  border-left: 2px solid var(--dashboard-accent);
   padding: 9px 12px;
   background: var(--muted);
   white-space: pre-wrap;
@@ -362,7 +361,7 @@
   text-align: left;
 }
 .listButton:hover {
-  color: var(--chart-1);
+  color: var(--dashboard-accent-text);
 }
 @media (max-width: 1100px) {
   .kpis {
@@ -459,7 +458,7 @@
   line-height: 1.5;
 }
 .disclosure > summary::marker {
-  color: var(--chart-1);
+  color: var(--dashboard-accent-text);
 }
 .disclosure > summary span {
   margin-left: 14px;
@@ -521,12 +520,6 @@
 .ringCenter span {
   font-size: 9px;
   color: var(--muted-foreground);
-}
-
-/* Inherit mode and palette from html, including portaled detail sheets. */
-:global(html.dark) .page {
-  --brand-positive: oklch(0.77 0.14 157);
-  --brand-negative: oklch(0.74 0.17 25);
 }
 
 .metric {

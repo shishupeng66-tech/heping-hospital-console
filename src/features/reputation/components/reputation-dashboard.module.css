@@ -1,12 +1,5 @@
 .root {
-  --rep-positive: oklch(0.58 0.14 155);
-  --rep-neutral: var(--muted-foreground);
-  --rep-negative: var(--destructive);
   min-width: 0;
-}
-.root :global(.dark),
-:global(.dark) .root {
-  --rep-positive: oklch(0.73 0.14 155);
 }
 .stack {
   display: flex;
@@ -190,9 +183,9 @@
   overflow-wrap: anywhere;
 }
 .evidence {
-  border-left: 2px solid var(--chart-1);
+  border-left: 2px solid var(--dashboard-accent);
   padding: 8px 12px;
-  background: color-mix(in oklch, var(--chart-1) 5%, var(--card));
+  background: color-mix(in oklch, var(--dashboard-accent) 8%, var(--card));
   font-size: 12px;
   line-height: 1.8;
   margin: 8px 0;
@@ -204,13 +197,13 @@
   margin: 16px 0;
 }
 .positive {
-  color: var(--rep-positive);
+  color: var(--sentiment-positive);
 }
 .negative {
-  color: var(--rep-negative);
+  color: var(--sentiment-negative);
 }
 .neutral {
-  color: var(--rep-neutral);
+  color: var(--sentiment-neutral);
 }
 .audit summary {
   cursor: pointer;
@@ -218,9 +211,11 @@
   font-weight: 500;
   padding: 8px 0;
 }
+/* Keyword highlight: a 22% accent tint keeps the inherited text at >= 4.5:1 in
+   every theme (a 25% chart-1 tint dropped to 4.45:1 in the notebook dark theme). */
 mark.hit {
   color: inherit;
-  background: color-mix(in oklch, var(--chart-1) 25%, transparent);
+  background: color-mix(in oklch, var(--dashboard-accent) 22%, transparent);
   padding: 0 2px;
   border-radius: 2px;
 }

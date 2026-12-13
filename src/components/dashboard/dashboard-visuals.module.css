@@ -1,25 +1,27 @@
-/* Dashboard skin shared by activity and brand pages; layout remains feature-owned. */
+/* Dashboard skin shared by activity, brand and reputation pages; layout remains
+   feature-owned. Sizes come from the global --dashboard-* tokens so all ten
+   themes keep the same density. */
 .frame {
   color: var(--foreground);
   background: var(--background);
 }
 .frame > div {
-  padding: 16px 20px;
+  padding: var(--dashboard-page-padding);
 }
 .frame > div > div:first-child {
   margin-bottom: 12px;
   align-items: center;
 }
 .frame h1 {
-  font-size: 20px;
-  line-height: 1.3;
+  font-size: var(--dashboard-page-title-size);
+  line-height: var(--dashboard-page-title-leading);
 }
 .frame h1 + p {
-  font-size: 12px;
+  font-size: var(--dashboard-page-description-size);
   margin-top: 4px;
 }
 .metric {
-  padding: 12px 16px;
+  padding: var(--dashboard-card-padding);
   gap: 5px;
   position: relative;
   min-height: 0;
@@ -30,7 +32,7 @@
   );
 }
 .metricValue {
-  font-size: clamp(23px, 2.1vw, 34px);
+  font-size: var(--dashboard-metric-size);
   line-height: 1.15;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -38,17 +40,17 @@
   text-align: left;
 }
 .metricNote {
-  font-size: 10px;
+  font-size: var(--dashboard-metric-note-size);
   color: var(--muted-foreground);
 }
 .panel {
   min-height: 0;
   min-width: 0;
-  padding: 12px 16px;
-  gap: 8px;
+  padding: var(--dashboard-card-padding);
+  gap: var(--dashboard-card-gap);
 }
 .panelTitle {
-  font-size: 14px;
+  font-size: var(--dashboard-card-title-size);
   font-weight: 600;
   margin: 0;
 }
@@ -63,16 +65,16 @@
 }
 .metric:focus-within,
 .panel:focus-within {
-  border-color: color-mix(in oklch, var(--chart-1) 48%, var(--border));
+  border-color: color-mix(in oklch, var(--dashboard-accent) 48%, var(--border));
 }
 @media (hover: hover) and (pointer: fine) {
   .metric:hover,
   .panel:hover {
     z-index: 2;
-    border-color: color-mix(in oklch, var(--chart-1) 38%, var(--border));
+    border-color: color-mix(in oklch, var(--dashboard-accent) 38%, var(--border));
     box-shadow:
       0 8px 20px -10px color-mix(in oklch, var(--foreground) 18%, transparent),
-      0 2px 6px -3px color-mix(in oklch, var(--chart-1) 22%, transparent);
+      0 2px 6px -3px color-mix(in oklch, var(--dashboard-accent) 22%, transparent);
   }
   .metric:hover {
     transform: translateY(-2px) scale(1.012);
@@ -90,13 +92,176 @@
 }
 @media (max-width: 680px) {
   .frame > div {
-    padding: 14px;
+    padding: var(--dashboard-page-padding-mobile);
   }
   .metric,
   .panel {
-    padding: 12px;
+    padding: var(--dashboard-card-padding-mobile);
   }
   .metricValue {
-    font-size: 25px;
+    font-size: var(--dashboard-metric-size-mobile);
   }
+}
+
+/* ============================================================
+   Shared building blocks used by src/components/dashboard/dashboard-primitives.tsx.
+   Colours only reference theme tokens (ordinary charts) or the global
+   sentiment/status tokens (business meaning); nothing here hardcodes a
+   theme's colour.
+   ============================================================ */
+
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pageTitle {
+  margin: 0;
+  font-size: var(--dashboard-page-title-size);
+  line-height: var(--dashboard-page-title-leading);
+  font-weight: 600;
+}
+.pageDescription {
+  margin: 4px 0 0;
+  font-size: var(--dashboard-page-description-size);
+  color: var(--muted-foreground);
+}
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.grid {
+  display: grid;
+  gap: var(--dashboard-grid-gap);
+  min-width: 0;
+}
+
+/* Metric card: one core number, its label and an optional note. */
+.metricCard {
+  min-height: var(--dashboard-kpi-min-height);
+}
+.metricLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.metricIcon {
+  color: var(--dashboard-accent);
+}
+
+/* Ordinary chart card. */
+.chartCard {
+  min-height: var(--dashboard-chart-min-height);
+}
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panelDescription {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+/* Compact data card: label + value, no chart. */
+.compactCard {
+  padding: var(--dashboard-card-padding);
+  gap: 4px;
+}
+.compactLabel {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.compactValue {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ranking list: order carries the meaning, colour only highlights. */
+.ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rankingItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius);
+  padding: 4px 6px;
+  text-align: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rankingItem:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+.rankingHighlight {
+  background: color-mix(in oklch, var(--dashboard-accent) 8%, var(--card));
+}
+.rankingRank {
+  flex: none;
+  width: 20px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.rankingBody {
+  min-width: 0;
+  flex: 1;
+}
+.rankingValue {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detail entry: readable text colour plus an underline. Chart colours are
+   not guaranteed to be legible as small text in every theme. */
+.detailEntry {
+  font-size: 12px;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .detailEntry:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+/* Business status text: meaning never follows the theme palette. */
+.statusSuccess {
+  color: var(--status-success);
+}
+.statusWarning {
+  color: var(--status-warning);
+}
+.statusError {
+  color: var(--status-error);
+}
+.sentimentPositive {
+  color: var(--sentiment-positive);
+}
+.sentimentNeutral {
+  color: var(--sentiment-neutral);
+}
+.sentimentNegative {
+  color: var(--sentiment-negative);
 }
