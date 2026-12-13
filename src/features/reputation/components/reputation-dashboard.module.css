@@ -296,3 +296,8 @@ mark.hit {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* Without a page heading, the content stack becomes the shared skin's first child. */
+.root > div > .stack:first-child {
+  align-items: stretch;
+  margin-bottom: 0;
+}

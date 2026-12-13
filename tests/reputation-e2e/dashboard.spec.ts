@@ -68,6 +68,14 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
     '1'
   );
   const root = page.locator('[data-slot=reputation-dashboard]');
+  const contentBox = await root.boundingBox();
+  const metricsBox = await page
+    .getByRole('button', { name: '查看有效外部作品数', exact: true })
+    .locator('..')
+    .locator('..')
+    .boundingBox();
+  expect(metricsBox!.width).toBeGreaterThan(contentBox!.width - 60);
+
   const capture = async (name: string) => {
     const height = await root.evaluate((el) => el.scrollHeight);
     await page.setViewportSize({ width: 1440, height: Math.min(height + 110, 10000) });
