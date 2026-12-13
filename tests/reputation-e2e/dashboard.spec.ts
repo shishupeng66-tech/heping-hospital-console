@@ -37,6 +37,15 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
   await page.goto('/dashboard/reputation/xiaohongshu');
   await expect(page.getByRole('heading', { name: '品牌口碑与舆情', exact: true })).toBeVisible();
   const payload = await (await page.request.get('/api/reputation')).json();
+  expect(
+    (
+      await page.request.patch('/api/reputation', {
+        headers: { origin },
+        data: { action: 'rules', rules: { ...payload.rules, negativeLikes: -1 } }
+      })
+    ).status()
+  ).toBe(400);
+
   expect(payload.posts).toHaveLength(20);
   expect(payload.comments).toHaveLength(42);
   expect(payload.snapshots).toHaveLength(25);
@@ -82,6 +91,25 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
   ).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: `${output}/负面评论详情.png` });
+  const negative = payload.assessments.find(
+    (a: { brand: string; kind: string; sentiment: string; excluded: boolean }) =>
+      a.brand === 'hospital' && a.kind === 'comment' && a.sentiment === 'negative' && !a.excluded
+  );
+  const statusSelector = page
+    .getByRole('dialog')
+    .getByRole('combobox', { name: `处理状态-comment-${negative.id}`, exact: true });
+  await statusSelector.selectOption('已处理');
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get('/api/reputation')).json()).assessments.find(
+          (a: { brand: string; id: string; kind: string }) =>
+            a.brand === 'hospital' && a.kind === 'comment' && a.id === negative.id
+        ).status
+    )
+    .toBe('已处理');
+  await statusSelector.selectOption('待核实');
+
   await page.getByRole('button', { name: '查看来源作品', exact: true }).click();
   await expect(
     page.getByRole('dialog').getByRole('link', { name: '打开原始作品' })
@@ -95,12 +123,18 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
   await positiveCard.getByRole('button', { name: '查看详情', exact: true }).first().click();
   await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: `${output}/重点作品详情.png` });
+  await page.getByRole('button', { name: '标记持续追踪', exact: true }).click();
+  await expect(page.getByRole('button', { name: '取消持续追踪标记', exact: true })).toBeVisible();
+  const tracked = await (await page.request.get('/api/reputation')).json();
+  expect(tracked.tracking.some((t: { continuous: boolean }) => t.continuous)).toBe(true);
+
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '预警设置', exact: true }).click();
   await page.getByLabel('正面作品累计点赞阈值', { exact: false }).fill('10');
   await page.getByRole('button', { name: '保存预警设置', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
+  await expect(page.getByText('正向传播提醒', { exact: true })).toBeVisible();
   expect((await (await page.request.get('/api/reputation')).json()).rules.positiveLikes).toBe(10);
   await page.getByRole('button', { name: '预警设置', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
