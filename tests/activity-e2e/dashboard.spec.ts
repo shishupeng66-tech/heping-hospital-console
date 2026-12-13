@@ -44,7 +44,8 @@ test('真实活动数据、单屏布局、筛选明细和只读同步权限', as
     { width: 1440, height: 900 }
   ]) {
     await page.setViewportSize(viewport);
-    await expect(page.locator('[data-slot="chart"]')).toHaveCount(3);
+    // Main page keeps a single chart; the department analysis drawer owns the other two.
+    await expect(page.locator('[data-slot="chart"]')).toHaveCount(1);
     await page.waitForTimeout(600);
     const layout = await page.evaluate(() => {
       const scroller = document.querySelector('[data-slot="page-scroller"]')!;
@@ -70,9 +71,11 @@ test('真实活动数据、单屏布局、筛选明细和只读同步权限', as
   }
   writeFileSync(resolve(outputs, 'layout-verification.json'), JSON.stringify(layouts, null, 2));
   await page.getByRole('button', { name: /全部 .* 科室/ }).click();
+  await expect(page.getByRole('dialog').getByText('科室分析详情', { exact: true })).toBeVisible();
   await expect(
     page.getByRole('dialog').getByText('科室预算与业绩完整对比', { exact: true })
   ).toBeVisible();
+  await expect(page.getByRole('dialog').locator('[data-slot="chart"]')).toHaveCount(2);
   await expect(
     page.getByRole('dialog').getByRole('button', { name: '视光', exact: true })
   ).toBeVisible();
@@ -93,7 +96,7 @@ test('真实活动数据、单屏布局、筛选明细和只读同步权限', as
   await expect(page.getByRole('button', { name: '查看活动场次明细' })).toContainText(
     String(filtered.count)
   );
-  await expect(page.getByText('科室未分配独立目标', { exact: true })).toBeVisible();
+  await expect(page.getByText('科室未分配独立目标', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: '查看活动场次明细' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(
@@ -114,10 +117,17 @@ test('真实活动数据、单屏布局、筛选明细和只读同步权限', as
   await expect(page.getByRole('dialog').getByText('月度汇总与活动明细核对')).toBeVisible();
   await expect(page.getByRole('dialog').getByText('待确认：原值 50126')).toBeVisible();
   await page.getByRole('button', { name: '关闭', exact: true }).click();
+  const trendTabs = page.getByRole('tablist', { name: '趋势指标' });
   for (const tab of ['场次', '预算', '转化', '业绩']) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
-    await expect(page.locator('[data-slot="chart"]')).toHaveCount(3);
+    await trendTabs.getByRole('tab', { name: tab, exact: true }).click();
+    await expect(page.locator('[data-slot="chart"]')).toHaveCount(1);
   }
+  // Department contribution switches metric and keeps the top six valid departments.
+  const departmentTabs = page.getByRole('tablist', { name: '科室指标' });
+  await departmentTabs.getByRole('tab', { name: '业绩', exact: true }).click();
+  await expect(page.getByRole('button', { name: '查看屈光活动明细' })).toBeVisible();
+  await departmentTabs.getByRole('tab', { name: '场次', exact: true }).click();
+  await expect(page.getByRole('button', { name: '查看品牌活动明细' })).toBeVisible();
   const staffContext = await browser.newContext({ baseURL: origin });
   const staff = await staffContext.newPage();
   await login(staff, 'activity-staff');

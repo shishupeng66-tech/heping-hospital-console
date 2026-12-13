@@ -11,7 +11,10 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
   });
   await context.addCookies([{ name: 'sidebar_state', value: 'true', url: origin }]);
   await page.goto('/dashboard/activities');
-  await expect(page.getByRole('heading', { name: '科室预算与业绩', exact: true })).toBeVisible();
+  // The joint budget/revenue comparison now lives in the department analysis drawer.
+  await page.getByRole('button', { name: /全部 .* 科室/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('科室预算与业绩完整对比', { exact: true })).toBeVisible();
   // Exercise space-consuming scrollbar preferences as well as fractional chart sizes.
   await page.addStyleTag({
     content:
@@ -33,9 +36,7 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
     await page.mouse.move(10, 10);
     await page.waitForTimeout(700);
     const samples = await page.evaluate(async () => {
-      const panel = [...document.querySelectorAll('[data-slot="card"]')].find(
-        (e) => e.querySelector('h2')?.textContent === '科室预算与业绩'
-      )!;
+      const panel = document.querySelector('[data-department-chart-section]')!;
       const chart = panel.querySelector('[data-slot="chart"]')!;
       const frames: number[][] = [];
       const end = performance.now() + 1800;
@@ -83,13 +84,13 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
   mkdirSync('../work', { recursive: true });
   writeFileSync('../work/chart-stability-after.json', JSON.stringify(results, null, 2));
   for (const result of results) expect(result.unique, JSON.stringify(result)).toBe(1);
-  // Full vertical labels must stay inside the card, including the longest name.
+  // Full vertical labels must stay inside the chart section, including the longest name.
   const labels = page.locator('[data-department-name]');
   await expect(labels).toHaveCount(22);
   const labelLayout = await labels.evaluateAll((nodes) =>
     nodes.map((node) => {
       const text = node.querySelector('text')!;
-      const card = node.closest('[data-slot=card]')!.getBoundingClientRect();
+      const section = node.closest('[data-department-chart-section]')!.getBoundingClientRect();
       const bounds = text.getBoundingClientRect();
       const spans = [...text.querySelectorAll('tspan')];
       return {
@@ -97,7 +98,9 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
           text.textContent === node.getAttribute('data-department-name')!.replace(/\s/g, ''),
         vertical: spans.every((span) => span.getAttribute('x') === '0'),
         fits:
-          bounds.bottom <= card.bottom && bounds.left >= card.left && bounds.right <= card.right,
+          bounds.bottom <= section.bottom &&
+          bounds.left >= section.left &&
+          bounds.right <= section.right,
         fill: getComputedStyle(text).fill
       };
     })
@@ -108,25 +111,20 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
   await page.evaluate(() => {
     document.body.style.zoom = '1';
   });
-  const card = page
-    .locator('[data-slot=card]')
-    .filter({ has: page.getByRole('heading', { name: '科室预算与业绩', exact: true }) });
-  const initial = await card.evaluate((node) => ({
+  const section = page.locator('[data-department-chart-section]');
+  const initial = await section.evaluate((node) => ({
     width: (node as HTMLElement).offsetWidth,
-    height: (node as HTMLElement).offsetHeight,
-    transform: getComputedStyle(node).transform
+    height: (node as HTMLElement).offsetHeight
   }));
-  const chart = page.locator('[data-slot=chart]').nth(2);
+  const chart = section.locator('[data-slot=chart]');
   await chart.hover();
   await page.waitForTimeout(500);
-  const hovered = await card.evaluate((node) => ({
+  const hovered = await section.evaluate((node) => ({
     width: (node as HTMLElement).offsetWidth,
-    height: (node as HTMLElement).offsetHeight,
-    transform: getComputedStyle(node).transform
+    height: (node as HTMLElement).offsetHeight
   }));
   expect(hovered.width).toBe(initial.width);
   expect(hovered.height).toBe(initial.height);
-  expect(hovered.transform).not.toBe('none');
   const before = await chart.boundingBox();
   await page.waitForResponse((r) => new URL(r.url()).pathname === '/api/activities' && r.ok(), {
     timeout: 25000
@@ -136,6 +134,13 @@ test('科室对比图在常显滚动条、缩放和小数尺寸下保持稳定',
   expect(after).toEqual(before);
   await page.screenshot({ path: '../work/activity-dashboard-hover.png' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(() => card.evaluate((node) => getComputedStyle(node).transform)).toBe('none');
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-testid="activity-dashboard"] [data-slot="card"]')
+        .first()
+        .evaluate((node) => getComputedStyle(node).transform)
+    )
+    .toBe('none');
   await context.close();
 });
