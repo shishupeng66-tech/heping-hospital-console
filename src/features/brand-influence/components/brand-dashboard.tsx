@@ -77,7 +77,7 @@ const sentimentNames: Record<string, string> = {
 /* Collection status and review sentiment carry a fixed business meaning, so
    they use the global status/sentiment tokens instead of a theme colour. */
 const platformStatusTone = (v: string) =>
-  v === 'failed' ? visuals.statusError : v === 'untested' ? visuals.statusWarning : '';
+  v === 'failed' ? visuals.statusError : v === 'untested' ? 'text-muted-foreground' : '';
 const sentimentTone = (v: string) =>
   v === 'positive'
     ? styles.positive
@@ -1185,7 +1185,7 @@ export function BrandDashboard() {
                                   {stats.records.some((s) => s.platform === p.id) ? (
                                     stats.sources.filter((s) => s.platform === p.id).length
                                   ) : (
-                                    <span className={visuals.statusWarning}>未测试</span>
+                                    <span className='text-muted-foreground'>未测试</span>
                                   )}
                                 </strong>
                               </div>

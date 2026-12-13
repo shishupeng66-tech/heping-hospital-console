@@ -22,27 +22,17 @@
 
 @import './theme.css';
 
-/* ============================================================
-   Business semantic colors
-
-   These carry a fixed business meaning and must NOT follow the theme
-   palette: switching between the ten themes may never turn "positive"
-   purple or "negative" orange. Only light/dark mode changes them, and
-   each mode is picked so small text keeps at least a 4.5:1 contrast
-   against every theme's card, popover and page background.
-
-   - sentiment-*: 正面 / 中性 / 负面 评价
-   - status-*:    操作成功 / 待核实与警告 / 错误与高风险
-
-   Use the raw variable for text, icons, thin chart marks; use the
-   *-soft variant for tinted backgrounds behind that text. Graphic-only
-   marks may also use the raw value.
-   ============================================================ */
+/* Business meaning is labelled independently; business palette follows the selected
+   theme. Sentiment graphics map to chart-1 / neutral / chart-2. Text uses a
+   foreground-derived tone of that same hue for readability. Functional system
+   errors and destructive confirmations retain the existing status tokens. */
 
 :root {
-  --sentiment-positive: oklch(0.46 0.12 157);
+  --sentiment-positive: var(--chart-1);
   --sentiment-neutral: var(--muted-foreground);
-  --sentiment-negative: oklch(0.52 0.17 25);
+  --sentiment-negative: var(--chart-2);
+  --sentiment-positive-text: color-mix(in oklch, var(--chart-1) 40%, var(--foreground));
+  --sentiment-negative-text: color-mix(in oklch, var(--chart-2) 40%, var(--foreground));
 
   --status-success: oklch(0.46 0.12 157);
   --status-warning: oklch(0.5 0.14 62);
@@ -57,9 +47,6 @@
 }
 
 .dark {
-  --sentiment-positive: oklch(0.77 0.14 157);
-  --sentiment-negative: oklch(0.74 0.17 25);
-
   --status-success: oklch(0.77 0.14 157);
   --status-warning: oklch(0.8 0.14 80);
   --status-error: oklch(0.74 0.17 25);
@@ -68,6 +55,8 @@
 /* Tailwind utilities: text-sentiment-positive, bg-status-warning-soft, … */
 @theme inline {
   --color-sentiment-positive: var(--sentiment-positive);
+  --color-sentiment-positive-text: var(--sentiment-positive-text);
+  --color-sentiment-negative-text: var(--sentiment-negative-text);
   --color-sentiment-neutral: var(--sentiment-neutral);
   --color-sentiment-negative: var(--sentiment-negative);
   --color-sentiment-positive-soft: var(--sentiment-positive-soft);
@@ -122,7 +111,7 @@
   /* Theme-following accent with a contrast guard. Keeps the theme's chart-1
      hue but mixes in the foreground, so the same token stays legible on every
      theme: thin marks keep at least 3:1 and small text at least 4.5:1 against
-     the card and page background. Use --dashboard-accent for icons, bars,
+     the card and page background. Use --dashboard-accent for functional icons and protected marks,
      borders and highlights, --dashboard-accent-text for links and small
      emphasised text. Raw --chart-* stays for data series identity. */
   --dashboard-accent: color-mix(in oklch, var(--chart-1) 55%, var(--foreground));

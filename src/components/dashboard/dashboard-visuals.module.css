@@ -282,11 +282,11 @@ button.metricAction::after {
   color: var(--status-error);
 }
 .sentimentPositive {
-  color: var(--sentiment-positive);
+  color: var(--sentiment-positive-text);
 }
 .sentimentNeutral {
   color: var(--sentiment-neutral);
 }
 .sentimentNegative {
-  color: var(--sentiment-negative);
+  color: var(--sentiment-negative-text);
 }

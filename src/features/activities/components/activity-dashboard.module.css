@@ -101,7 +101,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--dashboard-accent);
+  background: var(--chart-1);
 }
 .otherTargets {
   display: grid;
@@ -166,7 +166,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--dashboard-accent);
+  background: var(--chart-1);
 }
 .departmentValue {
   font-size: 12px;

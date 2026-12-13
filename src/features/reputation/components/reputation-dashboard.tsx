@@ -36,10 +36,9 @@ const date = (v: string | null) =>
   v ? new Date(v).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) : '未提供';
 const shortDate = (v: string | null) => (v ? date(v).split(' ')[0] : '日期缺失');
 const tones = ['positive', 'neutral', 'negative'] as const;
-/* Review progress is a status, not a sentiment: pending work is a warning,
-   finished work is a success. Colours come from the shared status tokens. */
+/* Business review states use theme-derived tones plus explicit status labels. */
 const statusTone = (v: ReviewStatus) =>
-  v === '待关注' || v === '待核实' ? skin.statusWarning : skin.statusSuccess;
+  v === '待关注' || v === '待核实' ? s.negative : s.positive;
 function Highlight({ text, keyword }: { text: string; keyword: string }) {
   return text.split(keyword).map((part, i) => (
     <span key={i}>

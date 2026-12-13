@@ -271,14 +271,12 @@ export function ActivityDashboard() {
       : data.syncedAt
         ? '实时源表已接入'
         : '待接入';
-  /* Sync state is a status, not a theme colour: only a healthy source is a
-     success, anything unfinished or not yet connected is a warning, a failed
-     sync is an error. */
+  /* Failed synchronization remains a functional system error; other labels follow the theme. */
   const syncTone = data.sync.lastError
     ? visuals.statusError
     : data.sync.running || !data.syncedAt
-      ? visuals.statusWarning
-      : visuals.statusSuccess;
+      ? 'text-dashboard-accent-text'
+      : 'text-dashboard-accent-text';
   const sheetWidth =
     drawer?.kind === 'record'
       ? 'var(--dashboard-sheet-width-md)'
@@ -320,7 +318,7 @@ export function ActivityDashboard() {
             <button
               className={cn(
                 'hover:text-foreground flex items-center gap-1 text-xs',
-                parsed?.issues.length ? visuals.statusWarning : ''
+                parsed?.issues.length ? 'text-dashboard-accent-text' : ''
               )}
               onClick={() => setDrawer({ kind: 'quality' })}
             >

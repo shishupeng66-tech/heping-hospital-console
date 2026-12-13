@@ -291,7 +291,9 @@ test('10套主题深浅模式、图形跟随与截图', async ({ page }) => {
     }
   }
   expect(new Set(results.map((r) => r.graph)).size).toBeGreaterThan(5);
-  expect(new Set(results.filter((r) => r.mode === 'light').map((r) => r.positive)).size).toBe(1);
+  expect(
+    new Set(results.filter((r) => r.mode === 'light').map((r) => r.positive)).size
+  ).toBeGreaterThan(5);
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
   writeFileSync(

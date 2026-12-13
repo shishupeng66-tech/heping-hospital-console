@@ -197,10 +197,10 @@
   margin: 16px 0;
 }
 .positive {
-  color: var(--sentiment-positive);
+  color: var(--sentiment-positive-text);
 }
 .negative {
-  color: var(--sentiment-negative);
+  color: var(--sentiment-negative-text);
 }
 .neutral {
   color: var(--sentiment-neutral);
@@ -295,4 +295,15 @@ mark.hit {
 .root > div > .stack:first-child {
   align-items: stretch;
   margin-bottom: 0;
+}
+
+/* Legend swatches match the graphic, not the readable text derivative. */
+.positive .dot {
+  background: var(--sentiment-positive);
+}
+.neutral .dot {
+  background: var(--sentiment-neutral);
+}
+.negative .dot {
+  background: var(--sentiment-negative);
 }

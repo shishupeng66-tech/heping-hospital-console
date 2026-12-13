@@ -115,10 +115,10 @@
   background: var(--accent);
 }
 .positive {
-  color: var(--sentiment-positive);
+  color: var(--sentiment-positive-text);
 }
 .negative {
-  color: var(--sentiment-negative);
+  color: var(--sentiment-negative-text);
 }
 .neutral {
   color: var(--sentiment-neutral);
