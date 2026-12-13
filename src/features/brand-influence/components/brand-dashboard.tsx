@@ -18,7 +18,6 @@ import { Card } from '@/components/ui/card';
 import {
   DashboardGrid,
   DashboardPageHeader,
-  MetricCard,
   ChartCard,
   DetailEntry
 } from '@/components/dashboard/dashboard-primitives';
@@ -93,12 +92,7 @@ const dimensionNames = {
   sources: '信源标题及摘要',
   process: '思考及执行过程'
 };
-const seriesColors = [
-  'var(--chart-3)',
-  'var(--geo-series-solo)',
-  'var(--chart-5)',
-  'var(--chart-4)'
-];
+const seriesColors = ['var(--chart-3)', 'var(--chart-2)', 'var(--chart-5)', 'var(--chart-4)'];
 type Drawer = { title: string; ids: string[]; recordId?: string; entity?: PeerRow };
 function Selector({
   label,
@@ -165,7 +159,9 @@ function Metric({
   note,
   definition,
   onClick,
-  icon
+  icon: Icon,
+  ratio,
+  children
 }: {
   name: string;
   value: string;
@@ -173,24 +169,40 @@ function Metric({
   definition: string;
   onClick: () => void;
   icon: ComponentType<{ className?: string }>;
+  ratio?: number | null;
+  children?: React.ReactNode;
 }) {
   return (
-    <div className={styles.metricTip}>
-      <MetricCard
-        label={name}
-        value={value}
-        note={note}
-        icon={icon}
+    <Card className={styles.smallMetric} data-geo-metric={name}>
+      <div className={styles.smallMetricHeader}>
+        <span className={styles.iconChip}>
+          <Icon className='size-4' />
+        </span>
+        <span>{name}</span>
+        <Tooltip>
+          <TooltipTrigger aria-label={`指标解释：${name}`} className={styles.infoButton}>
+            <Icons.info className='size-3.5' />
+          </TooltipTrigger>
+          <TooltipContent className='max-w-72'>{definition}</TooltipContent>
+        </Tooltip>
+      </div>
+      <button
+        type='button'
+        className={styles.smallMetricValue}
+        data-slot='dashboard-metric-value'
+        aria-label={`查看${name}样本`}
         onClick={onClick}
-        className={styles.metric}
-      />
-      <Tooltip>
-        <TooltipTrigger className={styles.metricHelp} aria-label={`指标解释：${name}`}>
-          <Icons.info className='size-3.5' />
-        </TooltipTrigger>
-        <TooltipContent className='max-w-72'>{definition}</TooltipContent>
-      </Tooltip>
-    </div>
+      >
+        {value}
+      </button>
+      <span className={styles.muted}>{note}</span>
+      {ratio !== undefined && (
+        <div className={styles.ratioTrack} aria-label={`${name} ${pct(ratio)}`}>
+          <span style={{ width: `${ratio ?? 0}%` }} />
+        </div>
+      )}
+      {children}
+    </Card>
   );
 }
 type DetailSection =
@@ -316,7 +328,7 @@ export function BrandDashboard() {
   const shownPeers = [stats.own, ...peers.slice((currentPeerPage - 1) * 8, currentPeerPage * 8)];
   const compare = [stats.own, ...stats.peers.filter((p) => !p.own).slice(0, 5)].map((p) => ({
     ...p,
-    fill: p.own ? 'var(--dashboard-accent)' : 'var(--chart-3)'
+    fill: p.own ? 'var(--chart-1)' : 'var(--chart-2)'
   }));
   const voiceMain = [stats.own, ...stats.peers.filter((p) => !p.own).slice(0, 4)];
   const otherVoice = stats.totalVoice - voiceMain.reduce((n, p) => n + p.mentions, 0);
@@ -366,8 +378,12 @@ export function BrandDashboard() {
   const uniqueLinks = new Set(stats.sources.map((s) => s.url).filter(Boolean)).size;
   const citedCount = stats.sources.filter((s) => s.cited === true).length;
   const shareSummary = [
-    { name: brand.name, value: stats.own.mentions, fill: 'var(--dashboard-accent)' },
-    { name: '其他对象', value: stats.totalVoice - stats.own.mentions, fill: 'var(--muted)' }
+    { name: brand.name, value: stats.own.mentions, fill: 'var(--chart-1)' },
+    {
+      name: '其他对象',
+      value: stats.totalVoice - stats.own.mentions,
+      fill: 'var(--geo-chart-track)'
+    }
   ];
   return (
     <div className={cn(styles.page, visuals.frame)} data-slot='brand-dashboard'>
@@ -452,53 +468,49 @@ export function BrandDashboard() {
               请选择有效的起止日期，开始日期不能晚于结束日期。
             </div>
           )}
-          <DashboardGrid className={styles.kpis}>
-            <Metric
-              name='AI 品牌提及率'
-              icon={Icons.search}
-              value={pct(stats.mentionRate)}
-              note={`${stats.mention.length} / ${stats.valid.length} 份相关有效回答`}
-              definition='最终回答有效正文命中的样本数 ÷ 当前对象相关问题的有效回答数。同一回答多次提及只算一份，搜索、信源及过程不计入。'
-              onClick={() => open('提及品牌的有效回答', stats.mention)}
-            />
-            <Metric
-              name='单独推荐率'
-              icon={Icons.badgeCheck}
-              value={pct(stats.soloRate)}
-              note={`${stats.solo.length} / ${stats.valid.length} 份`}
-              definition='明确独立介绍或推荐品牌的回答数 ÷ 相关有效回答数。并列列举不计入；已知样本使用独立人工标注和原文证据。'
-              onClick={() => open('单独介绍 / 推荐样本', stats.solo)}
-            />
-            <Metric
-              name='正面评价率'
-              icon={Icons.chat}
-              value={pct(stats.positiveRate)}
-              note={`${stats.positive.length} / ${stats.evaluated.length} 份有效评价 · 无评价 ${stats.noEvaluation} 份`}
-              definition='正面评价样本 ÷ 正面、中性、负面有效评价样本总数。无评价、未提及和无法判断均不进入分母。'
-              onClick={() => open('有效评价样本', stats.evaluated)}
-            />
-            <Metric
-              name='行业声量排名'
-              icon={Icons.exclusive}
-              value={
-                !stats.valid.length
-                  ? '暂无样本'
-                  : stats.own.rank
-                    ? `${stats.peers.filter((p) => p.mentions === stats.own.mentions).length > 1 ? '并列第' : '第'} ${stats.own.rank} 名`
-                    : '未上榜'
-              }
-              note={`${stats.peers.filter((p) => p.mentions > 0).length} 个已识别对象 · 自身声量 ${pct(stats.own.share)}`}
-              definition='同一问题、日期、平台范围内按提及样本数降序排名，相同值并列。未被提及的自身品牌保留但不排名；不是医疗水平排名。'
-              onClick={() => showSection('competition')}
-            />
-          </DashboardGrid>
-
-          <DashboardGrid className={styles.analysisGrid}>
+          <DashboardGrid className={styles.bento}>
             <ChartCard
               title='自身品牌可见度趋势'
-              className={styles.trendCard}
+              className={styles.heroCard}
               actions={<DetailEntry onClick={() => showSection('history')}>历史详情 ›</DetailEntry>}
             >
+              <div className={styles.heroHeadline}>
+                <div>
+                  <div className={styles.heroLabel}>
+                    AI 品牌提及率{' '}
+                    <Tooltip>
+                      <TooltipTrigger
+                        className={styles.infoButton}
+                        aria-label='指标解释：AI 品牌提及率'
+                      >
+                        <Icons.info className='size-3.5' />
+                      </TooltipTrigger>
+                      <TooltipContent className='max-w-72'>
+                        最终回答有效正文命中的样本数 ÷
+                        当前对象相关问题的有效回答数。同一回答多次提及只算一份，搜索、信源及过程不计入。
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                  <button
+                    type='button'
+                    data-slot='dashboard-metric-value'
+                    className={styles.heroValue}
+                    aria-label='查看AI 品牌提及率样本'
+                    onClick={() => open('提及品牌的有效回答', stats.mention)}
+                  >
+                    {pct(stats.mentionRate)}
+                  </button>
+                </div>
+                <div className={styles.heroSample}>
+                  <strong>
+                    {stats.mention.length} / {stats.valid.length}
+                  </strong>
+                  <span>份相关有效回答</span>
+                  <DetailEntry onClick={() => open('提及品牌的有效回答', stats.mention)}>
+                    样本详情 ›
+                  </DetailEntry>
+                </div>
+              </div>
               {stats.trend.length ? (
                 <ChartContainer
                   className={styles.chart}
@@ -506,19 +518,19 @@ export function BrandDashboard() {
                     mention: { label: '品牌提及率', color: 'var(--chart-1)' },
                     solo: {
                       label: '单独推荐率',
-                      color: 'var(--geo-series-solo)'
+                      color: 'var(--chart-2)'
                     }
                   }}
                 >
                   <AreaChart data={stats.trend} margin={{ top: 16, right: 22, left: 0, bottom: 8 }}>
                     <defs>
                       <linearGradient id='brand-mention-fill' x1='0' y1='0' x2='0' y2='1'>
-                        <stop offset='0%' stopColor='var(--chart-1)' stopOpacity={0.22} />
+                        <stop offset='0%' stopColor='var(--chart-1)' stopOpacity={0.4} />
                         <stop offset='100%' stopColor='var(--chart-1)' stopOpacity={0.01} />
                       </linearGradient>
                       <linearGradient id='brand-solo-fill' x1='0' y1='0' x2='0' y2='1'>
-                        <stop offset='0%' stopColor='var(--geo-series-solo)' stopOpacity={0.14} />
-                        <stop offset='100%' stopColor='var(--geo-series-solo)' stopOpacity={0.01} />
+                        <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.2} />
+                        <stop offset='100%' stopColor='var(--chart-2)' stopOpacity={0.01} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} strokeDasharray='3 5' />
@@ -547,7 +559,12 @@ export function BrandDashboard() {
                       name='品牌提及率'
                       stroke='var(--chart-1)'
                       strokeWidth={3}
-                      dot={{ r: 5 }}
+                      dot={{
+                        r: 5,
+                        stroke: 'var(--foreground)',
+                        strokeWidth: 1,
+                        fill: 'var(--chart-1)'
+                      }}
                       activeDot={{ r: 7 }}
                       isAnimationActive={false}
                     />
@@ -556,10 +573,15 @@ export function BrandDashboard() {
                       type='monotone'
                       fill='url(#brand-solo-fill)'
                       name='单独推荐率'
-                      stroke='var(--geo-series-solo)'
+                      stroke='var(--chart-2)'
                       strokeWidth={2}
                       strokeDasharray='5 4'
-                      dot={{ r: 4 }}
+                      dot={{
+                        r: 4,
+                        stroke: 'var(--foreground)',
+                        strokeWidth: 1,
+                        fill: 'var(--chart-2)'
+                      }}
                       isAnimationActive={false}
                     />
                   </AreaChart>
@@ -575,7 +597,7 @@ export function BrandDashboard() {
                   <i
                     className={styles.dot}
                     style={{
-                      background: 'var(--geo-series-solo)'
+                      background: 'var(--chart-2)'
                     }}
                   />{' '}
                   单独推荐率
@@ -583,6 +605,95 @@ export function BrandDashboard() {
                 <span>{stats.trend.length === 1 ? '仅 1 个真实监测日期，不生成历史曲线' : ''}</span>
               </div>
             </ChartCard>
+            <div className={styles.rightMetrics}>
+              <Metric
+                name='单独推荐率'
+                icon={Icons.badgeCheck}
+                value={pct(stats.soloRate)}
+                note={`${stats.solo.length} / ${stats.valid.length} 份相关有效回答`}
+                ratio={stats.soloRate}
+                definition='明确独立介绍或推荐品牌的回答数 ÷ 相关有效回答数。独立介绍不等于唯一推荐，并列列举不计入；保留人工标注和原文证据。'
+                onClick={() => open('单独介绍 / 推荐样本', stats.solo)}
+              >
+                <span className={styles.metricCaption}>独立介绍，非唯一推荐</span>
+              </Metric>
+              <Metric
+                name='正面评价率'
+                icon={Icons.chat}
+                value={pct(stats.positiveRate)}
+                note={`${stats.positive.length} / ${stats.evaluated.length} 份有效评价`}
+                definition='正面评价样本 ÷ 正面、中性、负面有效评价样本总数。无评价、未提及和无法判断不进入分母。点击分类查看原文。'
+                onClick={() => open('有效评价样本', stats.evaluated)}
+              >
+                <div className={styles.evaluationCompact} aria-label='自身品牌评价'>
+                  {stats.evaluated.length ? (
+                    <div className={styles.sentimentBar} aria-label='有效评价比例条'>
+                      {sentiments
+                        .filter((s) => s.value > 0)
+                        .map((s) => (
+                          <Tooltip key={s.key}>
+                            <TooltipTrigger
+                              render={
+                                <button
+                                  type='button'
+                                  aria-label={`${s.name} ${s.value}份`}
+                                  style={{ flex: s.value, background: s.fill }}
+                                  onClick={() =>
+                                    open(
+                                      s.name,
+                                      stats.evaluated.filter(
+                                        (v) => v.analyses[target].sentiment === s.key
+                                      )
+                                    )
+                                  }
+                                />
+                              }
+                            />
+                            <TooltipContent>
+                              {s.name} {s.value}/{stats.evaluated.length} 份 ·{' '}
+                              {pct((s.value / stats.evaluated.length) * 100)}
+                            </TooltipContent>
+                          </Tooltip>
+                        ))}
+                    </div>
+                  ) : (
+                    <p className={styles.muted}>暂无有效评价样本</p>
+                  )}
+                  <div className={styles.sentimentSummary}>
+                    {sentiments.map((s) => (
+                      <button
+                        key={s.key}
+                        className={styles[s.key]}
+                        onClick={() =>
+                          open(
+                            s.name,
+                            stats.evaluated.filter((v) => v.analyses[target].sentiment === s.key)
+                          )
+                        }
+                      >
+                        {s.name.replace('评价', '')} {s.value}
+                        <small>
+                          {stats.evaluated.length
+                            ? pct((s.value / stats.evaluated.length) * 100)
+                            : '—'}
+                        </small>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    className={styles.noEvaluation}
+                    onClick={() =>
+                      open(
+                        '无评价 / 待判断',
+                        stats.valid.filter((s) => !stats.evaluated.includes(s))
+                      )
+                    }
+                  >
+                    无评价 / 待判断 {stats.noEvaluation} 份，不进入评价分母
+                  </button>
+                </div>
+              </Metric>
+            </div>
             <ChartCard
               title='行业声量份额'
               className={styles.shareCard}
@@ -610,8 +721,10 @@ export function BrandDashboard() {
                           data={shareSummary}
                           dataKey='value'
                           nameKey='name'
-                          innerRadius='70%'
-                          outerRadius='94%'
+                          innerRadius='74%'
+                          outerRadius='98%'
+                          cornerRadius={7}
+                          paddingAngle={2}
                           stroke='var(--card)'
                           isAnimationActive={false}
                           onClick={() => showSection('competition')}
@@ -625,7 +738,14 @@ export function BrandDashboard() {
                   </div>
                   <div className={styles.shareStats}>
                     <span className={styles.muted}>行业声量排名</span>
-                    <strong>{rankLabel}</strong>
+                    <button
+                      type='button'
+                      className={styles.rankValue}
+                      aria-label='查看行业声量排名详情'
+                      onClick={() => showSection('competition')}
+                    >
+                      {rankLabel}
+                    </button>
                     <span className={styles.muted}>
                       {stats.peers.filter((p) => p.mentions > 0).length} 个已识别对象
                     </span>
@@ -636,6 +756,8 @@ export function BrandDashboard() {
               )}
               <p className={styles.muted}>AI回答样本声量，非现实市场占有率</p>
             </ChartCard>
+          </DashboardGrid>
+          <DashboardGrid className={styles.comparisonGrid}>
             <ChartCard
               title='同行 AI 提及率对比'
               className={styles.compareCard}
@@ -681,102 +803,33 @@ export function BrandDashboard() {
                 <Empty>{brand.name}：待积累有效样本</Empty>
               )}
             </ChartCard>
-            <div className={styles.sideStack}>
-              <ChartCard
-                title='各 AI 平台表现'
-                className={styles.platformCard}
-                actions={<DetailEntry onClick={() => showSection('platforms')}>详情 ›</DetailEntry>}
-              >
-                <div className={styles.platforms}>
-                  {stats.platformStates.map((p) => (
-                    <button
-                      key={p.id}
-                      className={styles.platform}
-                      title={p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'}
-                      disabled={!p.sampleIds.length}
-                      onClick={() =>
-                        open(
-                          `${p.name} · 监测样本`,
-                          stats.records.filter((s) => s.platform === p.id)
-                        )
-                      }
-                    >
-                      <strong>{p.name}</strong>
-                      <Badge variant='outline' className={platformStatusTone(p.status)}>
-                        {statusNames[p.status]}
-                      </Badge>
-                    </button>
-                  ))}
-                </div>
-              </ChartCard>
-              <ChartCard title='自身品牌评价' className={styles.sentimentCard}>
-                {stats.evaluated.length ? (
-                  <div className={styles.sentimentBar} aria-label='有效评价比例条'>
-                    {sentiments
-                      .filter((s) => s.value > 0)
-                      .map((s) => (
-                        <Tooltip key={s.key}>
-                          <TooltipTrigger
-                            render={
-                              <button
-                                type='button'
-                                aria-label={`${s.name} ${s.value}份`}
-                                style={{ flex: s.value, background: s.fill }}
-                                onClick={() =>
-                                  open(
-                                    s.name,
-                                    stats.evaluated.filter(
-                                      (v) => v.analyses[target].sentiment === s.key
-                                    )
-                                  )
-                                }
-                              />
-                            }
-                          />
-                          <TooltipContent>
-                            {s.name} {s.value}/{stats.evaluated.length} 份 ·{' '}
-                            {pct((s.value / stats.evaluated.length) * 100)}
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                  </div>
-                ) : (
-                  <p className={styles.muted}>暂无有效评价样本</p>
-                )}
-                <div className={styles.sentimentSummary}>
-                  {sentiments.map((s) => (
-                    <button
-                      key={s.key}
-                      className={styles[s.key]}
-                      onClick={() =>
-                        open(
-                          s.name,
-                          stats.evaluated.filter((v) => v.analyses[target].sentiment === s.key)
-                        )
-                      }
-                    >
-                      {s.name.replace('评价', '')} {s.value}
-                      <small>
-                        {stats.evaluated.length
-                          ? pct((s.value / stats.evaluated.length) * 100)
-                          : '—'}
-                      </small>
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className={styles.noEvaluation}
-                  onClick={() =>
-                    open(
-                      '无评价 / 待判断',
-                      stats.valid.filter((s) => !stats.evaluated.includes(s))
-                    )
-                  }
-                >
-                  无评价 / 待判断 {stats.noEvaluation} 份，不进入评价分母
-                </button>
-              </ChartCard>
-            </div>
+            <ChartCard
+              title='各 AI 平台表现'
+              className={styles.platformCard}
+              actions={<DetailEntry onClick={() => showSection('platforms')}>详情 ›</DetailEntry>}
+            >
+              <div className={styles.platforms}>
+                {stats.platformStates.map((p) => (
+                  <button
+                    key={p.id}
+                    className={styles.platform}
+                    title={p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'}
+                    disabled={!p.sampleIds.length}
+                    onClick={() =>
+                      open(
+                        `${p.name} · 监测样本`,
+                        stats.records.filter((s) => s.platform === p.id)
+                      )
+                    }
+                  >
+                    <strong>{p.name}</strong>
+                    <Badge variant='outline' className={platformStatusTone(p.status)}>
+                      {statusNames[p.status]}
+                    </Badge>
+                  </button>
+                ))}
+              </div>
+            </ChartCard>
           </DashboardGrid>
           <DashboardGrid className={styles.entries}>
             <ChartCard

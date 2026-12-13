@@ -28,8 +28,9 @@ for (const target of ['hospital', 'professor']) {
 }
 const protectedPaths = [path, 'src/features/brand-influence/api/types.ts', 'src/lib/brand-influence/config.ts', 'src/lib/brand-influence/parse.ts', 'src/lib/brand-influence/annotations.ts'];
 for (const file of protectedPaths) assert.equal(readFileSync(file, 'utf8'), execFileSync('git', ['show', `${baseline}:${file}`], { encoding: 'utf8' }));
-mkdirSync('../work/phase3-geo', { recursive: true });
-writeFileSync('../work/phase3-geo/statistics-consistency.json', JSON.stringify({ baseline,
+const output = process.env.GEO_ACCEPTANCE_DIR || '../work/phase3-geo-v2';
+mkdirSync(output, { recursive: true });
+writeFileSync(`${output}/statistics-consistency.json`, JSON.stringify({ baseline,
   snapshotSha256: createHash('sha256').update(source).digest('hex'), sampleCount: data.samples.length,
   comparedFullAggregateObjects: rows.length, protectedPaths, rows }, null, 2));
 console.log(`${rows.length} complete aggregate comparisons passed; all protected rules unchanged.`);

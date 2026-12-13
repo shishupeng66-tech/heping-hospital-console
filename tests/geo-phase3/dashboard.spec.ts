@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { THEMES } from '../../src/components/themes/theme.config';
 const origin = 'http://localhost:3113';
-const output = resolve('../work/phase3-geo');
+const output = resolve('../work/phase3-geo-v2');
 const card = (page: Page, title: string) =>
   page
     .locator('[data-slot=card]')
@@ -11,7 +11,7 @@ const card = (page: Page, title: string) =>
 const metric = (page: Page, index: number) =>
   page.locator('[data-slot=dashboard-metric-value]').nth(index);
 
-test('真实数据、12列布局、筛选及所有详情入口', async ({ page, browser }) => {
+test('真实数据、Bento布局、筛选及所有详情入口', async ({ page, browser }) => {
   mkdirSync(`${output}/screenshots`, { recursive: true });
   const runtime = JSON.parse(readFileSync('../work/geo-phase3-runtime.json', 'utf8'));
   expect((await page.request.get('/api/brand-influence')).status()).toBe(401);
@@ -56,7 +56,9 @@ test('真实数据、12列布局、筛选及所有详情入口', async ({ page, 
   await expect(metric(page, 0)).toHaveText('66.7%');
   await expect(metric(page, 1)).toHaveText('33.3%');
   await expect(metric(page, 2)).toHaveText('50.0%');
-  await expect(metric(page, 3)).toContainText('并列第 5 名');
+  await expect(
+    page.getByRole('button', { name: '查看行业声量排名详情', exact: true })
+  ).toContainText('并列第 5 名');
   const capture = async (name: string) => {
     await page.mouse.move(0, 0);
     await page.screenshot({ path: `${output}/screenshots/${name}.png`, animations: 'disabled' });
@@ -93,20 +95,19 @@ test('真实数据、12列布局、筛选及所有详情入口', async ({ page, 
     }));
     expect(result.overflow).toBe(false);
     layouts.push(result);
-    expect(result.cards[0].height).toBeGreaterThanOrEqual(99);
-    expect(result.cards[0].height).toBeLessThanOrEqual(116);
-    expect(result.cards[4].height).toBeGreaterThanOrEqual(210);
-    expect(result.cards[4].height).toBeLessThanOrEqual(241);
+    expect(result.cards[0].height).toBeGreaterThanOrEqual(350);
+    expect(result.cards[1].height).toBeGreaterThanOrEqual(168);
+    expect(Math.abs(result.cards[1].y - result.cards[2].y)).toBeLessThan(2);
+    expect(result.cards[3].y).toBeGreaterThan(result.cards[1].y);
     expect(Math.abs(result.cards[4].y - result.cards[5].y)).toBeLessThan(2);
-    expect(Math.abs(result.cards[6].y - result.cards[7].y)).toBeLessThan(2);
+    expect(Math.abs(result.cards[4].width - result.cards[5].width)).toBeLessThan(2);
     await capture(`discord-light-${size.width}x${size.height}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     await metric(page, i).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     expect((await page.getByRole('dialog').boundingBox())!.width).toBeGreaterThanOrEqual(849);
-    if (i === 3) await capture('complete-peer-ranking');
     await close();
   }
   await page.getByRole('button', { name: '指标解释：AI 品牌提及率', exact: true }).hover();
@@ -120,6 +121,7 @@ test('真实数据、12列布局、筛选及所有详情入口', async ({ page, 
   await close();
   await card(page, '行业声量份额').getByRole('button', { name: '详情 ›', exact: true }).click();
   await capture('voice-share-detail');
+  await capture('complete-peer-ranking');
   await page.getByRole('button', { name: '查看和平眼科医院同行详情', exact: true }).click();
   await page
     .getByRole('dialog')
@@ -137,7 +139,8 @@ test('真实数据、12列布局、筛选及所有详情入口', async ({ page, 
   await expect(page.getByRole('dialog')).toContainText('上海知名私立眼科医院 爱尔眼科');
   await close();
   for (const name of ['正面', '中性', '负面']) {
-    await card(page, '自身品牌评价')
+    await page
+      .locator('[aria-label=自身品牌评价]')
       .getByRole('button', { name: new RegExp(`^${name} \\d`) })
       .click();
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -259,8 +262,8 @@ test('10套主题深浅模式、图形跟随与截图', async ({ page }) => {
       const state = await page.locator('[data-slot=brand-dashboard]').evaluate((root) => ({
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
         localTheme: root.hasAttribute('data-theme') || root.classList.contains('dark'),
-        background: getComputedStyle(root.querySelectorAll('[data-slot=card]')[4]).backgroundColor,
-        graph: getComputedStyle(root.querySelector('.recharts-area-dots circle')!).stroke,
+        background: getComputedStyle(root.querySelectorAll('[data-slot=card]')[0]).backgroundColor,
+        graph: getComputedStyle(root.querySelector('.recharts-area-dots circle')!).fill,
         positive: getComputedStyle(root).getPropertyValue('--sentiment-positive'),
         value: root.querySelector('[data-slot=dashboard-metric-value]')!.textContent
       }));
