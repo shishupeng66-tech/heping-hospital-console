@@ -19,7 +19,7 @@
 | `claude`      | 暖陶橙   |
 | `discord`     | 蓝紫     |
 | `supabase`    | 翡翠绿   |
-| `vercel`      | 极简黑白 |
+| `vercel`      | 琥珀蓝   |
 | `mono`        | 石墨灰   |
 | `notebook`    | 素纸手账 |
 | `light-green` | 青柠绿   |

@@ -24,7 +24,7 @@ export const THEMES = [
     value: 'supabase'
   },
   {
-    name: '极简黑白',
+    name: '琥珀蓝',
     value: 'vercel'
   },
   {
