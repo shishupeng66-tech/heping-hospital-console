@@ -1,6 +1,6 @@
 # 第三阶段 GEO · Bento 二次视觉调整验收
 
-日期：2026-12-13。状态：**等待管理者视觉确认，暂不合并或推送 main**。本说明替代首轮四KPI布局交接；首轮代码及材料仍可在提交 `82f25f5` 与原验收包追溯。
+日期：2026-12-13。状态：**已通过管理者验收、已归档至 main 与标签 v1.0.0**；历史分支与 Worktree 已在项目清理中移除。本说明替代首轮四KPI布局交接；首轮代码及材料仍可在提交 `82f25f5` 与稳定归档目录追溯。
 
 ## 1. 正式基准与并行开发保护
 
@@ -8,7 +8,7 @@
 - 第二阶段活动页正式提交：`11b6a70fa7f536b5caf1194db17e8be7b0b129b2`，已在 main 正式存在。
 - 在本 GEO 分支执行正常 Git merge，整合提交 `e1d2d9a`；保留活动页、公共 MetricCard 扩展、共享皮肤、设计规范及测试的原提交内容，没有手工复制或覆盖这些文件。
 - 分支：`feat/geo-dashboard-redesign`。
-- Worktree：`/Users/zhiqian/.codex/worktrees/geo-dashboard-redesign/heping-hospital-console`。
+- Worktree：`/Users/zhiqian/.codex/worktrees/geo-dashboard-redesign/heping-hospital-console`（项目清理时已移除；阶段 3 报告已转入稳定归档目录）。
 - 原目录：`/Users/zhiqian/Documents/Codex/2026-12-09/https-github-com-kiranism-next-shadcn/heping-hospital-console`，仅只读检查版本及备份本地数据；没有写入、切换、清理或暂存其文件。
 - 独立服务3113、独立构建 `.next-brand-test`、独立认证与业务数据库副本；3000保持原服务。
 - 没有修改任何主题配置、显示名、全局变量或导航。后续全局改名仍由主项目负责。

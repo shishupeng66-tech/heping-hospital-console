@@ -4,11 +4,11 @@
 
 ## 开发前版本保护
 
-原目录：`~/.codex/worktrees/unified-workbench/heping-hospital-console`。原分支 `feature/unified-workbench`，工作区干净；已扫描全部 677 个版本文件，未发现本机已配置密钥、环境文件、敏感数据库或样本文件。
+原目录：`~/.codex/worktrees/unified-workbench/heping-hospital-console`。原分支 `feature/unified-workbench`，工作区干净；已扫描全部 677 个版本文件，未发现本机已配置密钥、环境文件、敏感数据库或样本文件。该 Worktree 与分支已在项目清理中移除，代码成果通过 `main` 与标签 `v1.0.0` 追溯。
 
-保护提交：`fd88afb`（完整 Hash 可用 `git rev-parse fd88afb` 查询），说明 `chore: checkpoint before brand influence dashboard development`。已成功推送到 `origin/feature/unified-workbench`，远程为 `https://github.com/shishupeng66-tech/heping-hospital-console.git`；未强推，未修改远程主分支。推送前项目原有钩子执行生产构建并成功。开发前登录页返回 200，活动页未登录返回正常的 307。
+保护提交：`fd88afb`（完整 Hash 可用 `git rev-parse fd88afb` 查询），说明 `chore: checkpoint before brand influence dashboard development`。该提交曾推送到 `origin/feature/unified-workbench`，远程为 `https://github.com/shishupeng66-tech/heping-hospital-console.git`；未强推，未修改远程主分支。推送前项目原有钩子执行生产构建并成功。开发前登录页返回 200，活动页未登录返回正常的 307。该远程历史分支已在项目清理中删除，提交仍保留在 Git 历史中。
 
-本次开发分支 `feature/brand-influence-v1`。新功能只保留本地，等待管理者查看设计，不推送远程主分支，不接正式 API。
+本次开发分支 `feature/brand-influence-v1` 的成果已整合进 `main` 并由标签 `v1.0.0` 归档；历史分支已删除。页面使用正式本地数据，不接外部 API。
 
 ## 六层职责与数据存储
 

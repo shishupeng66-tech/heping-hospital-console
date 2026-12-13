@@ -747,9 +747,10 @@ See "Theming System" section above or `docs/themes.md`.
 ## Current Delivery State (authoritative)
 
 - Phases 1–4 are manager-accepted and archived. The phase-4 integration commit is `a00a03baaa06c2898960c3a452ef4b57bfae1e78` on `main`; do not redesign or re-sequence the accepted dashboards.
+- Release tag `v1.0.0` points to `01e917ce68a4a33ddfb81954527846ab2a20a849`. Project cleanup left only `main` locally and remotely; historical worktrees were removed after their data was archived. See `DEVELOPMENT-HANDOVER.md` for archive paths.
 - Preserve the final reputation layout, independent card hover behavior, AI prompt/topic extraction, highest-priority manual corrections, and alert recalculation. Superseded alerts must stay superseded.
 - Theme colors must continue to come from theme tokens/CSS variables. Keep business sentiment colors, `--dashboard-accent`, and `--chart-*` series colors separate; do not hard-code palette colors.
-- The formal reputation database is `data/reputation.sqlite`. Backups and the idempotent migration record are in `/Users/zhiqian/.codex/worktrees/reputation-dashboard-redesign/work/backups/2026-12-13-phase4-integration/`. Never overwrite it with the dev database.
+- The formal reputation database is `data/reputation.sqlite`. Backups and the idempotent migration record are in `/Users/zhiqian/Documents/Codex/2026-12-09/https-github-com-kiranism-next-shadcn/project-archives/heping-hospital-console/2026-12-13-cleanup/worktrees/reputation-dashboard-redesign/work/`. Never overwrite it with the dev database.
 - Preserve manual corrections `classify:comment:7644930078225056564` and `classify:post:7644575352871106432` (`hospital / neutral`) and the `superseded: true` state of their old alerts.
 - Port 3000 is the manager acceptance service. All nine specified dashboard pages and five business APIs were verified with the existing admin session; do not reset accounts or passwords.
 - The model gateway is intentionally unconfigured. Do not call paid model APIs or simulate AI results.

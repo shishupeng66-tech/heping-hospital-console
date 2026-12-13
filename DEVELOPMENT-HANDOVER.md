@@ -1,6 +1,6 @@
 # 开发交接 · 和平医院中控台
 
-当前状态：**第一至第四阶段均已通过管理者产品验收并归档**。第四阶段代码已合并至 `main`（集成提交 `a00a03baaa06c2898960c3a452ef4b57bfae1e78`），正式口碑数据库已完成可重复执行的增量迁移，`http://localhost:3000` 已完成现有管理员会话下的页面与 API 验证。按管理者授权完成归档、推送与交接后停止开发；模型网关仍未配置，未调用付费模型 API。
+当前状态：**第一至第四阶段均已通过管理者产品验收并归档，项目清理已完成**。第四阶段代码已合并至 `main`（集成提交 `a00a03baaa06c2898960c3a452ef4b57bfae1e78`），正式口碑数据库已完成可重复执行的增量迁移，`http://localhost:3000` 已完成现有管理员会话下的页面与 API 验证。已建立并推送版本标签 `v1.0.0`；历史分支、Worktree 与临时中间产物已清理，保留数据已迁至稳定归档目录。模型网关仍未配置，未调用付费模型 API。
 
 ---
 
@@ -177,10 +177,10 @@
 | 项目 | 值 |
 | ---- | ---- |
 | 正式库 | `data/reputation.sqlite` |
-| 备份目录 | `/Users/zhiqian/.codex/worktrees/reputation-dashboard-redesign/work/backups/2026-12-13-phase4-integration/` |
+| 备份目录 | `/Users/zhiqian/Documents/Codex/2026-12-09/https-github-com-kiranism-next-shadcn/project-archives/heping-hospital-console/2026-12-13-cleanup/worktrees/reputation-dashboard-redesign/work/backups/2026-12-13-phase4-integration/` |
 | 迁移前正式库 | `reputation-formal-before.sqlite`，SHA-256 `25768f5e83520e755e824535ad331044a8332e10b487613dcaa35ca7c675d8ee` |
 | 迁移前开发库 | `reputation-dev-before.sqlite`，SHA-256 `9b46894e7fcc222ad434a33f4fd6f33f67e306931ffe1822fca89a3849e0bbc2` |
-| 迁移脚本 | `/Users/zhiqian/.codex/worktrees/reputation-dashboard-redesign/work/migrate-reputation-phase4.mjs` |
+| 迁移脚本 | `/Users/zhiqian/Documents/Codex/2026-12-09/https-github-com-kiranism-next-shadcn/project-archives/heping-hospital-console/2026-12-13-cleanup/worktrees/reputation-dashboard-redesign/work/migrate-reputation-phase4.mjs` |
 | 策略 | 冲突检查 + `INSERT OR IGNORE`；仅受控更新账号/元数据/报警；新增 `reputation_ai_analysis` 表；不使用开发库覆盖正式库 |
 
 先在正式库副本验证：第一次执行文档 `232→765`、人工修正 `0→2`、报警 `1→3`、审计 `0→4`；第二次执行无变化，确认幂等。随后对正式库执行一次，结果与副本一致。迁移后 `PRAGMA integrity_check` 为 `ok`；正式库现有 765 份文档、2 条人工修正、3 条报警、4 条审计记录，既有小红书记录变更数为 0。
@@ -211,3 +211,23 @@ API 全部 200：`/api/activities`、`/api/brand-influence`、`/api/reputation`�
 管理者已记录的下一阶段范围仅限：微信公众号数据、微信视频号数据、新媒体仪表盘、真实模型 API、社交数据自动采集、GEO 自动监测、总览仪表盘重建。未授权前不新增功能、不重做已验收页面、不自行接入付费模型。
 
 临时预览服务 3113/3114/3116 在 3000 验证通过后停止；3000 保留供管理者验收。完成交接后停止开发，等待管理者下一步明确指令。
+
+---
+
+## 第六部分 · 项目清理与版本归档
+
+| 项目 | 值 |
+| ---- | ---- |
+| 正式版本标签 | `v1.0.0`，指向 `01e917ce68a4a33ddfb81954527846ab2a20a849`，已正常推送；原本地同名旧标签未推送，已改指当前验收提交 |
+| 分支状态 | 本地与远程均仅保留 `main` |
+| 删除的本地分支 | `chore/dashboard-theme-palette`、`feat/geo-dashboard-redesign`、`feat/reputation-dashboard-redesign`、`feature/activity-dashboard-v1`、`feature/brand-influence-v1`、`feature/brand-reputation-v1`、`feature/unified-workbench`、`hide-demo-nav`、`release/phase3-geo-archive` |
+| 删除的远程分支 | `feature/brand-influence-v1`、`feature/unified-workbench` |
+| 删除的 Worktree | `activity-dashboard-v1`、`brand-reputation-v1`、`geo-dashboard-redesign`、`phase3-archive`、`reputation-dashboard-redesign`、`unified-workbench` |
+| 清理产物 | 159 个未跟踪中间产物 + 4445 个停用 `.next-brand-test` 构建文件，合计 4604 文件，约 930,769,280 字节 |
+| 清理方式 | 按清单逐项删除；未使用 `git clean -fdx` |
+
+重要数据已先迁移到稳定归档目录：
+
+`/Users/zhiqian/Documents/Codex/2026-12-09/https-github-com-kiranism-next-shadcn/project-archives/heping-hospital-console/2026-12-13-cleanup/`
+
+其中包含第四阶段正式库/开发库迁移前备份、迁移脚本、开发预览数据、迁移验证库、阶段 3/4 报告及审计文本。复制后逐文件比较 SHA-256 与文件大小：正式库备份为 `25768f5e83520e755e824535ad331044a8332e10b487613dcaa35ca7c675d8ee`，开发库备份为 `9b46894e7fcc222ad434a33f4fd6f33f67e306931ffe1822fca89a3849e0bbc2`，迁移脚本为 `e8389951749cd2aa948150e3e8d916230bc43099765c598aa2abb32457980b93`，全部一致。正式数据库、`data/` 下的小红书与抖音原始采集文件、认证库、凭证和环境配置均保留在原位，未因 Worktree 删除而受影响。

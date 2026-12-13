@@ -57,10 +57,20 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 
-# Isolated activity dashboard browser tests
-/.next-activities-test/
+# Temporary audit and acceptance artifacts
+/*-audit-screenshots/
+/dashboard-theme-audit.md
+/dashboard-ui-audit.md
+/*-验收/
+/*-验收.zip
+/归档.zip
 
-# Isolated brand dashboard browser tests
-/.next-brand-test/
+# Isolated build directories and test logs
+/.next-*/
+/*.log
+/logs/
 
-/.next-reputation-test/
+# Local data backups and credentials
+/backups/
+gateway-secrets.json
+gateway.env
