@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -10,13 +10,18 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  BarChart,
-  Bar,
   PieChart,
   Pie
 } from 'recharts';
 import PageContainer from '@/components/layout/page-container';
 import { Card } from '@/components/ui/card';
+import {
+  DashboardGrid,
+  DashboardPageHeader,
+  MetricCard,
+  ChartCard,
+  DetailEntry
+} from '@/components/dashboard/dashboard-primitives';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -88,7 +93,12 @@ const dimensionNames = {
   sources: '信源标题及摘要',
   process: '思考及执行过程'
 };
-const seriesColors = ['var(--chart-3)', 'var(--chart-2)', 'var(--chart-5)', 'var(--chart-4)'];
+const seriesColors = [
+  'var(--chart-3)',
+  'var(--geo-series-solo)',
+  'var(--chart-5)',
+  'var(--chart-4)'
+];
 type Drawer = { title: string; ids: string[]; recordId?: string; entity?: PeerRow };
 function Selector({
   label,
@@ -120,13 +130,6 @@ function Selector({
         ))}
       </SelectContent>
     </Select>
-  );
-}
-function revealCompetition() {
-  const disclosure = document.getElementById('brand-competition') as HTMLDetailsElement | null;
-  if (disclosure) disclosure.open = true;
-  requestAnimationFrame(() =>
-    document.getElementById('brand-peers')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   );
 }
 function Empty({ children }: { children: React.ReactNode }) {
@@ -161,37 +164,54 @@ function Metric({
   value,
   note,
   definition,
-  onClick
+  onClick,
+  icon
 }: {
   name: string;
   value: string;
   note: string;
   definition: string;
   onClick: () => void;
+  icon: ComponentType<{ className?: string }>;
 }) {
   return (
-    <Card className={cn(styles.metric, visuals.metric)}>
-      <div className={styles.metricHeader}>
-        <span>{name}</span>
-        <Tooltip>
-          <TooltipTrigger aria-label={`指标解释：${name}`}>
-            <Icons.info className='size-3.5' />
-          </TooltipTrigger>
-          <TooltipContent className='max-w-72'>{definition}</TooltipContent>
-        </Tooltip>
-      </div>
-      <button
-        className={visuals.metricValue}
-        data-slot='dashboard-metric-value'
-        aria-label={`查看${name}样本`}
+    <div className={styles.metricTip}>
+      <MetricCard
+        label={name}
+        value={value}
+        note={note}
+        icon={icon}
         onClick={onClick}
-      >
-        {value}
-      </button>
-      <p className={visuals.metricNote}>{note}</p>
-    </Card>
+        className={styles.metric}
+      />
+      <Tooltip>
+        <TooltipTrigger className={styles.metricHelp} aria-label={`指标解释：${name}`}>
+          <Icons.info className='size-3.5' />
+        </TooltipTrigger>
+        <TooltipContent className='max-w-72'>{definition}</TooltipContent>
+      </Tooltip>
+    </div>
   );
 }
+type DetailSection =
+  | 'history'
+  | 'competition'
+  | 'sources'
+  | 'impressions'
+  | 'records'
+  | 'platforms'
+  | 'detection'
+  | 'limits';
+const sectionTitles: Record<DetailSection, string> = {
+  history: '历史监测详情',
+  competition: '同行竞争分析',
+  sources: '网络信源分析',
+  impressions: '品牌印象',
+  records: '监测记录',
+  platforms: '各 AI 平台表现',
+  detection: '检测口径与辅助线索',
+  limits: '样本与统计说明'
+};
 function ReferenceCard({ source, keyword }: { source: Reference; keyword: string }) {
   return (
     <article className={styles.source}>
@@ -260,6 +280,11 @@ export function BrandDashboard() {
     [peerSearch, setPeerSearch] = useState(''),
     [sourceOnly, setSourceOnly] = useState(true);
   const [drawer, setDrawer] = useState<Drawer | null>(null);
+  const [section, setSection] = useState<DetailSection | null>(null);
+  const showSection = (value: DetailSection) => {
+    setDrawer(null);
+    setSection(value);
+  };
   const [detailTab, setDetailTab] = useState('answer');
   const stats = useMemo(
     () => aggregateBrand(data, { target, start, end, platform }),
@@ -291,7 +316,7 @@ export function BrandDashboard() {
   const shownPeers = [stats.own, ...peers.slice((currentPeerPage - 1) * 8, currentPeerPage * 8)];
   const compare = [stats.own, ...stats.peers.filter((p) => !p.own).slice(0, 5)].map((p) => ({
     ...p,
-    fill: p.own ? 'var(--chart-1)' : 'var(--chart-3)'
+    fill: p.own ? 'var(--dashboard-accent)' : 'var(--chart-3)'
   }));
   const voiceMain = [stats.own, ...stats.peers.filter((p) => !p.own).slice(0, 4)];
   const otherVoice = stats.totalVoice - voiceMain.reduce((n, p) => n + p.mentions, 0);
@@ -329,19 +354,36 @@ export function BrandDashboard() {
         (key) => s.analyses[target][key as 'queries' | 'sources' | 'process'].count > 0
       )
   );
+  const rankLabel = !stats.valid.length
+    ? '暂无样本'
+    : stats.own.rank
+      ? `${stats.peers.filter((p) => p.mentions === stats.own.mentions).length > 1 ? '并列第' : '第'} ${stats.own.rank} 名`
+      : '未上榜';
+  const recentDate = stats.records
+    .map((s) => s.date)
+    .toSorted()
+    .at(-1);
+  const uniqueLinks = new Set(stats.sources.map((s) => s.url).filter(Boolean)).size;
+  const citedCount = stats.sources.filter((s) => s.cited === true).length;
+  const shareSummary = [
+    { name: brand.name, value: stats.own.mentions, fill: 'var(--dashboard-accent)' },
+    { name: '其他对象', value: stats.totalVoice - stats.own.mentions, fill: 'var(--muted)' }
+  ];
   return (
     <div className={cn(styles.page, visuals.frame)} data-slot='brand-dashboard'>
-      <PageContainer
-        pageTitle='品牌影响力'
-        pageDescription='看见 AI 回答中的品牌位置 · 品牌部内部试点'
-        pageHeaderAction={<Badge variant='outline'>第一阶段 · 本地样本</Badge>}
-      >
+      <PageContainer>
+        <DashboardPageHeader
+          title='品牌影响力'
+          actions={<Badge variant='outline'>本地监测样本</Badge>}
+        />
         <div className={styles.content}>
           <div className={styles.filters}>
             <Tabs
               value={target}
               onValueChange={(v) => {
                 setTarget(v as TargetId);
+                setDrawer(null);
+                setSection(null);
                 setRecordPage(1);
                 setPeerPage(1);
               }}
@@ -392,6 +434,7 @@ export function BrandDashboard() {
               ]}
             />
           </div>
+
           <div className={styles.intro}>
             <span>
               检测关键词：<strong className='text-foreground'>{brand.keyword}</strong>
@@ -400,30 +443,35 @@ export function BrandDashboard() {
             <span>
               {start} — {end} · 有效回答 {stats.valid.length} 份
             </span>
-            <span>无新增 API 请求 · 无新增模型消耗</span>
+            <span>最后监测：{recentDate ?? '当前范围暂无记录'}</span>
+            <DetailEntry onClick={() => showSection('detection')}>检测口径</DetailEntry>
+            <DetailEntry onClick={() => showSection('limits')}>样本说明</DetailEntry>
           </div>
           {(start > end || !start || !end) && (
             <div role='alert' className={styles.notice}>
               请选择有效的起止日期，开始日期不能晚于结束日期。
             </div>
           )}
-          <div className={styles.kpis}>
+          <DashboardGrid className={styles.kpis}>
             <Metric
               name='AI 品牌提及率'
+              icon={Icons.search}
               value={pct(stats.mentionRate)}
-              note={`${stats.mention.length} / ${stats.valid.length} 份相关有效回答 · 无历史对比`}
+              note={`${stats.mention.length} / ${stats.valid.length} 份相关有效回答`}
               definition='最终回答有效正文命中的样本数 ÷ 当前对象相关问题的有效回答数。同一回答多次提及只算一份，搜索、信源及过程不计入。'
               onClick={() => open('提及品牌的有效回答', stats.mention)}
             />
             <Metric
               name='单独推荐率'
+              icon={Icons.badgeCheck}
               value={pct(stats.soloRate)}
-              note={`${stats.solo.length} / ${stats.valid.length} 份 · 独立介绍，不等于唯一推荐`}
+              note={`${stats.solo.length} / ${stats.valid.length} 份`}
               definition='明确独立介绍或推荐品牌的回答数 ÷ 相关有效回答数。并列列举不计入；已知样本使用独立人工标注和原文证据。'
               onClick={() => open('单独介绍 / 推荐样本', stats.solo)}
             />
             <Metric
               name='正面评价率'
+              icon={Icons.chat}
               value={pct(stats.positiveRate)}
               note={`${stats.positive.length} / ${stats.evaluated.length} 份有效评价 · 无评价 ${stats.noEvaluation} 份`}
               definition='正面评价样本 ÷ 正面、中性、负面有效评价样本总数。无评价、未提及和无法判断均不进入分母。'
@@ -431,6 +479,7 @@ export function BrandDashboard() {
             />
             <Metric
               name='行业声量排名'
+              icon={Icons.exclusive}
               value={
                 !stats.valid.length
                   ? '暂无样本'
@@ -440,17 +489,25 @@ export function BrandDashboard() {
               }
               note={`${stats.peers.filter((p) => p.mentions > 0).length} 个已识别对象 · 自身声量 ${pct(stats.own.share)}`}
               definition='同一问题、日期、平台范围内按提及样本数降序排名，相同值并列。未被提及的自身品牌保留但不排名；不是医疗水平排名。'
-              onClick={() => revealCompetition()}
+              onClick={() => showSection('competition')}
             />
-          </div>
-          <div className={styles.two}>
-            <Panel title='自身品牌可见度趋势' note='最终正文统计 · 历史数据积累后形成趋势'>
+          </DashboardGrid>
+
+          <DashboardGrid className={styles.analysisGrid}>
+            <ChartCard
+              title='自身品牌可见度趋势'
+              className={styles.trendCard}
+              actions={<DetailEntry onClick={() => showSection('history')}>历史详情 ›</DetailEntry>}
+            >
               {stats.trend.length ? (
                 <ChartContainer
                   className={styles.chart}
                   config={{
                     mention: { label: '品牌提及率', color: 'var(--chart-1)' },
-                    solo: { label: '单独推荐率', color: 'var(--chart-2)' }
+                    solo: {
+                      label: '单独推荐率',
+                      color: 'var(--geo-series-solo)'
+                    }
                   }}
                 >
                   <AreaChart data={stats.trend} margin={{ top: 16, right: 22, left: 0, bottom: 8 }}>
@@ -460,8 +517,8 @@ export function BrandDashboard() {
                         <stop offset='100%' stopColor='var(--chart-1)' stopOpacity={0.01} />
                       </linearGradient>
                       <linearGradient id='brand-solo-fill' x1='0' y1='0' x2='0' y2='1'>
-                        <stop offset='0%' stopColor='var(--chart-2)' stopOpacity={0.14} />
-                        <stop offset='100%' stopColor='var(--chart-2)' stopOpacity={0.01} />
+                        <stop offset='0%' stopColor='var(--geo-series-solo)' stopOpacity={0.14} />
+                        <stop offset='100%' stopColor='var(--geo-series-solo)' stopOpacity={0.01} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} strokeDasharray='3 5' />
@@ -491,7 +548,7 @@ export function BrandDashboard() {
                       stroke='var(--chart-1)'
                       strokeWidth={3}
                       dot={{ r: 5 }}
-                      activeDot={{ r: 7, onClick: () => open('当日监测样本', stats.valid) }}
+                      activeDot={{ r: 7 }}
                       isAnimationActive={false}
                     />
                     <Area
@@ -499,8 +556,9 @@ export function BrandDashboard() {
                       type='monotone'
                       fill='url(#brand-solo-fill)'
                       name='单独推荐率'
-                      stroke='var(--chart-2)'
+                      stroke='var(--geo-series-solo)'
                       strokeWidth={2}
+                      strokeDasharray='5 4'
                       dot={{ r: 4 }}
                       isAnimationActive={false}
                     />
@@ -514,127 +572,178 @@ export function BrandDashboard() {
                   <i className={styles.dot} style={{ background: 'var(--chart-1)' }} /> 品牌提及率
                 </span>
                 <span>
-                  <i className={styles.dot} style={{ background: 'var(--chart-2)' }} /> 单独推荐率
+                  <i
+                    className={styles.dot}
+                    style={{
+                      background: 'var(--geo-series-solo)'
+                    }}
+                  />{' '}
+                  单独推荐率
                 </span>
                 <span>{stats.trend.length === 1 ? '仅 1 个真实监测日期，不生成历史曲线' : ''}</span>
               </div>
-            </Panel>
-            <Panel
-              title='行业 AI 提及率对比'
-              note='自身品牌固定显示 · 同行前五'
-              action={
-                <Button variant='link' size='sm' onClick={() => revealCompetition()}>
-                  完整排行榜 <Icons.chevronRight className='size-3' />
-                </Button>
-              }
+            </ChartCard>
+            <ChartCard
+              title='行业声量份额'
+              className={styles.shareCard}
+              actions={<DetailEntry onClick={() => showSection('competition')}>详情 ›</DetailEntry>}
             >
-              {stats.valid.length ? (
-                <ChartContainer
-                  className={styles.chart}
-                  config={{ rate: { label: '提及率', color: 'var(--chart-1)' } }}
-                >
-                  <BarChart
-                    data={compare}
-                    layout='vertical'
-                    margin={{ left: 0, right: 30, top: 4, bottom: 0 }}
-                  >
-                    <XAxis type='number' domain={[0, 100]} hide />
-                    <YAxis
-                      type='category'
-                      dataKey='name'
-                      width={150}
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fontSize: 10 }}
-                      tickFormatter={(v) =>
-                        String(v).length > 13 ? `${String(v).slice(0, 12)}…` : String(v)
-                      }
-                    />
-                    <ChartTooltip
-                      content={<ChartTooltipContent formatter={(v) => pct(Number(v))} />}
-                    />
-                    <Bar
-                      dataKey='rate'
-                      name='提及率'
-                      radius={[0, 4, 4, 0]}
-                      maxBarSize={16}
-                      isAnimationActive={false}
-                      onClick={(_, i) => openPeer(compare[i])}
-                    />
-                  </BarChart>
-                </ChartContainer>
-              ) : (
-                <Empty>{brand.name}：待积累有效样本</Empty>
-              )}
-            </Panel>
-          </div>
-          <div className={styles.three}>
-            <Panel title='各 AI 平台表现' note='未测试与未提及分别展示'>
-              <div className={styles.platforms}>
-                {stats.platformStates.map((p) => (
-                  <button
-                    key={p.id}
-                    className={styles.platform}
-                    title={p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'}
-                    disabled={!p.sampleIds.length}
-                    onClick={() =>
-                      open(
-                        `${p.name} · 监测样本`,
-                        stats.records.filter((s) => s.platform === p.id)
-                      )
-                    }
-                  >
-                    <strong>{p.name}</strong>
-                    <Badge variant='outline' className={platformStatusTone(p.status)}>
-                      {statusNames[p.status]}
-                    </Badge>
-                  </button>
-                ))}
-              </div>
-            </Panel>
-            <Panel title='自身品牌评价' note='无评价单列，不进入正负面评价率分母'>
-              <div className={styles.sentimentLayout}>
-                {stats.evaluated.length ? (
-                  <div className={styles.sentimentRing}>
+              {stats.totalVoice ? (
+                <div className={styles.shareLayout}>
+                  <div className={styles.shareRing}>
                     <ChartContainer
-                      className={cn(styles.chart, styles.smallChart)}
-                      config={{ value: { label: '评价样本' } }}
+                      className={styles.shareChart}
+                      config={{ value: { label: '提及样本数' } }}
                     >
                       <PieChart>
                         <ChartTooltip
                           content={
-                            <ChartTooltipContent formatter={(v, n) => [`${v} 份`, String(n)]} />
+                            <ChartTooltipContent
+                              formatter={(v, n) => [
+                                `${v} 份 · ${((Number(v) / stats.totalVoice) * 100).toFixed(1)}%`,
+                                String(n)
+                              ]}
+                            />
                           }
                         />
                         <Pie
-                          data={sentiments}
+                          data={shareSummary}
                           dataKey='value'
                           nameKey='name'
-                          innerRadius='64%'
-                          outerRadius='88%'
-                          paddingAngle={3}
+                          innerRadius='70%'
+                          outerRadius='94%'
                           stroke='var(--card)'
                           isAnimationActive={false}
-                          onClick={(_, i) =>
-                            open(
-                              sentiments[i].name,
-                              stats.valid.filter(
-                                (s) => s.analyses[target].sentiment === sentiments[i].key
-                              )
-                            )
-                          }
+                          onClick={() => showSection('competition')}
                         />
                       </PieChart>
                     </ChartContainer>
                     <div className={styles.ringCenter}>
-                      <strong>{stats.evaluated.length}</strong>
-                      <span>有效评价</span>
+                      <strong>{pct(stats.own.share)}</strong>
+                      <span>自身份额</span>
                     </div>
                   </div>
+                  <div className={styles.shareStats}>
+                    <span className={styles.muted}>行业声量排名</span>
+                    <strong>{rankLabel}</strong>
+                    <span className={styles.muted}>
+                      {stats.peers.filter((p) => p.mentions > 0).length} 个已识别对象
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <Empty>暂无声量样本，不能计算份额</Empty>
+              )}
+              <p className={styles.muted}>AI回答样本声量，非现实市场占有率</p>
+            </ChartCard>
+            <ChartCard
+              title='同行 AI 提及率对比'
+              className={styles.compareCard}
+              actions={
+                <DetailEntry onClick={() => showSection('competition')}>完整排行榜 ›</DetailEntry>
+              }
+            >
+              {stats.valid.length ? (
+                <ol className={styles.compareList}>
+                  {compare.map((p) => (
+                    <li key={p.id}>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <button
+                              type='button'
+                              aria-label={`${p.name} · 提及率 ${pct(p.rate)} · 查看原文证据`}
+                              className={cn(styles.compareRow, p.own && styles.compareOwn)}
+                              onClick={() => openPeer(p)}
+                            />
+                          }
+                        >
+                          <span className={styles.compareLabel}>
+                            <span>
+                              {p.name}
+                              {p.own && <small>（自身）</small>}
+                            </span>
+                            <strong>{pct(p.rate)}</strong>
+                          </span>
+                          <span className={styles.compareTrack}>
+                            <span style={{ width: `${p.rate ?? 0}%`, background: p.fill }} />
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {p.mentions} / {stats.valid.length} 份有效回答 ·{' '}
+                          {p.rank ? `第${p.rank}名（相同提及数并列）` : '未上榜'} · 点击查看原文证据
+                        </TooltipContent>
+                      </Tooltip>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <Empty>{brand.name}：待积累有效样本</Empty>
+              )}
+            </ChartCard>
+            <div className={styles.sideStack}>
+              <ChartCard
+                title='各 AI 平台表现'
+                className={styles.platformCard}
+                actions={<DetailEntry onClick={() => showSection('platforms')}>详情 ›</DetailEntry>}
+              >
+                <div className={styles.platforms}>
+                  {stats.platformStates.map((p) => (
+                    <button
+                      key={p.id}
+                      className={styles.platform}
+                      title={p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'}
+                      disabled={!p.sampleIds.length}
+                      onClick={() =>
+                        open(
+                          `${p.name} · 监测样本`,
+                          stats.records.filter((s) => s.platform === p.id)
+                        )
+                      }
+                    >
+                      <strong>{p.name}</strong>
+                      <Badge variant='outline' className={platformStatusTone(p.status)}>
+                        {statusNames[p.status]}
+                      </Badge>
+                    </button>
+                  ))}
+                </div>
+              </ChartCard>
+              <ChartCard title='自身品牌评价' className={styles.sentimentCard}>
+                {stats.evaluated.length ? (
+                  <div className={styles.sentimentBar} aria-label='有效评价比例条'>
+                    {sentiments
+                      .filter((s) => s.value > 0)
+                      .map((s) => (
+                        <Tooltip key={s.key}>
+                          <TooltipTrigger
+                            render={
+                              <button
+                                type='button'
+                                aria-label={`${s.name} ${s.value}份`}
+                                style={{ flex: s.value, background: s.fill }}
+                                onClick={() =>
+                                  open(
+                                    s.name,
+                                    stats.evaluated.filter(
+                                      (v) => v.analyses[target].sentiment === s.key
+                                    )
+                                  )
+                                }
+                              />
+                            }
+                          />
+                          <TooltipContent>
+                            {s.name} {s.value}/{stats.evaluated.length} 份 ·{' '}
+                            {pct((s.value / stats.evaluated.length) * 100)}
+                          </TooltipContent>
+                        </Tooltip>
+                      ))}
+                  </div>
                 ) : (
-                  <Empty>暂无有效评价样本</Empty>
+                  <p className={styles.muted}>暂无有效评价样本</p>
                 )}
-                <div className={styles.sentimentLegend}>
+                <div className={styles.sentimentSummary}>
                   {sentiments.map((s) => (
                     <button
                       key={s.key}
@@ -642,502 +751,650 @@ export function BrandDashboard() {
                       onClick={() =>
                         open(
                           s.name,
-                          stats.valid.filter((v) => v.analyses[target].sentiment === s.key)
+                          stats.evaluated.filter((v) => v.analyses[target].sentiment === s.key)
                         )
                       }
                     >
-                      {s.name} {s.value}
-                    </button>
-                  ))}
-                  <span>无评价 / 待判断 {stats.noEvaluation}</span>
-                </div>
-              </div>
-            </Panel>
-            <Panel title='自身品牌印象' note='AI 样本描述 · 点击追溯原文 · 未经核实'>
-              {stats.impressions.length ? (
-                <div className={styles.tags}>
-                  {stats.impressions.map((v, i) => (
-                    <button
-                      className={styles.tag}
-                      key={`${v.sampleId}-${i}`}
-                      onClick={() => openRecord(data.samples.find((s) => s.id === v.sampleId)!)}
-                    >
-                      {v.text}
-                      <small>{platformName(v.platform)}</small>
+                      {s.name.replace('评价', '')} {s.value}
+                      <small>
+                        {stats.evaluated.length
+                          ? pct((s.value / stats.evaluated.length) * 100)
+                          : '—'}
+                      </small>
                     </button>
                   ))}
                 </div>
-              ) : (
-                <Empty>尚无可追溯的品牌描述</Empty>
-              )}
-            </Panel>
-          </div>
-          <Panel
-            title='最新品牌监测记录'
-            note='按当前对象的原始监测问题统计'
-            action={
-              <Input
-                aria-label='筛选监测问题'
-                placeholder='搜索监测问题'
-                value={question}
-                onChange={(e) => {
-                  setQuestion(e.target.value);
-                  setRecordPage(1);
-                }}
-              />
-            }
-          >
-            <div className={styles.tableWrap}>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    {[
-                      '采集日期',
-                      'AI 平台',
-                      '监测问题',
-                      '品牌提及',
-                      '推荐状态',
-                      '评价倾向',
-                      '出现位置',
-                      '信源',
-                      '操作'
-                    ].map((t) => (
-                      <TableHead key={t}>{t}</TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {records.slice((currentRecordPage - 1) * 5, currentRecordPage * 5).map((s) => (
-                    <TableRow key={s.id}>
-                      <TableCell>{s.date}</TableCell>
-                      <TableCell>{platformName(s.platform)}</TableCell>
-                      <TableCell className={styles.question}>{s.query}</TableCell>
-                      <TableCell>
-                        {!s.valid ? (
-                          <span className={visuals.statusError}>采集失败</span>
-                        ) : s.analyses[target].answer.count ? (
-                          `已提及 · ${s.analyses[target].answer.count} 次`
-                        ) : (
-                          '未提及'
-                        )}
-                      </TableCell>
-                      <TableCell>{statusNames[s.analyses[target].recommendation]}</TableCell>
-                      <TableCell className={sentimentTone(s.analyses[target].sentiment)}>
-                        {sentimentNames[s.analyses[target].sentiment]}
-                      </TableCell>
-                      <TableCell className={styles.name}>{s.analyses[target].position}</TableCell>
-                      <TableCell>{s.sources.length}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant='ghost'
-                          size='sm'
-                          aria-label={`查看${platformName(s.platform)}监测详情`}
-                          onClick={() => openRecord(s)}
-                        >
-                          查看详情
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            {!records.length && <Empty>暂无匹配的监测记录；未把“未测试”填成“未提及”</Empty>}
-            <Pagination
-              total={records.length}
-              page={currentRecordPage}
-              pages={recordPages}
-              onChange={setRecordPage}
-            />
-          </Panel>
-          <details className={styles.disclosure} id='brand-detection'>
-            <summary>
-              <strong>检测口径与辅助线索</strong>
-              <span>四类文本检测 · 跨问题证据</span>
-            </summary>
-            <div className={styles.expanded}>
-              {' '}
-              <Panel
-                title='品牌检测范围'
-                note='当前相关问题范围内的四类记录；仅第一类进入核心品牌提及率'
-              >
-                <div className={styles.auxiliary}>
-                  {stats.auxiliary.map((d) => (
-                    <div key={d.key}>
-                      <strong>{dimensionNames[d.key]}</strong>
-                      {d.samples} 份命中 · {d.count} 次出现
-                      <br />
-                      <span className={styles.muted}>
-                        {d.key === 'answer' ? '计入核心指标' : '辅助分析，不计入核心指标'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                {crossSignals.length > 0 && (
-                  <div className={styles.notice}>
-                    <p>跨问题辅助线索：以下记录来自其他监测问题，不计入当前对象的核心统计分母。</p>
-                    {crossSignals.map((s) => (
-                      <Button variant='link' size='sm' key={s.id} onClick={() => openRecord(s)}>
-                        {platformName(s.platform)} · 查看跨问题辅助命中
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </Panel>
-            </div>
-          </details>
-          <details className={styles.disclosure} id='brand-competition'>
-            <summary>
-              <strong>同行竞争分析</strong>
-              <span>声量份额 · 历史趋势 · 完整排行榜</span>
-            </summary>
-            <div className={styles.expanded}>
-              {' '}
-              <section id='brand-peers'>
-                <div className={styles.header}>
-                  <h2 className={styles.sectionTitle}>同行竞争分析</h2>
-                  <span className={styles.muted}>同一批最终回答 · 非真实商业市场占有率</span>
-                </div>
-              </section>
-              <div className={styles.two}>
-                <Panel
-                  title='行业声量份额'
-                  note={`分母：已识别对象的提及样本数之和 ${stats.totalVoice}`}
+                <button
+                  className={styles.noEvaluation}
+                  onClick={() =>
+                    open(
+                      '无评价 / 待判断',
+                      stats.valid.filter((s) => !stats.evaluated.includes(s))
+                    )
+                  }
                 >
-                  {stats.totalVoice ? (
-                    <div className='relative'>
-                      <ChartContainer
-                        className={styles.chart}
-                        config={{ value: { label: '提及样本数' } }}
-                      >
-                        <PieChart>
-                          <ChartTooltip
-                            content={
-                              <ChartTooltipContent
-                                formatter={(v, n) => [
-                                  `${v} 份 · ${((Number(v) / stats.totalVoice) * 100).toFixed(1)}%`,
-                                  String(n)
-                                ]}
-                              />
-                            }
-                          />
-                          <Pie
-                            data={voice}
-                            dataKey='value'
-                            nameKey='name'
-                            innerRadius='65%'
-                            outerRadius='90%'
-                            paddingAngle={2}
-                            stroke='var(--card)'
-                            isAnimationActive={false}
-                          />
-                        </PieChart>
-                      </ChartContainer>
-                      <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center'>
-                        <strong className='text-dashboard-accent-text text-2xl font-semibold'>
-                          {pct(stats.own.share)}
-                        </strong>
-                        <span className={styles.muted}>自身品牌声量</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <Empty>暂无声量样本，不能计算份额</Empty>
-                  )}
-                  <div className={styles.voiceLegend}>
-                    {voice.map((v) => (
-                      <div key={v.name}>
-                        <i className={styles.dot} style={{ background: v.fill }} />
-                        <span className='min-w-0 flex-1'>{v.name}</span>
-                        <strong>
-                          {v.value} 份 ·{' '}
-                          {stats.totalVoice ? ((v.value / stats.totalVoice) * 100).toFixed(1) : '—'}
-                          %
-                        </strong>
-                      </div>
-                    ))}
-                  </div>
-                </Panel>
-                <Panel title='行业声量份额趋势' note='自身品牌突出显示 · 首轮只展示真实单日数据点'>
-                  {stats.trend.length ? (
-                    <ChartContainer
-                      className={styles.chart}
-                      config={Object.fromEntries(
-                        voiceMain.map((p, i) => [
-                          p.id,
-                          {
-                            label: p.name,
-                            color: p.own
-                              ? 'var(--chart-1)'
-                              : seriesColors[(i - 1) % seriesColors.length]
-                          }
-                        ])
-                      )}
-                    >
-                      <LineChart
-                        data={stats.trend}
-                        margin={{ top: 12, right: 18, left: 0, bottom: 8 }}
-                      >
-                        <CartesianGrid vertical={false} strokeDasharray='3 5' />
-                        <XAxis
-                          dataKey='date'
-                          tickFormatter={(v) => String(v).slice(5)}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <YAxis
-                          width={42}
-                          domain={[0, 100]}
-                          tickFormatter={(v) => `${v}%`}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <ChartTooltip
-                          content={
-                            <ChartTooltipContent
-                              formatter={(v, n) => [pct(Number(v)), String(n)]}
-                            />
-                          }
-                        />
-                        {voiceMain.map((p, i) => (
-                          <Line
-                            key={p.id}
-                            dataKey={p.id}
-                            name={p.name}
-                            stroke={
-                              p.own ? 'var(--chart-1)' : seriesColors[(i - 1) % seriesColors.length]
-                            }
-                            strokeWidth={p.own ? 3 : 1.5}
-                            dot={{ r: p.own ? 5 : 3 }}
-                            isAnimationActive={false}
-                          />
-                        ))}
-                      </LineChart>
-                    </ChartContainer>
-                  ) : (
-                    <Empty>暂无历史数据</Empty>
-                  )}
-                  <p className={styles.muted}>
-                    自身品牌即使声量为 0 也会保留。长时间序列将在后续真实数据积累后显示。
-                  </p>
-                </Panel>
-              </div>
-              <Panel
-                title='完整同行排行榜'
-                note={`自身品牌固定置顶 · 其余按提及样本数排序 · ${stats.peers.filter((p) => p.mentions > 0).length} 个有声量对象`}
-                action={
-                  <div className={styles.filters}>
-                    <Input
-                      aria-label='搜索同行'
-                      placeholder='搜索医院或专家'
-                      value={peerSearch}
-                      onChange={(e) => {
-                        setPeerSearch(e.target.value);
-                        setPeerPage(1);
-                      }}
-                    />
-                    {target === 'hospital' && (
-                      <Selector
-                        label='医院性质'
-                        value={nature}
-                        onChange={(v) => {
-                          setNature(v);
-                          setPeerPage(1);
-                        }}
-                        options={[
-                          { value: 'all', label: '全部医院' },
-                          { value: 'public', label: '公立医院' },
-                          { value: 'private', label: '民营眼科机构' },
-                          { value: 'unknown', label: '性质待确认' }
-                        ]}
-                      />
-                    )}
-                  </div>
-                }
-              >
-                <div className={styles.tableWrap}>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        {[
-                          '排名',
-                          target === 'hospital' ? '医院 / 机构名称' : '专家名称',
-                          '提及样本数',
-                          'AI 提及率',
-                          '声量份额',
-                          '单独推荐次数',
-                          '平台覆盖',
-                          '操作'
-                        ].map((h) => (
-                          <TableHead key={h}>{h}</TableHead>
-                        ))}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {shownPeers.map((p) => (
-                        <TableRow key={p.id} className={p.own ? styles.ownRow : undefined}>
-                          <TableCell>{p.rank ?? '未上榜'}</TableCell>
-                          <TableCell className={styles.name}>
-                            <strong>{p.name}</strong>
-                            {p.own && (
-                              <Badge variant='outline' className='ml-2'>
-                                自身品牌
-                              </Badge>
-                            )}
-                            {target === 'hospital' && <p className={styles.muted}>性质待确认</p>}
-                          </TableCell>
-                          <TableCell>
-                            {p.mentions} / {stats.valid.length}
-                          </TableCell>
-                          <TableCell>{pct(p.rate)}</TableCell>
-                          <TableCell>{pct(p.share)}</TableCell>
-                          <TableCell>{p.own ? p.solo : '未评估'}</TableCell>
-                          <TableCell>{p.platforms}</TableCell>
-                          <TableCell>
-                            <Button
-                              variant='ghost'
-                              size='sm'
-                              aria-label={`查看${p.name}同行详情`}
-                              onClick={() => openPeer(p)}
-                            >
-                              原文证据
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                <Pagination
-                  total={peers.length}
-                  page={currentPeerPage}
-                  pages={peerPages}
-                  onChange={setPeerPage}
-                />
-                <p className={styles.muted}>
-                  医院性质尚未独立核验；公立 /
-                  民营筛选仅保留已确认对象，目前没有已确认同行。自身品牌始终保留。
-                </p>
-              </Panel>
+                  无评价 / 待判断 {stats.noEvaluation} 份，不进入评价分母
+                </button>
+              </ChartCard>
             </div>
-          </details>
-          <details className={styles.disclosure} id='brand-sources'>
-            <summary>
-              <strong>网络信源分析</strong>
-              <span>原始信源 · 网站排行 · 搜索词</span>
-            </summary>
-            <div className={styles.expanded}>
-              {' '}
-              <div className={styles.header}>
-                <h2 className={styles.sectionTitle}>网络信源分析</h2>
-                <span className={styles.muted}>信源曝光与最终回答提及独立统计</span>
+          </DashboardGrid>
+          <DashboardGrid className={styles.entries}>
+            <ChartCard
+              title='品牌印象'
+              className={styles.entryCard}
+              actions={<DetailEntry onClick={() => showSection('impressions')}>全部 ›</DetailEntry>}
+            >
+              <div className={styles.previewTags}>
+                {stats.impressions.slice(0, 3).map((v, i) => (
+                  <button
+                    key={i}
+                    className={styles.tag}
+                    onClick={() => openRecord(data.samples.find((s) => s.id === v.sampleId)!)}
+                  >
+                    {v.text}
+                  </button>
+                ))}
               </div>
-              <div className={styles.three}>
-                <Panel title='原始返回信源' note='未跨平台去重 · 含非文章链接'>
-                  <strong className='text-3xl font-semibold'>
-                    {stats.sources.length}
-                    <span className={styles.muted}> 条 / 当前范围</span>
-                  </strong>
-                  <p className={styles.muted}>
-                    六份原始样本合计 {data.samples.reduce((n, s) => n + s.sources.length, 0)}{' '}
-                    条；当前范围文章 / 网页 {stats.articles.length} 条。
-                  </p>
-                  {data.platforms.map((p) => (
-                    <div className={styles.header} key={p.id}>
-                      <span className={styles.muted}>{p.name}</span>
-                      <strong className='text-xs'>
-                        {stats.records.some((s) => s.platform === p.id) ? (
-                          stats.sources.filter((s) => s.platform === p.id).length
-                        ) : (
-                          <span className={visuals.statusWarning}>未测试</span>
-                        )}
-                      </strong>
-                    </div>
-                  ))}
-                </Panel>
-                <Panel title='来源网站排行' note='仅统计文章 / 网页记录，导航与图片排除'>
-                  {stats.domains.slice(0, 8).map((d) => (
-                    <div key={d.name} className={styles.header}>
-                      <span className={styles.muted}>{d.name}</span>
-                      <strong className='text-xs'>{d.count}</strong>
-                    </div>
-                  ))}
-                  {!stats.domains.length && <Empty>暂无文章类信源</Empty>}
-                </Panel>
-                <Panel
-                  title='品牌相关搜索词'
-                  note='只展示采集返回的实际搜索词，不将思考计划冒充执行'
-                >
-                  {keywords.map((k, i) => (
-                    <button key={i} className={styles.tag} onClick={() => openRecord(k.sample)}>
-                      <Highlight text={k.text} keyword={brand.keyword} />
-                      <small>{platformName(k.sample.platform)} · 原始搜索记录</small>
-                    </button>
-                  ))}
-                  {!keywords.length && <Empty>未返回命中当前品牌的实际搜索词</Empty>}
-                </Panel>
-              </div>
-              <Panel
-                title='网络信源记录'
-                note='品牌相关性仅根据标题及摘要的明确命中；缺失字段不补全'
-                action={
-                  <Button variant='outline' size='sm' onClick={() => setSourceOnly((v) => !v)}>
-                    {sourceOnly ? '查看全部信源' : '仅看品牌相关'}
-                  </Button>
-                }
-              >
-                <div className={styles.sourceList}>
-                  {sourceRows.map((s) => (
-                    <div key={s.id}>
-                      <p className={styles.muted}>{platformName(s.platform)}</p>
-                      <ReferenceCard source={s} keyword={brand.keyword} />
-                    </div>
-                  ))}
-                </div>
-                {!sourceRows.length && (
-                  <Empty>
-                    {sourceOnly
-                      ? '未发现标题或摘要明确命中品牌的信源，不将全体检索信源记为品牌曝光。'
-                      : '暂无信源记录'}
-                  </Empty>
-                )}
-              </Panel>
-            </div>
-          </details>
-          <details className={styles.disclosure}>
-            <summary>
-              <strong>样本与统计说明</strong>
-              <span>数据范围、限制及费用说明</span>
-            </summary>{' '}
-            <div className={styles.notice}>
-              <strong className='text-foreground'>样本与统计说明</strong>
-              {data.limitations.map((l) => (
-                <p key={l}>{l}</p>
-              ))}
-              <p>
-                原始采集历史消耗 {data.samples.reduce((n, s) => n + s.credits, 0)}{' '}
-                点；本地解析与页面查看不会重复产生该消耗。手工样本适配器，无自动采集任务。
+              <p className={styles.muted}>
+                {stats.impressions.length ? 'AI样本描述，未经核实' : '尚无可追溯的品牌描述'}
               </p>
-            </div>
-          </details>
+            </ChartCard>
+            <ChartCard
+              title='网络信源'
+              className={styles.entryCard}
+              actions={<DetailEntry onClick={() => showSection('sources')}>详情 ›</DetailEntry>}
+            >
+              <p className={styles.entryValue}>
+                {stats.sources.length} <span>条原始返回</span>
+              </p>
+              <p className={styles.muted}>
+                {uniqueLinks} 个去重链接 · {citedCount} 条明确引用
+              </p>
+            </ChartCard>
+            <ChartCard
+              title='监测记录'
+              className={styles.entryCard}
+              actions={<DetailEntry onClick={() => showSection('records')}>全部 ›</DetailEntry>}
+            >
+              <p className={styles.entryValue}>
+                {stats.valid.length} <span>份有效回答</span>
+              </p>
+              <p className={styles.muted}>最后监测 {recentDate ?? '暂无'} · 含完整原文及搜索过程</p>
+            </ChartCard>
+          </DashboardGrid>
         </div>
         <Sheet
-          open={!!drawer}
+          open={!!drawer || !!section}
           onOpenChange={(open) => {
-            if (!open) setDrawer(null);
+            if (!open) {
+              setDrawer(null);
+              setSection(null);
+            }
           }}
         >
           <SheetContent
-            style={{ width: 'min(850px, 94vw)', maxWidth: '94vw' }}
-            className={cn('w-full max-w-none gap-0 p-0 sm:w-[850px] sm:max-w-[94vw]', styles.page)}
+            style={{ width: 'min(var(--dashboard-sheet-width-lg), 100vw)', maxWidth: '100vw' }}
+            className={cn('w-full max-w-none gap-0 p-0', styles.page)}
           >
             <SheetHeader className='border-b p-5 pr-12'>
-              <SheetTitle>{drawer?.title}</SheetTitle>
+              <SheetTitle>{drawer?.title ?? (section && sectionTitles[section])}</SheetTitle>
               <SheetDescription>
                 本地真实采集样本 · 内容未经医院核实 · 检测关键词：{brand.keyword}
               </SheetDescription>
             </SheetHeader>
             <div className={styles.detailBody}>
-              {selected ? (
+              {drawer && (section || drawer.recordId) && (
+                <Button
+                  variant='ghost'
+                  size='sm'
+                  className={styles.backButton}
+                  onClick={() =>
+                    drawer.recordId && drawer.ids.length > 1
+                      ? setDrawer({ ...drawer, recordId: undefined })
+                      : setDrawer(null)
+                  }
+                >
+                  ‹ 返回{drawer.recordId && drawer.ids.length > 1 ? '样本列表' : '分析详情'}
+                </Button>
+              )}
+              {!drawer && section ? (
+                <>
+                  {section === 'competition' && (
+                    <div className={styles.expanded}>
+                      {' '}
+                      <section id='brand-peers'>
+                        <div className={styles.header}>
+                          <h2 className={styles.sectionTitle}>同行竞争分析</h2>
+                          <span className={styles.muted}>
+                            同一批最终回答 · 非真实商业市场占有率
+                          </span>
+                        </div>
+                      </section>
+                      <div className={styles.two}>
+                        <Panel
+                          title='行业声量份额'
+                          note={`分母：已识别对象的提及样本数之和 ${stats.totalVoice}`}
+                        >
+                          {stats.totalVoice ? (
+                            <div className='relative'>
+                              <ChartContainer
+                                className={styles.chart}
+                                config={{ value: { label: '提及样本数' } }}
+                              >
+                                <PieChart>
+                                  <ChartTooltip
+                                    content={
+                                      <ChartTooltipContent
+                                        formatter={(v, n) => [
+                                          `${v} 份 · ${((Number(v) / stats.totalVoice) * 100).toFixed(1)}%`,
+                                          String(n)
+                                        ]}
+                                      />
+                                    }
+                                  />
+                                  <Pie
+                                    data={voice}
+                                    dataKey='value'
+                                    nameKey='name'
+                                    innerRadius='65%'
+                                    outerRadius='90%'
+                                    paddingAngle={2}
+                                    stroke='var(--card)'
+                                    isAnimationActive={false}
+                                  />
+                                </PieChart>
+                              </ChartContainer>
+                              <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center'>
+                                <strong className='text-dashboard-accent-text text-2xl font-semibold'>
+                                  {pct(stats.own.share)}
+                                </strong>
+                                <span className={styles.muted}>自身品牌声量</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <Empty>暂无声量样本，不能计算份额</Empty>
+                          )}
+                          <div className={styles.voiceLegend}>
+                            {voice.map((v) => (
+                              <div key={v.name}>
+                                <i className={styles.dot} style={{ background: v.fill }} />
+                                <span className='min-w-0 flex-1'>{v.name}</span>
+                                <strong>
+                                  {v.value} 份 ·{' '}
+                                  {stats.totalVoice
+                                    ? ((v.value / stats.totalVoice) * 100).toFixed(1)
+                                    : '—'}
+                                  %
+                                </strong>
+                              </div>
+                            ))}
+                          </div>
+                        </Panel>
+                        <Panel
+                          title='行业声量份额趋势'
+                          note='自身品牌突出显示 · 首轮只展示真实单日数据点'
+                        >
+                          {stats.trend.length ? (
+                            <ChartContainer
+                              className={styles.chart}
+                              config={Object.fromEntries(
+                                voiceMain.map((p, i) => [
+                                  p.id,
+                                  {
+                                    label: p.name,
+                                    color: p.own
+                                      ? 'var(--chart-1)'
+                                      : seriesColors[(i - 1) % seriesColors.length]
+                                  }
+                                ])
+                              )}
+                            >
+                              <LineChart
+                                data={stats.trend}
+                                margin={{ top: 12, right: 18, left: 0, bottom: 8 }}
+                              >
+                                <CartesianGrid vertical={false} strokeDasharray='3 5' />
+                                <XAxis
+                                  dataKey='date'
+                                  tickFormatter={(v) => String(v).slice(5)}
+                                  tickLine={false}
+                                  axisLine={false}
+                                />
+                                <YAxis
+                                  width={42}
+                                  domain={[0, 100]}
+                                  tickFormatter={(v) => `${v}%`}
+                                  axisLine={false}
+                                  tickLine={false}
+                                />
+                                <ChartTooltip
+                                  content={
+                                    <ChartTooltipContent
+                                      formatter={(v, n) => [pct(Number(v)), String(n)]}
+                                    />
+                                  }
+                                />
+                                {voiceMain.map((p, i) => (
+                                  <Line
+                                    key={p.id}
+                                    dataKey={p.id}
+                                    name={p.name}
+                                    stroke={
+                                      p.own
+                                        ? 'var(--chart-1)'
+                                        : seriesColors[(i - 1) % seriesColors.length]
+                                    }
+                                    strokeWidth={p.own ? 3 : 1.5}
+                                    dot={{ r: p.own ? 5 : 3 }}
+                                    isAnimationActive={false}
+                                  />
+                                ))}
+                              </LineChart>
+                            </ChartContainer>
+                          ) : (
+                            <Empty>暂无历史数据</Empty>
+                          )}
+                          <p className={styles.muted}>
+                            自身品牌即使声量为 0 也会保留。长时间序列将在后续真实数据积累后显示。
+                          </p>
+                        </Panel>
+                      </div>
+                      <Panel
+                        title='完整同行排行榜'
+                        note={`自身品牌固定置顶 · 其余按提及样本数排序 · ${stats.peers.filter((p) => p.mentions > 0).length} 个有声量对象`}
+                        action={
+                          <div className={styles.filters}>
+                            <Input
+                              aria-label='搜索同行'
+                              placeholder='搜索医院或专家'
+                              value={peerSearch}
+                              onChange={(e) => {
+                                setPeerSearch(e.target.value);
+                                setPeerPage(1);
+                              }}
+                            />
+                            {target === 'hospital' && (
+                              <Selector
+                                label='医院性质'
+                                value={nature}
+                                onChange={(v) => {
+                                  setNature(v);
+                                  setPeerPage(1);
+                                }}
+                                options={[
+                                  { value: 'all', label: '全部医院' },
+                                  { value: 'public', label: '公立医院' },
+                                  { value: 'private', label: '民营眼科机构' },
+                                  { value: 'unknown', label: '性质待确认' }
+                                ]}
+                              />
+                            )}
+                          </div>
+                        }
+                      >
+                        <div className={styles.tableWrap}>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                {[
+                                  '排名',
+                                  target === 'hospital' ? '医院 / 机构名称' : '专家名称',
+                                  '提及样本数',
+                                  'AI 提及率',
+                                  '声量份额',
+                                  '单独推荐次数',
+                                  '平台覆盖',
+                                  '操作'
+                                ].map((h) => (
+                                  <TableHead key={h}>{h}</TableHead>
+                                ))}
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {shownPeers.map((p) => (
+                                <TableRow key={p.id} className={p.own ? styles.ownRow : undefined}>
+                                  <TableCell>{p.rank ?? '未上榜'}</TableCell>
+                                  <TableCell className={styles.name}>
+                                    <strong>{p.name}</strong>
+                                    {p.own && (
+                                      <Badge variant='outline' className='ml-2'>
+                                        自身品牌
+                                      </Badge>
+                                    )}
+                                    {target === 'hospital' && (
+                                      <p className={styles.muted}>性质待确认</p>
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {p.mentions} / {stats.valid.length}
+                                  </TableCell>
+                                  <TableCell>{pct(p.rate)}</TableCell>
+                                  <TableCell>{pct(p.share)}</TableCell>
+                                  <TableCell>{p.own ? p.solo : '未评估'}</TableCell>
+                                  <TableCell>{p.platforms}</TableCell>
+                                  <TableCell>
+                                    <Button
+                                      variant='ghost'
+                                      size='sm'
+                                      aria-label={`查看${p.name}同行详情`}
+                                      onClick={() => openPeer(p)}
+                                    >
+                                      原文证据
+                                    </Button>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                        <Pagination
+                          total={peers.length}
+                          page={currentPeerPage}
+                          pages={peerPages}
+                          onChange={setPeerPage}
+                        />
+                        <p className={styles.muted}>
+                          医院性质尚未独立核验；公立 /
+                          民营筛选仅保留已确认对象，目前没有已确认同行。自身品牌始终保留。
+                        </p>
+                      </Panel>
+                    </div>
+                  )}
+                  {section === 'sources' && (
+                    <>
+                      <p className={styles.notice}>
+                        原始返回 {stats.sources.length} 条；非空URL去重后 {uniqueLinks}{' '}
+                        个链接（不代表文章实体去重）；明确引用 {citedCount} 条，引用状态未返回{' '}
+                        {stats.sources.filter((s) => s.cited === null).length}{' '}
+                        条。官方归属未单独核实，不把搜索结果当作已引用。
+                      </p>{' '}
+                      <div className={styles.expanded}>
+                        {' '}
+                        <div className={styles.header}>
+                          <h2 className={styles.sectionTitle}>网络信源分析</h2>
+                          <span className={styles.muted}>信源曝光与最终回答提及独立统计</span>
+                        </div>
+                        <div className={styles.three}>
+                          <Panel title='原始返回信源' note='未跨平台去重 · 含非文章链接'>
+                            <strong className='text-3xl font-semibold'>
+                              {stats.sources.length}
+                              <span className={styles.muted}> 条 / 当前范围</span>
+                            </strong>
+                            <p className={styles.muted}>
+                              六份原始样本合计{' '}
+                              {data.samples.reduce((n, s) => n + s.sources.length, 0)}{' '}
+                              条；当前范围文章 / 网页 {stats.articles.length} 条。
+                            </p>
+                            {data.platforms.map((p) => (
+                              <div className={styles.header} key={p.id}>
+                                <span className={styles.muted}>{p.name}</span>
+                                <strong className='text-xs'>
+                                  {stats.records.some((s) => s.platform === p.id) ? (
+                                    stats.sources.filter((s) => s.platform === p.id).length
+                                  ) : (
+                                    <span className={visuals.statusWarning}>未测试</span>
+                                  )}
+                                </strong>
+                              </div>
+                            ))}
+                          </Panel>
+                          <Panel title='来源网站排行' note='仅统计文章 / 网页记录，导航与图片排除'>
+                            {stats.domains.slice(0, 8).map((d) => (
+                              <div key={d.name} className={styles.header}>
+                                <span className={styles.muted}>{d.name}</span>
+                                <strong className='text-xs'>{d.count}</strong>
+                              </div>
+                            ))}
+                            {!stats.domains.length && <Empty>暂无文章类信源</Empty>}
+                          </Panel>
+                          <Panel
+                            title='品牌相关搜索词'
+                            note='只展示采集返回的实际搜索词，不将思考计划冒充执行'
+                          >
+                            {keywords.map((k, i) => (
+                              <button
+                                key={i}
+                                className={styles.tag}
+                                onClick={() => openRecord(k.sample)}
+                              >
+                                <Highlight text={k.text} keyword={brand.keyword} />
+                                <small>{platformName(k.sample.platform)} · 原始搜索记录</small>
+                              </button>
+                            ))}
+                            {!keywords.length && <Empty>未返回命中当前品牌的实际搜索词</Empty>}
+                          </Panel>
+                        </div>
+                        <Panel
+                          title='网络信源记录'
+                          note='品牌相关性仅根据标题及摘要的明确命中；缺失字段不补全'
+                          action={
+                            <Button
+                              variant='outline'
+                              size='sm'
+                              onClick={() => setSourceOnly((v) => !v)}
+                            >
+                              {sourceOnly ? '查看全部信源' : '仅看品牌相关'}
+                            </Button>
+                          }
+                        >
+                          <div className={styles.sourceList}>
+                            {sourceRows.map((s) => (
+                              <div key={s.id}>
+                                <p className={styles.muted}>{platformName(s.platform)}</p>
+                                <ReferenceCard source={s} keyword={brand.keyword} />
+                              </div>
+                            ))}
+                          </div>
+                          {!sourceRows.length && (
+                            <Empty>
+                              {sourceOnly
+                                ? '未发现标题或摘要明确命中品牌的信源，不将全体检索信源记为品牌曝光。'
+                                : '暂无信源记录'}
+                            </Empty>
+                          )}
+                        </Panel>
+                      </div>
+                    </>
+                  )}
+                  {(section === 'records' || section === 'history') && (
+                    <>
+                      {' '}
+                      <Panel
+                        title='最新品牌监测记录'
+                        note='按当前对象的原始监测问题统计'
+                        action={
+                          <Input
+                            aria-label='筛选监测问题'
+                            placeholder='搜索监测问题'
+                            value={question}
+                            onChange={(e) => {
+                              setQuestion(e.target.value);
+                              setRecordPage(1);
+                            }}
+                          />
+                        }
+                      >
+                        <div className={styles.tableWrap}>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                {[
+                                  '采集日期',
+                                  'AI 平台',
+                                  '监测问题',
+                                  '品牌提及',
+                                  '推荐状态',
+                                  '评价倾向',
+                                  '出现位置',
+                                  '信源',
+                                  '操作'
+                                ].map((t) => (
+                                  <TableHead key={t}>{t}</TableHead>
+                                ))}
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {records
+                                .slice((currentRecordPage - 1) * 5, currentRecordPage * 5)
+                                .map((s) => (
+                                  <TableRow key={s.id}>
+                                    <TableCell>{s.date}</TableCell>
+                                    <TableCell>{platformName(s.platform)}</TableCell>
+                                    <TableCell className={styles.question}>{s.query}</TableCell>
+                                    <TableCell>
+                                      {!s.valid ? (
+                                        <span className={visuals.statusError}>采集失败</span>
+                                      ) : s.analyses[target].answer.count ? (
+                                        `已提及 · ${s.analyses[target].answer.count} 次`
+                                      ) : (
+                                        '未提及'
+                                      )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {statusNames[s.analyses[target].recommendation]}
+                                    </TableCell>
+                                    <TableCell
+                                      className={sentimentTone(s.analyses[target].sentiment)}
+                                    >
+                                      {sentimentNames[s.analyses[target].sentiment]}
+                                    </TableCell>
+                                    <TableCell className={styles.name}>
+                                      {s.analyses[target].position}
+                                    </TableCell>
+                                    <TableCell>{s.sources.length}</TableCell>
+                                    <TableCell>
+                                      <Button
+                                        variant='ghost'
+                                        size='sm'
+                                        aria-label={`查看${platformName(s.platform)}监测详情`}
+                                        onClick={() => openRecord(s)}
+                                      >
+                                        查看详情
+                                      </Button>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                        {!records.length && (
+                          <Empty>暂无匹配的监测记录；未把“未测试”填成“未提及”</Empty>
+                        )}
+                        <Pagination
+                          total={records.length}
+                          page={currentRecordPage}
+                          pages={recordPages}
+                          onChange={setRecordPage}
+                        />
+                      </Panel>
+                    </>
+                  )}
+                  {section === 'platforms' && (
+                    <>
+                      {' '}
+                      <div className={styles.platforms}>
+                        {stats.platformStates.map((p) => (
+                          <button
+                            key={p.id}
+                            className={styles.platform}
+                            title={
+                              p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'
+                            }
+                            disabled={!p.sampleIds.length}
+                            onClick={() =>
+                              open(
+                                `${p.name} · 监测样本`,
+                                stats.records.filter((s) => s.platform === p.id)
+                              )
+                            }
+                          >
+                            <strong>{p.name}</strong>
+                            <Badge variant='outline' className={platformStatusTone(p.status)}>
+                              {statusNames[p.status]}
+                            </Badge>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {section === 'impressions' && (
+                    <>
+                      <p className={styles.notice}>
+                        以下描述来自AI回答，未经核实。点击标签查看来源平台、品牌相关性判断依据及原始回答。
+                      </p>{' '}
+                      {stats.impressions.length ? (
+                        <div className={styles.tags}>
+                          {stats.impressions.map((v, i) => (
+                            <button
+                              className={styles.tag}
+                              key={`${v.sampleId}-${i}`}
+                              onClick={() =>
+                                openRecord(data.samples.find((s) => s.id === v.sampleId)!)
+                              }
+                            >
+                              {v.text}
+                              <small>{platformName(v.platform)}</small>
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <Empty>尚无可追溯的品牌描述</Empty>
+                      )}
+                    </>
+                  )}
+                  {section === 'detection' && (
+                    <div className={styles.expanded}>
+                      {' '}
+                      <Panel
+                        title='品牌检测范围'
+                        note='当前相关问题范围内的四类记录；仅第一类进入核心品牌提及率'
+                      >
+                        <div className={styles.auxiliary}>
+                          {stats.auxiliary.map((d) => (
+                            <div key={d.key}>
+                              <strong>{dimensionNames[d.key]}</strong>
+                              {d.samples} 份命中 · {d.count} 次出现
+                              <br />
+                              <span className={styles.muted}>
+                                {d.key === 'answer' ? '计入核心指标' : '辅助分析，不计入核心指标'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        {crossSignals.length > 0 && (
+                          <div className={styles.notice}>
+                            <p>
+                              跨问题辅助线索：以下记录来自其他监测问题，不计入当前对象的核心统计分母。
+                            </p>
+                            {crossSignals.map((s) => (
+                              <Button
+                                variant='link'
+                                size='sm'
+                                key={s.id}
+                                onClick={() => openRecord(s)}
+                              >
+                                {platformName(s.platform)} · 查看跨问题辅助命中
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+                      </Panel>
+                    </div>
+                  )}
+                  {section === 'limits' && (
+                    <div className={styles.notice}>
+                      <strong className='text-foreground'>样本与统计说明</strong>
+                      {data.limitations.map((l) => (
+                        <p key={l}>{l}</p>
+                      ))}
+                      <p>
+                        原始采集历史消耗 {data.samples.reduce((n, s) => n + s.credits, 0)}{' '}
+                        点；本地解析与页面查看不会重复产生该消耗。手工样本适配器，无自动采集任务。
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : selected ? (
                 <SampleDetail
                   sample={selected}
                   target={target}

@@ -1,4 +1,5 @@
 .page {
+  --geo-series-solo: color-mix(in oklch, var(--chart-2) 65%, var(--foreground));
   min-width: 0;
   flex: 1;
   color: var(--foreground);
@@ -524,4 +525,280 @@
 
 .metric {
   min-height: 110px;
+}
+
+/* Phase 3: feature-owned 12-column layout; shared tokens/components stay intact. */
+.page .content {
+  gap: var(--dashboard-grid-gap);
+}
+.page .kpis,
+.analysisGrid,
+.entries {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--dashboard-grid-gap);
+}
+.metricTip {
+  position: relative;
+  grid-column: span 3;
+  min-width: 0;
+}
+.metricTip .metric {
+  height: 100%;
+  min-height: var(--dashboard-kpi-min-height);
+}
+.metricTip .metric button {
+  width: 100%;
+}
+.metricHelp {
+  position: absolute;
+  top: 12px;
+  right: 40px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+.metricTip:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.trendCard,
+.compareCard {
+  grid-column: span 7;
+}
+.shareCard,
+.sideStack {
+  grid-column: span 5;
+}
+.trendCard,
+.shareCard {
+  min-height: 225px;
+}
+.trendCard .chart {
+  height: 142px;
+  flex: 1;
+  min-height: 142px;
+}
+.trendCard .intro {
+  font-size: 11px;
+  gap: 5px 14px;
+}
+.shareLayout {
+  display: grid;
+  grid-template-columns: minmax(125px, 1fr) minmax(100px, 1fr);
+  gap: 12px;
+  align-items: center;
+  flex: 1;
+}
+.shareRing {
+  position: relative;
+  min-width: 0;
+}
+.shareChart {
+  height: 146px;
+  width: 100%;
+  aspect-ratio: auto;
+}
+.shareStats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.shareStats > strong {
+  color: var(--dashboard-accent-text);
+  font-size: 24px;
+  font-weight: 650;
+}
+.ringCenter span {
+  font-size: 11px;
+}
+.compareList {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+.compareRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  border-radius: 4px;
+  text-align: left;
+  padding: 3px 0;
+}
+.compareRow:hover,
+.compareRow:focus-visible {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.compareLabel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.compareLabel small {
+  font-size: 11px;
+}
+.compareLabel strong {
+  flex-shrink: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.compareOwn .compareLabel {
+  color: var(--dashboard-accent-text);
+  font-weight: 600;
+}
+.compareOwn:hover .compareLabel {
+  color: var(--accent-foreground);
+}
+.compareTrack {
+  display: block;
+  height: 7px;
+  border-radius: 8px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.compareTrack > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.sideStack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dashboard-grid-gap);
+}
+.sideStack .platformCard,
+.sideStack .sentimentCard {
+  min-height: 0;
+}
+.platformCard .platform {
+  padding: 0 4px;
+  line-height: 20px;
+}
+.platformCard .platforms {
+  gap: 2px;
+}
+.platformCard .platform [data-slot='badge'] {
+  height: 18px;
+  font-size: 11px;
+  padding-block: 0;
+}
+.platformCard .platform:hover > * {
+  color: var(--accent-foreground);
+}
+.sentimentBar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  gap: 2px;
+}
+.sentimentBar > button {
+  min-width: 8px;
+  cursor: pointer;
+}
+.sentimentBar > button:hover {
+  opacity: 0.8;
+}
+.sentimentSummary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.sentimentSummary button {
+  text-align: left;
+}
+.sentimentSummary small {
+  margin-left: 5px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.noEvaluation {
+  text-align: left;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.noEvaluation:hover {
+  text-decoration: underline;
+}
+.entries .entryCard {
+  grid-column: span 4;
+  min-height: 104px;
+}
+.previewTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.previewTags .tag {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.entryValue {
+  font-size: 21px;
+  font-weight: 600;
+}
+.entryValue span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.backButton {
+  margin-bottom: 12px;
+}
+.detailBody .expanded {
+  padding: 0;
+}
+.detailBody > .notice {
+  margin-bottom: 12px;
+}
+.detailBody .sourceList {
+  max-height: none;
+  overflow: visible;
+}
+@media (max-width: 1000px) {
+  .metricTip {
+    grid-column: span 6;
+  }
+  .shareLayout {
+    gap: 8px;
+    grid-template-columns: minmax(110px, 1fr) minmax(80px, 1fr);
+  }
+  .shareStats > strong {
+    font-size: 21px;
+  }
+}
+@media (max-width: 760px) {
+  .trendCard,
+  .shareCard,
+  .compareCard,
+  .sideStack {
+    grid-column: 1 / -1;
+  }
+  .entries .entryCard {
+    grid-column: 1 / -1;
+  }
+  .intro {
+    gap: 5px 10px;
+  }
+  .detailBody {
+    padding: 16px;
+  }
 }
