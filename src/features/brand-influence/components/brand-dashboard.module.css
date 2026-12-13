@@ -525,3 +525,408 @@
 .metric {
   min-height: 110px;
 }
+
+/* Bento revision: the overview hero is the visual reference. Feature-local only. */
+.page {
+  --geo-chart-track: color-mix(in oklch, var(--chart-2) 12%, var(--muted));
+}
+.page .content {
+  gap: var(--dashboard-grid-gap);
+}
+.bento,
+.comparisonGrid,
+.entries {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--dashboard-grid-gap);
+}
+.bento {
+  align-items: stretch;
+}
+.bento .heroCard {
+  grid-column: span 6;
+  grid-row: span 2;
+  min-height: 360px;
+  padding: 20px;
+  gap: 14px;
+  background: linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--chart-1) 15%, transparent),
+      color-mix(in oklch, var(--chart-1) 5%, transparent) 50%,
+      transparent
+    )
+    var(--card);
+}
+.heroHeadline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.heroLabel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.infoButton {
+  color: var(--muted-foreground);
+  display: inline-grid;
+  place-items: center;
+}
+.infoButton:hover {
+  color: var(--dashboard-accent-text);
+}
+.heroValue {
+  font-size: clamp(38px, 3.4vw, 52px);
+  font-weight: 600;
+  letter-spacing: -1.6px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  margin-top: 5px;
+}
+.heroValue:hover {
+  color: var(--dashboard-accent-text);
+}
+.heroSample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-bottom: 5px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.heroSample strong {
+  color: var(--foreground);
+  font-size: 18px;
+  font-weight: 500;
+}
+.heroCard .chart {
+  height: 182px;
+  min-height: 175px;
+  flex: 1;
+  aspect-ratio: auto;
+}
+.heroCard .intro {
+  gap: 6px 16px;
+  font-size: 12px;
+}
+.rightMetrics {
+  grid-column: span 6;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dashboard-grid-gap);
+  min-width: 0;
+}
+.smallMetric {
+  min-width: 0;
+  min-height: 168px;
+  padding: 16px;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.smallMetricHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.smallMetricHeader .infoButton {
+  margin-left: auto;
+}
+.iconChip {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--dashboard-accent);
+  background: color-mix(in oklch, var(--chart-1) 12%, transparent);
+}
+.smallMetricValue {
+  text-align: left;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+.smallMetricValue:hover {
+  color: var(--dashboard-accent-text);
+}
+.ratioTrack,
+.compareTrack {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--geo-chart-track);
+  overflow: hidden;
+}
+.ratioTrack {
+  margin-top: auto;
+}
+.ratioTrack > span,
+.compareTrack > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.ratioTrack > span {
+  background: var(--chart-2);
+}
+.metricCaption {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.bento .shareCard {
+  grid-column: span 6;
+  min-height: 180px;
+  padding: 16px 20px;
+  gap: 8px;
+}
+.shareLayout {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(100px, 1.2fr);
+  gap: 18px;
+  align-items: center;
+  flex: 1;
+}
+.shareRing {
+  position: relative;
+  min-width: 0;
+}
+.shareChart {
+  height: 115px;
+  width: 100%;
+  aspect-ratio: auto;
+}
+.shareStats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rankValue {
+  color: var(--dashboard-accent-text);
+  font-size: 25px;
+  text-align: left;
+  font-weight: 600;
+}
+.ringCenter strong {
+  font-size: 26px;
+}
+.ringCenter span {
+  font-size: 11px;
+}
+.evaluationCompact {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+}
+.sentimentBar {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+.sentimentBar > button {
+  min-width: 8px;
+  cursor: pointer;
+}
+.sentimentSummary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 11px;
+}
+.sentimentSummary button {
+  text-align: left;
+}
+.sentimentSummary small {
+  margin-left: 3px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.noEvaluation {
+  text-align: left;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.noEvaluation:hover,
+.sentimentSummary button:hover {
+  text-decoration: underline;
+}
+.comparisonGrid > .compareCard,
+.comparisonGrid > .platformCard {
+  grid-column: span 6;
+  padding: 16px 20px;
+  gap: 12px;
+  min-height: 270px;
+}
+.compareList {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+.compareRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  border-radius: 4px;
+  text-align: left;
+  padding: 2px 0;
+}
+.compareRow:hover,
+.compareRow:focus-visible {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.compareLabel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.compareLabel small {
+  font-size: 11px;
+}
+.compareLabel strong {
+  flex-shrink: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.compareOwn .compareLabel {
+  color: var(--dashboard-accent-text);
+  font-weight: 600;
+}
+.compareOwn:hover .compareLabel {
+  color: var(--accent-foreground);
+}
+.platformCard .platforms {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.platformCard .platform {
+  padding: 6px 8px;
+  line-height: 20px;
+  font-size: 13px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--chart-1) 3%, var(--card));
+}
+.platformCard .platform [data-slot='badge'] {
+  height: 20px;
+  font-size: 11px;
+  padding-block: 0;
+}
+.platformCard .platform:hover > * {
+  color: var(--accent-foreground);
+}
+.entries .entryCard {
+  grid-column: span 4;
+  min-height: 102px;
+  padding: 16px 20px;
+}
+.previewTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.previewTags .tag {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.entryValue {
+  font-size: 23px;
+  font-weight: 600;
+}
+.entryValue span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.backButton {
+  margin-bottom: 12px;
+}
+.detailBody .expanded {
+  padding: 0;
+}
+.detailBody > .notice {
+  margin-bottom: 12px;
+}
+.detailBody .sourceList {
+  max-height: none;
+  overflow: visible;
+}
+@media (max-width: 1100px) {
+  .heroSample {
+    align-items: flex-start;
+  }
+  .heroHeadline {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .heroSample {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+@media (max-width: 900px) {
+  .bento .heroCard,
+  .rightMetrics,
+  .bento .shareCard,
+  .comparisonGrid > .compareCard,
+  .comparisonGrid > .platformCard {
+    grid-column: 1 / -1;
+  }
+  .bento .heroCard {
+    grid-row: auto;
+  }
+}
+@media (max-width: 600px) {
+  .bento .heroCard {
+    padding: 16px;
+  }
+  .smallMetric {
+    padding: 12px;
+  }
+  .smallMetricHeader {
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .smallMetricValue {
+    font-size: 27px;
+  }
+  .smallMetricHeader .iconChip {
+    display: none;
+  }
+  .sentimentSummary {
+    flex-direction: column;
+  }
+  .entries .entryCard {
+    grid-column: 1 / -1;
+  }
+  .detailBody {
+    padding: 16px;
+  }
+}
