@@ -35,7 +35,11 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
     return route.continue();
   });
   await page.goto('/dashboard/reputation/xiaohongshu');
-  await expect(page.getByRole('heading', { name: '品牌口碑与舆情', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: '监测平台' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '品牌口碑与舆情', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: '品牌口碑与舆情', exact: true }).first()
+  ).toBeVisible();
   const payload = await (await page.request.get('/api/reputation')).json();
   expect(
     (
@@ -175,10 +179,8 @@ test('真实Excel口碑、四路由、分类详情、管理权限、持久设置
     );
     if (route === 'douyin') await capture('抖音-空状态');
   }
-  await page.getByRole('button', { name: '品牌口碑与舆情', exact: true }).click();
-  await expect(page.getByRole('link', { name: '小红书', exact: true })).toBeHidden();
-  await page.getByRole('button', { name: '品牌口碑与舆情', exact: true }).click();
-  await expect(page.getByRole('link', { name: '小红书', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '品牌口碑与舆情', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: '监测平台' }).getByRole('link')).toHaveCount(4);
   await page.goto('/dashboard/activities');
   await expect(page.getByRole('button', { name: '查看活动场次明细', exact: true })).toContainText(
     '114'

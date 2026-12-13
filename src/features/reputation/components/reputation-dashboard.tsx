@@ -1,5 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import PageContainer from '@/components/layout/page-container';
@@ -208,17 +209,26 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
   }
   return (
     <div className={cn(skin.frame, s.root)} data-slot='reputation-dashboard'>
-      <PageContainer
-        pageTitle='品牌口碑与舆情'
-        pageDescription='监测品牌市场口碑 · 发现正向传播机会 · 关注负面舆情'
-        pageHeaderAction={
-          <Button variant='outline' size='sm' onClick={() => setSettings(true)}>
-            <Icons.settings />
-            预警设置
-          </Button>
-        }
-      >
+      <PageContainer>
         <div className={s.stack}>
+          <div className={s.titleRow}>
+            <nav className={s.platforms} aria-label='监测平台'>
+              {reputationPlatforms.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/dashboard/reputation/${p.id}`}
+                  aria-current={platform === p.id ? 'page' : undefined}
+                  className={cn(s.platform, platform === p.id && s.platformActive)}
+                >
+                  {p.name}
+                </Link>
+              ))}
+            </nav>
+            <Button variant='outline' size='sm' onClick={() => setSettings(true)}>
+              <Icons.settings />
+              预警设置
+            </Button>
+          </div>
           <div className={s.titleRow}>
             <div className={s.toolbar}>
               <div className='bg-muted flex rounded-lg p-1' role='group' aria-label='监测品牌'>

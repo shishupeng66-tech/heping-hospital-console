@@ -69,12 +69,7 @@ export const navGroups: NavGroup[] = [
             title: '品牌口碑与舆情',
             url: '/dashboard/reputation',
             icon: 'chat',
-            items: [
-              { title: '小红书', url: '/dashboard/reputation/xiaohongshu' },
-              { title: '抖音', url: '/dashboard/reputation/douyin' },
-              { title: '微信公众号', url: '/dashboard/reputation/wechat' },
-              { title: '微信视频号', url: '/dashboard/reputation/channels' }
-            ]
+            items: []
           }
         ]
       },

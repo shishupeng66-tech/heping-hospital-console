@@ -2,7 +2,7 @@
 
 ## 范围与访问
 
-在独立分支 `feature/brand-reputation-v1` 开发。新入口 `/dashboard/reputation` 默认转到 `/dashboard/reputation/xiaohongshu`。另外三条独立路由为 `douyin`、`wechat`、`channels`，共享同一个组件，仅展示空状态。菜单在仪表盘内与活动数据、品牌影响力平级，子目录可折叠；图标栏和命令搜索也能访问四个平台。
+在独立分支 `feature/brand-reputation-v1` 开发。新入口 `/dashboard/reputation` 默认转到 `/dashboard/reputation/xiaohongshu`。另外三条独立路由为 `douyin`、`wechat`、`channels`，共享同一个组件，仅展示空状态。菜单在仪表盘内与活动数据、品牌影响力平级，只保留单一入口；四个平台在页面内部切换，保持独立路由。顶部冗余标题说明已移除，预警设置与平台切换同排。
 
 复用 PageContainer、Card、Button、Badge、NativeSelect、Sheet 及项目表单系统。使用既有 dashboard-visuals 皮肤，跟随全局10主题和明暗模式。绿色/灰色/红色是评价语义色。现有活动、GEO业务文件未修改。
 
@@ -51,7 +51,7 @@ GET /api/reputation 和页面都验证当前登录/停用/首次改密状态。P
 
 `bun run test:reputation` 验证分类分母、品牌隔离、日期、正式/历史排行、空值、单日不算增长、阈值生效、SQLite重启/重导入后的状态与首次追踪时间保留。
 
-`bun run test:reputation:ui` 使用3104、独立编译目录、临时账号和数据库副本。验证真实Excel记录、指标、正负详情、原始来源、设置修改/刷新持久性、普通员工403、Origin403、四平台菜单折叠及路由、移动端、10主题20明暗组合，并回归活动114场及GEO66.7%。测试页面禁止外部网络请求。
+`bun run test:reputation:ui` 使用3104、独立编译目录、临时账号和数据库副本。验证真实Excel记录、指标、正负详情、原始来源、设置修改/刷新持久性、普通员工403、Origin403、页面内四平台切换及路由、移动端、10主题20明暗组合，并回归活动114场及GEO66.7%。测试页面禁止外部网络请求。
 
 未接入社媒助手、DataXAPI、大模型、浏览器采集、定时采集、飞书或企业微信。不产生付费API调用。未获得新的跨日快照，不声称实时互动或每日增长。当前正式榜单没有符合近30天条件的作品，历史预览只有两篇正面外部作品，负面榜不凑数。
 

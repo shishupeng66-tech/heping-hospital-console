@@ -260,3 +260,39 @@ mark.hit {
     transform: none;
   }
 }
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+}
+.platform {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 13px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.platform:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.platformActive {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 3px color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+.platform:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
