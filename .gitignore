@@ -62,3 +62,5 @@ next-env.d.ts
 
 # Isolated brand dashboard browser tests
 /.next-brand-test/
+
+/.next-reputation-test/

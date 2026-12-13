@@ -19,7 +19,9 @@ export default function KBar({ children }: { children: React.ReactNode }) {
       router.push(url);
     };
 
-    const allItems = filteredGroups.flatMap((group) => group.items);
+    const flatten = (items: import('@/types').NavItem[]): import('@/types').NavItem[] =>
+      items.flatMap((item) => [item, ...flatten(item.items ?? [])]);
+    const allItems = filteredGroups.flatMap((group) => flatten(group.items));
 
     return allItems.flatMap((navItem) => {
       // Only include base action if the navItem has a real URL and is not just a container
@@ -36,20 +38,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
             }
           : null;
 
-      // Map child items into actions
-      const childActions =
-        navItem.items?.map((childItem) => ({
-          id: `${childItem.title.toLowerCase()}Action`,
-          name: childItem.title,
-          shortcut: childItem.shortcut,
-          keywords: childItem.title.toLowerCase(),
-          section: navItem.title,
-          subtitle: `前往${childItem.title}`,
-          perform: () => navigateTo(childItem.url)
-        })) ?? [];
-
-      // Return only valid actions (ignoring null base actions for containers)
-      return baseAction ? [baseAction, ...childActions] : childActions;
+      return baseAction ? [baseAction] : [];
     });
   }, [router, filteredGroups]);
 
