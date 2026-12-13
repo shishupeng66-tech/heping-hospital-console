@@ -84,6 +84,10 @@ export default function AppSidebar() {
   );
 }
 
+function flattenNav(items: NavItem[]): NavItem[] {
+  return items.flatMap((item) => [item, ...flattenNav(item.items ?? [])]);
+}
+
 function matchesPath(pathname: string, url: string) {
   return pathname === url || (url !== '/' && url !== '#' && pathname.startsWith(`${url}/`));
 }
@@ -91,9 +95,7 @@ function matchesPath(pathname: string, url: string) {
 // The current page's nav link: the longest URL that matches, so /dashboard/workspaces/team
 // highlights Teams only, not Workspaces too, while /dashboard/product/1 still highlights Product.
 function getActiveUrl(pathname: string, groups: NavGroup[]) {
-  const urls = groups.flatMap((group) =>
-    group.items.flatMap((item) => [item.url, ...(item.items ?? []).map((child) => child.url)])
-  );
+  const urls = groups.flatMap((group) => flattenNav(group.items).map((item) => item.url));
   return urls.reduce<string | undefined>(
     (best, url) => (matchesPath(pathname, url) && url.length > (best?.length ?? 0) ? url : best),
     undefined
@@ -130,7 +132,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
     );
   }
 
-  const hasActiveChild = children.some((child) => child.url === activeUrl);
+  const hasActiveChild = flattenNav(children).some((child) => child.url === activeUrl);
 
   // The icon rail hides sub-items, so a group opens its links in a menu to the right instead
   if (state === 'collapsed' && !isMobile) {
@@ -169,29 +171,31 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuGroup className='max-h-96 overflow-y-auto p-1'>
-              {children.map((child) => {
-                const ChildIcon = child.icon ? Icons[child.icon] : null;
-                const active = child.url === activeUrl;
-                return (
-                  <DropdownMenuItem
-                    key={child.title}
-                    render={
-                      <Link
-                        href={child.url}
-                        aria-label={child.title}
-                        aria-current={active ? 'page' : undefined}
-                      />
-                    }
-                    className={cn(
-                      '[&_svg]:text-muted-foreground',
-                      active && 'bg-accent text-accent-foreground font-medium'
-                    )}
-                  >
-                    {ChildIcon && <ChildIcon />}
-                    {child.title}
-                  </DropdownMenuItem>
-                );
-              })}
+              {flattenNav(children)
+                .filter((child) => !child.items?.length)
+                .map((child) => {
+                  const ChildIcon = child.icon ? Icons[child.icon] : null;
+                  const active = child.url === activeUrl;
+                  return (
+                    <DropdownMenuItem
+                      key={child.title}
+                      render={
+                        <Link
+                          href={child.url}
+                          aria-label={child.title}
+                          aria-current={active ? 'page' : undefined}
+                        />
+                      }
+                      className={cn(
+                        '[&_svg]:text-muted-foreground',
+                        active && 'bg-accent text-accent-foreground font-medium'
+                      )}
+                    >
+                      {ChildIcon && <ChildIcon />}
+                      {child.title}
+                    </DropdownMenuItem>
+                  );
+                })}
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -219,6 +223,15 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
       <CollapsibleContent>
         <SidebarMenuSub className='gap-0.5 py-1'>
           {children.map((child) => {
+            if (child.items?.length)
+              return (
+                <NestedNav
+                  key={child.title}
+                  item={child}
+                  activeUrl={activeUrl}
+                  closeMobile={closeMobile}
+                />
+              );
             const active = child.url === activeUrl;
             return (
               <SidebarMenuSubItem key={child.title}>
@@ -314,5 +327,58 @@ function NavUser() {
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
+  );
+}
+
+function NestedNav({
+  item,
+  activeUrl,
+  closeMobile
+}: {
+  item: NavItem;
+  activeUrl?: string;
+  closeMobile: () => void;
+}) {
+  const active = flattenNav(item.items ?? []).some((i) => i.url === activeUrl);
+  return (
+    <Collapsible defaultOpen={active} render={<SidebarMenuSubItem />}>
+      <CollapsibleTrigger
+        render={
+          <SidebarMenuSubButton
+            render={<button type='button' aria-label={item.title} />}
+            className={cn(
+              'group/nested w-full cursor-pointer',
+              subItemClass,
+              active && 'font-medium'
+            )}
+          />
+        }
+      >
+        <span>{item.title}</span>
+        <Icons.chevronRight className='ml-auto size-3 transition-transform group-data-panel-open/nested:rotate-90' />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <SidebarMenuSub className='mx-1 mr-0 gap-0.5 py-1'>
+          {item.items?.map((child) => (
+            <SidebarMenuSubItem key={child.url}>
+              <SidebarMenuSubButton
+                render={
+                  <Link
+                    href={child.url}
+                    aria-label={child.title}
+                    aria-current={child.url === activeUrl ? 'page' : undefined}
+                  />
+                }
+                isActive={child.url === activeUrl}
+                onClick={closeMobile}
+                className={subItemClass}
+              >
+                <span>{child.title}</span>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

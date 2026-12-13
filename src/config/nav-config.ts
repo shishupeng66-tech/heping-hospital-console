@@ -64,7 +64,13 @@ export const navGroups: NavGroup[] = [
         shortcut: ['d', 'd'],
         items: [
           { title: '活动数据', url: '/dashboard/activities', icon: 'dashboard' },
-          { title: '品牌影响力', url: '/dashboard/brand-influence', icon: 'trendingUp' }
+          { title: '品牌影响力', url: '/dashboard/brand-influence', icon: 'trendingUp' },
+          {
+            title: '品牌口碑与舆情',
+            url: '/dashboard/reputation',
+            icon: 'chat',
+            items: []
+          }
         ]
       },
 

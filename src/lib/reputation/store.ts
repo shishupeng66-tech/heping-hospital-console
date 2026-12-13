@@ -1,0 +1,158 @@
+import Database from 'better-sqlite3';
+import { mkdirSync, chmodSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { reputationView } from './aggregate.ts';
+import { defaultRules } from './config.ts';
+import type {
+  ReputationDataset,
+  ReputationMutation,
+  AlertRules,
+  Assessment
+} from '../../features/reputation/api/types.ts';
+export function openReputation(
+  path = process.env.REPUTATION_DATABASE_PATH || 'data/reputation.sqlite'
+) {
+  const absolute = resolve(/* turbopackIgnore: true */ path);
+  mkdirSync(dirname(absolute), { recursive: true, mode: 0o700 });
+  const db = new Database(absolute);
+  chmodSync(absolute, 0o600);
+  db.pragma('journal_mode = WAL');
+  db.pragma('busy_timeout = 5000');
+  db.exec(`CREATE TABLE IF NOT EXISTS reputation_documents (kind TEXT NOT NULL,id TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(kind,id));
+  CREATE TABLE IF NOT EXISTS reputation_settings (id TEXT PRIMARY KEY,value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS reputation_overrides (id TEXT PRIMARY KEY,value TEXT NOT NULL,actor TEXT NOT NULL,at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS reputation_alerts (id TEXT PRIMARY KEY,value TEXT NOT NULL,firstSeen TEXT NOT NULL,lastSeen TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS reputation_audit (id INTEGER PRIMARY KEY,actor TEXT,at TEXT,action TEXT,target TEXT);`);
+  db.prepare('INSERT OR IGNORE INTO reputation_settings VALUES (?,?)').run(
+    'rules',
+    JSON.stringify(defaultRules)
+  );
+  return db;
+}
+export function importDataset(
+  db: Database.Database,
+  value: Omit<ReputationDataset, 'rules' | 'canManage' | 'asOf'>,
+  accounts: unknown
+) {
+  const put = db.prepare(
+    'INSERT INTO reputation_documents VALUES (?,?,?) ON CONFLICT(kind,id) DO UPDATE SET value=excluded.value'
+  );
+  db.transaction(() => {
+    for (const kind of ['posts', 'comments', 'assessments', 'snapshots', 'tracking'] as const)
+      for (const item of value[kind]) {
+        const id =
+          kind === 'assessments'
+            ? `${(item as Assessment).brand}:${(item as Assessment).kind}:${(item as Assessment).id}`
+            : kind === 'snapshots'
+              ? `${(item as ReputationDataset['snapshots'][number]).postId}:${(item as ReputationDataset['snapshots'][number]).batch}`
+              : kind === 'tracking'
+                ? (item as ReputationDataset['tracking'][number]).postId
+                : (item as { id: string }).id;
+        if (kind === 'tracking')
+          db.prepare('INSERT OR IGNORE INTO reputation_documents VALUES (?,?,?)').run(
+            kind,
+            id,
+            JSON.stringify(item)
+          );
+        else put.run(kind, id, JSON.stringify(item));
+      }
+    put.run('accounts', 'local', JSON.stringify(accounts));
+    db.prepare(
+      'INSERT INTO reputation_settings VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value'
+    ).run('meta', JSON.stringify({ importedAt: value.importedAt, issues: value.issues }));
+  })();
+  refreshAlerts(db);
+}
+export function readDataset(db: Database.Database): ReputationDataset {
+  const read = <T>(kind: string): T[] =>
+    (
+      db.prepare('SELECT value FROM reputation_documents WHERE kind=? ORDER BY id').all(kind) as {
+        value: string;
+      }[]
+    ).map((r) => JSON.parse(r.value) as T);
+  const setting = (id: string) =>
+    JSON.parse(
+      (
+        db.prepare('SELECT value FROM reputation_settings WHERE id=?').get(id) as
+          | { value: string }
+          | undefined
+      )?.value || 'null'
+    );
+  const overrides = new Map(
+    (
+      db.prepare('SELECT id,value FROM reputation_overrides').all() as {
+        id: string;
+        value: string;
+      }[]
+    ).map((r) => [r.id, JSON.parse(r.value)])
+  );
+  const assessments = read<Assessment>('assessments').map((a) => ({
+    ...a,
+    status: overrides.get(`status:${a.brand}:${a.kind}:${a.id}`)?.status ?? a.status
+  }));
+  const tracking = read<ReputationDataset['tracking'][number]>('tracking').map((t) => ({
+    ...t,
+    continuous: overrides.get(`track:${t.postId}`)?.continuous ?? t.continuous
+  }));
+  const meta = setting('meta');
+  return {
+    asOf: new Date().toISOString(),
+    posts: read('posts'),
+    comments: read('comments'),
+    assessments,
+    snapshots: read('snapshots'),
+    tracking,
+    rules: setting('rules') as AlertRules,
+    canManage: false,
+    importedAt: meta?.importedAt ?? null,
+    issues: meta?.issues ?? ['尚未导入本地测试样本']
+  };
+}
+function refreshAlerts(db: Database.Database) {
+  const data = readDataset(db),
+    now = new Date().toISOString();
+  const put = db.prepare(
+    'INSERT INTO reputation_alerts VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value,lastSeen=excluded.lastSeen'
+  );
+  db.transaction(() => {
+    for (const brand of ['hospital', 'professor'] as const)
+      for (const platform of ['xiaohongshu', 'douyin', 'wechat', 'channels'] as const)
+        for (const a of reputationView(data, brand, platform, 0, now).alerts)
+          put.run(a.id, JSON.stringify(a), now, now);
+  })();
+}
+export function mutateDataset(db: Database.Database, body: ReputationMutation, actor: string) {
+  db.transaction(() => {
+    let key: string;
+    if (body.action === 'rules') {
+      key = 'rules';
+      db.prepare('UPDATE reputation_settings SET value=? WHERE id=?').run(
+        JSON.stringify(body.rules),
+        key
+      );
+    } else {
+      key =
+        body.action === 'track'
+          ? `track:${body.postId}`
+          : `status:${body.brand}:${body.kind}:${body.id}`;
+      const data = readDataset(db);
+      const exists =
+        body.action === 'track'
+          ? data.posts.some((p) => p.id === body.postId)
+          : data.assessments.some(
+              (a) => a.id === body.id && a.brand === body.brand && a.kind === body.kind
+            );
+      if (!exists) throw new Error('记录不存在');
+      db.prepare(
+        'INSERT INTO reputation_overrides VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value,actor=excluded.actor,at=excluded.at'
+      ).run(key, JSON.stringify(body), actor, new Date().toISOString());
+    }
+    db.prepare('INSERT INTO reputation_audit(actor,at,action,target) VALUES (?,?,?,?)').run(
+      actor,
+      new Date().toISOString(),
+      body.action,
+      key
+    );
+  })();
+  refreshAlerts(db);
+}

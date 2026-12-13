@@ -1,0 +1,164 @@
+import type {
+  Assessment,
+  ReputationDataset,
+  Brand,
+  Platform,
+  Alert,
+  Snapshot
+} from '../../features/reputation/api/types.ts';
+const delta = (a: number | null, b: number | null) =>
+  a === null || b === null ? null : Math.max(0, a - b);
+const valid = (a: Assessment) =>
+  !a.excluded && ['positive', 'neutral', 'negative'].includes(a.sentiment);
+const distribution = (all: Assessment[]) => ({
+  total: all.length,
+  positive: all.filter((a) => a.sentiment === 'positive').length,
+  neutral: all.filter((a) => a.sentiment === 'neutral').length,
+  negative: all.filter((a) => a.sentiment === 'negative').length
+});
+export interface CalendarFilter {
+  year: number;
+  month: number;
+  day: number;
+}
+export function matchesCalendar(date: string | null, filter?: CalendarFilter): boolean {
+  if (!filter?.year) return true;
+  if (!date || !Number.isFinite(Date.parse(date))) return false;
+  const key = new Date(Date.parse(date) + 8 * 3600000).toISOString().slice(0, 10);
+  return (
+    Number(key.slice(0, 4)) === filter.year &&
+    (!filter.month || Number(key.slice(5, 7)) === filter.month) &&
+    (!filter.day || Number(key.slice(8, 10)) === filter.day)
+  );
+}
+export function inRange(date: string | null, days: number, now: string): boolean {
+  if (!days) return true;
+  if (!date) return false;
+  const age = Date.parse(now) - Date.parse(date);
+  return Number.isFinite(age) && age >= 0 && age < days * 86400000;
+}
+export function latestSnapshot(data: ReputationDataset, id: string): Snapshot | undefined {
+  return data.snapshots
+    .filter((s) => s.postId === id)
+    .toSorted((a, b) => b.at.localeCompare(a.at))[0];
+}
+export function dailyGrowth(
+  data: ReputationDataset,
+  id: string
+): { likes: number | null; comments: number | null } | null {
+  const list = data.snapshots
+    .filter((s) => s.postId === id)
+    .toSorted((a, b) => b.at.localeCompare(a.at));
+  const latest = list[0];
+  if (!latest) return null;
+  const older = list.find((s) => {
+    const age = Date.parse(latest.at) - Date.parse(s.at);
+    return age >= 86400000 && age <= 2 * 86400000;
+  });
+  if (!older) return null;
+
+  const days = (Date.parse(latest.at) - Date.parse(older.at)) / 86400000;
+  return {
+    likes:
+      delta(latest.likes, older.likes) === null ? null : delta(latest.likes, older.likes)! / days,
+    comments:
+      delta(latest.comments, older.comments) === null
+        ? null
+        : delta(latest.comments, older.comments)! / days
+  };
+}
+export function reputationView(
+  data: ReputationDataset,
+  brand: Brand,
+  platform: Platform,
+  days: number,
+  now: string,
+  calendar?: CalendarFilter
+) {
+  const posts = data.posts.filter((p) => p.platform === platform);
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  const comments = new Map(data.comments.map((c) => [c.id, c]));
+  const rows = data.assessments.filter(
+    (a) =>
+      a.brand === brand && byId.has(a.kind === 'post' ? a.id : comments.get(a.id)?.postId || '')
+  );
+  const visible = rows.filter((a) => {
+    const date = a.kind === 'post' ? byId.get(a.id)!.publishedAt : comments.get(a.id)!.publishedAt;
+    return inRange(date, Math.max(0, days), now) && matchesCalendar(date, calendar);
+  });
+  const works = visible.filter(
+    (a) => a.kind === 'post' && byId.get(a.id)!.account === 'external' && valid(a)
+  );
+  const replies = visible.filter((a) => a.kind === 'comment' && valid(a));
+  const pending = visible.filter(
+    (a) => !a.excluded && a.sentiment === 'pending' && a.status !== '已处理'
+  );
+  const heat = (id: string) => {
+    const snap = latestSnapshot(data, id);
+    return snap?.likes != null && snap?.comments != null ? snap.likes + snap.comments : null;
+  };
+  const ranked = (sentiment: string, historical: boolean) =>
+    works
+      .filter(
+        (a) =>
+          a.sentiment === sentiment &&
+          heat(a.id) !== null &&
+          (historical || inRange(byId.get(a.id)!.publishedAt, 30, now))
+      )
+      .toSorted((a, b) => {
+        return heat(b.id)! - heat(a.id)! || a.id.localeCompare(b.id);
+      })
+      .slice(0, 3);
+  const alerts: Alert[] = [];
+  for (const a of visible.filter(valid)) {
+    const post = byId.get(a.kind === 'post' ? a.id : comments.get(a.id)!.postId)!;
+    if (a.kind === 'post' && post.account !== 'external') continue;
+    const s = latestSnapshot(data, post.id),
+      g = dailyGrowth(data, post.id),
+      r = data.rules,
+      reasons: string[] = [];
+    if (a.kind === 'post' && a.sentiment === 'positive') {
+      if (s?.likes !== null && s?.likes !== undefined && s.likes >= r.positiveLikes)
+        reasons.push('累计点赞达到正向阈值');
+      if (s?.comments !== null && s?.comments !== undefined && s.comments >= r.positiveComments)
+        reasons.push('累计评论达到正向阈值');
+      if (g?.likes !== null && g?.likes !== undefined && g.likes >= r.positiveDailyLikes)
+        reasons.push('日均新增点赞达到正向阈值');
+    }
+    if (a.sentiment === 'negative') {
+      if (a.kind === 'comment') reasons.push('明确针对本品牌的用户负面反馈');
+      else {
+        if (s?.likes !== null && s?.likes !== undefined && s.likes >= r.negativeLikes)
+          reasons.push('累计点赞达到负面阈值');
+        if (s?.comments !== null && s?.comments !== undefined && s.comments >= r.negativeComments)
+          reasons.push('累计评论达到负面阈值');
+        if (g?.likes !== null && g?.likes !== undefined && g.likes >= r.negativeDailyLikes)
+          reasons.push('日均新增点赞达到负面阈值');
+      }
+      if (a.medical && r.medicalFeedback) reasons.push('重点医疗服务用户反馈，事实待核实');
+    }
+    // Negative-comment growth needs two dated classification batches; total-comment growth is insufficient.
+    if (reasons.length)
+      alerts.push({
+        id: `${brand}:${a.kind}:${a.id}`,
+        assessment: a,
+        post,
+        text: a.evidence,
+        reasons,
+        foundAt: data.importedAt || '',
+        type: a.sentiment === 'positive' ? 'positive' : 'negative'
+      });
+  }
+  return {
+    works,
+    replies,
+    pending,
+    postStats: distribution(works),
+    commentStats: distribution(replies),
+    ranked,
+    alerts,
+    posts: byId,
+    comments,
+    visible
+  };
+}

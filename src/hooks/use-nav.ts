@@ -13,7 +13,11 @@ export function useFilteredNavItems(items: NavItem[]) {
         !item.access.plan &&
         !item.access.feature &&
         !item.access.permission);
-    return items.filter(visible).map((item) => ({ ...item, items: item.items?.filter(visible) }));
+    const filter = (list: NavItem[]): NavItem[] =>
+      list
+        .filter(visible)
+        .map((item) => ({ ...item, items: item.items ? filter(item.items) : undefined }));
+    return filter(items);
   }, [items, role]);
 }
 export function useFilteredNavGroups(groups: NavGroup[]) {
