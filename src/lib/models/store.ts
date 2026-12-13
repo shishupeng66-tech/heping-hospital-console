@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ModelError } from './gateway.ts';
 export interface ModelPolicy {
-  module: 'ai-chat' | 'connection-test';
+  module: 'ai-chat' | 'connection-test' | 'reputation-analysis';
   label: string;
   model: string;
   channelId: number;
@@ -183,7 +183,7 @@ export function openModelStore(path = process.env.MODELS_DATABASE_PATH || 'data/
       )
       .all((page - 1) * 30) as AuditRow[];
   }
-  function reject(module: 'ai-chat' | 'connection-test', employee: string) {
+  function reject(module: 'ai-chat' | 'connection-test' | 'reputation-analysis', employee: string) {
     let model = '未配置';
     try {
       model = getPolicy(module).model;
@@ -197,7 +197,11 @@ export function openModelStore(path = process.env.MODELS_DATABASE_PATH || 'data/
       randomUUID(),
       employee,
       module,
-      module === 'ai-chat' ? '工作台 AI 对话' : '管理员连接测试',
+      module === 'ai-chat'
+        ? '工作台 AI 对话'
+        : module === 'connection-test'
+          ? '管理员连接测试'
+          : '口碑模型分析',
       model,
       now,
       now

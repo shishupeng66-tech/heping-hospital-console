@@ -134,8 +134,7 @@ export function reputationView(
         reasons.push('日均新增点赞达到正向阈值');
     }
     if (a.sentiment === 'negative') {
-      if (a.kind === 'comment') reasons.push('明确针对本品牌的用户负面反馈');
-      else {
+      if (a.kind === 'post') {
         if (s?.likes !== null && s?.likes !== undefined && s.likes >= r.negativeLikes)
           reasons.push('累计点赞达到负面阈值');
         if (s?.comments !== null && s?.comments !== undefined && s.comments >= r.negativeComments)
@@ -144,6 +143,7 @@ export function reputationView(
           reasons.push('日均新增点赞达到负面阈值');
       }
       if (a.medical && r.medicalFeedback) reasons.push('重点医疗服务用户反馈，事实待核实');
+      if (a.risk) reasons.push('模型判断存在值得关注的舆情风险，事实仍需核实');
     }
     // Negative-comment growth needs two dated classification batches; total-comment growth is insufficient.
     if (reasons.length)
@@ -169,6 +169,43 @@ export function reputationView(
     comments,
     visible
   };
+}
+
+export interface ThemeStat {
+  topic: string;
+  count: number;
+  samples: { kind: 'post' | 'comment'; id: string }[];
+}
+export function reputationThemes(
+  data: ReputationDataset,
+  brand: Brand,
+  platform: Platform,
+  days = 0,
+  now = new Date().toISOString(),
+  calendar?: CalendarFilter
+): { positive: ThemeStat[]; negative: ThemeStat[]; pending: boolean } {
+  const view = reputationView(data, brand, platform, days, now, calendar);
+  const groups = {
+    positive: new Map<string, ThemeStat>(),
+    negative: new Map<string, ThemeStat>()
+  };
+  let annotated = false;
+  for (const a of view.visible) {
+    if (a.excluded || !a.topic?.trim() || !['positive', 'negative'].includes(a.sentiment)) continue;
+    const topic = a.topic.trim();
+    annotated = true;
+    const key = topic.toLocaleLowerCase('zh-CN').replace(/[\s，。！？、,.!?]+/g, '');
+    const group = a.sentiment === 'positive' ? groups.positive : groups.negative;
+    const current = group.get(key) || { topic, count: 0, samples: [] };
+    current.count += 1;
+    current.samples.push({ kind: a.kind, id: a.id });
+    group.set(key, current);
+  }
+  const list = (group: Map<string, ThemeStat>) =>
+    [...group.values()]
+      .toSorted((x, y) => y.count - x.count || x.topic.localeCompare(y.topic, 'zh-CN'))
+      .slice(0, 3);
+  return { positive: list(groups.positive), negative: list(groups.negative), pending: !annotated };
 }
 
 /** A deterministic plan only: does not schedule or issue collection requests. */

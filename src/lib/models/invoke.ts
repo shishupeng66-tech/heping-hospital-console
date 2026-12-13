@@ -35,7 +35,7 @@ export const chatBody = z.object({
 });
 async function prepareInvocationUnsafe(
   employee: string,
-  module: 'ai-chat' | 'connection-test',
+  module: 'ai-chat' | 'connection-test' | 'reputation-analysis',
   messages: { role: 'user' | 'assistant'; content: string }[],
   signal: AbortSignal
 ) {
@@ -49,7 +49,11 @@ async function prepareInvocationUnsafe(
   const reservation = store.reserve(
     module,
     employee,
-    module === 'ai-chat' ? '工作台 AI 对话' : '管理员连接测试',
+    module === 'ai-chat'
+      ? '工作台 AI 对话'
+      : module === 'connection-test'
+        ? '管理员连接测试'
+        : '口碑模型分析',
     policy.model,
     bound,
     rate,
@@ -110,7 +114,7 @@ async function prepareInvocationUnsafe(
 }
 export async function prepareInvocation(
   employee: string,
-  module: 'ai-chat' | 'connection-test',
+  module: 'ai-chat' | 'connection-test' | 'reputation-analysis',
   messages: { role: 'user' | 'assistant'; content: string }[],
   signal: AbortSignal
 ) {

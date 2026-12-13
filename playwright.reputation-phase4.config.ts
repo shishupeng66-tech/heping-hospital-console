@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 240000,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:3114',
+    baseURL: process.env.REPUTATION_BASE_URL || 'http://localhost:3114',
     channel: 'chrome',
     headless: true,
     viewport: { width: 1440, height: 900 },

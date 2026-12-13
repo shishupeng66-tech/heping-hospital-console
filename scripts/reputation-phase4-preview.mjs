@@ -1,6 +1,6 @@
 // Isolated phase-4 preview. Never opens a source database for writing.
 import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -10,6 +10,8 @@ import { createLocalAuth, migrateAuth } from '../src/lib/auth/core.ts';
 const sourceRoot = process.env.REPUTATION_SOURCE_PROJECT;
 if (!sourceRoot) throw new Error('Set REPUTATION_SOURCE_PROJECT to the read-only source project.');
 const port = process.env.REPUTATION_PREVIEW_PORT || '3114';
+const distDir = process.env.REPUTATION_TEST_DIST_DIR || '.next-reputation-test';
+const runtimeFile = resolve(process.env.REPUTATION_RUNTIME_FILE || '../work/reputation-phase4-runtime.json');
 const directory = mkdtempSync(join(tmpdir(), 'heping-reputation-phase4-'));
 const authPath = join(directory, 'auth.sqlite');
 const copyDatabase = async (name, dest) => {
@@ -38,8 +40,8 @@ auth.db.close();
 const brand = join(directory, 'brand');
 mkdirSync(brand);
 copyFileSync(join(sourceRoot, 'data/brand-influence/normalized.json'), join(brand, 'normalized.json'));
-mkdirSync('../work', { recursive: true });
-writeFileSync('../work/reputation-phase4-runtime.json', JSON.stringify({ password, directory, port }), { mode: 0o600 });
+mkdirSync(resolve(dirname(runtimeFile)), { recursive: true });
+writeFileSync(runtimeFile, JSON.stringify({ password, directory, port }), { mode: 0o600 });
 // Keep preview data for visual acceptance. All credentials/data stay outside Git.
 const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', 'localhost', '--port', port], {
   stdio: 'inherit', env: {
@@ -48,7 +50,7 @@ const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start
     ACTIVITY_DATABASE_PATH: join(directory, 'activities.sqlite'), ACTIVITY_AUTO_SYNC: 'false',
     REPUTATION_DATABASE_PATH: join(directory, 'reputation.sqlite'),
     MODELS_DATABASE_PATH: join(directory, 'models.sqlite'), MODELS_SECRET_PATH: join(directory, 'gateway-secrets.json'),
-    MODELS_GATEWAY_URL: 'http://127.0.0.1:1', ACTIVITY_TEST_DIST_DIR: '.next-reputation-test',
+    MODELS_GATEWAY_URL: 'http://127.0.0.1:1', ACTIVITY_TEST_DIST_DIR: distDir,
     NEXT_PUBLIC_SENTRY_DISABLED: 'true'
   }
 });

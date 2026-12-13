@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { reputationView, dailyGrowth } from '../src/lib/reputation/aggregate.ts';
+import { reputationView, dailyGrowth, reputationThemes } from '../src/lib/reputation/aggregate.ts';
 import { defaultRules } from '../src/lib/reputation/config.ts';
 import {
   openReputation,
   importDataset,
   readDataset,
-  mutateDataset
+  mutateDataset,
+  saveAnalysisRecords
 } from '../src/lib/reputation/store.ts';
 import type { ReputationDataset, Assessment } from '../src/features/reputation/api/types.ts';
 const now = '2026-12-13T04:00:00Z';
@@ -124,6 +125,174 @@ test('预警真实使用阈值；负面混合反馈独立，官方及排除记�
   alerts = reputationView(d, 'hospital', 'xiaohongshu', 0, now).alerts;
   assert.equal(alerts.length, 1);
   assert.equal(alerts[0].assessment.id, 'r');
+});
+test('普通负面只计入口碑统计，不自动成为舆情预警', () => {
+  const d = fixture();
+  d.comments.push({
+    id: 'plain',
+    postId: 'a',
+    text: '普通负面体验',
+    publishedAt: now,
+    parentId: null,
+    parentText: null,
+    quoteId: null,
+    quoteText: null
+  });
+  d.assessments.push({
+    id: 'plain',
+    kind: 'comment',
+    brand: 'hospital',
+    sentiment: 'negative',
+    reason: '普通负面',
+    evidence: '普通负面体验',
+    target: '和平眼科医院',
+    mixed: false,
+    medical: false,
+    status: '待关注',
+    excluded: false
+  });
+  const v = reputationView(d, 'hospital', 'xiaohongshu', 0, now);
+  assert.equal(v.commentStats.negative, 2);
+  assert.equal(
+    v.alerts.some((a) => a.assessment.id === 'plain'),
+    false
+  );
+});
+test('模型分析归并同一品牌，人工修正只覆盖所选品牌', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rep-ai-test-'));
+  try {
+    const path = join(dir, 'db.sqlite');
+    const db = openReputation(path);
+    importDataset(db, fixture(), []);
+    saveAnalysisRecords(
+      db,
+      [
+        {
+          id: 'comment:r',
+          kind: 'comment',
+          targetId: 'r',
+          status: 'analyzed',
+          brand: 'professor',
+          valid: true,
+          sentiment: 'neutral',
+          reason: '模型判断为用户体验描述',
+          risk: false,
+          fingerprint: 'fp',
+          model: 'test-model',
+          updatedAt: now
+        }
+      ],
+      'test'
+    );
+    let data = readDataset(db);
+    let row = data.assessments.find((a) => a.id === 'r');
+    assert.equal(data.assessments.filter((a) => a.id === 'r').length, 1);
+    assert.equal(row?.brand, 'professor');
+    assert.equal(row?.sentiment, 'neutral');
+    assert.equal(row?.aiAnalyzed, true);
+    mutateDataset(
+      db,
+      {
+        action: 'classify',
+        kind: 'comment',
+        id: 'r',
+        brand: 'hospital',
+        sentiment: 'negative',
+        reason: '人工修正'
+      },
+      'test'
+    );
+    data = readDataset(db);
+    row = data.assessments.find((a) => a.id === 'r' && a.brand === 'hospital');
+    assert.equal(data.assessments.filter((a) => a.id === 'r').length, 2);
+    assert.equal(row?.sentiment, 'negative');
+    assert.equal(row?.reason, '人工修正');
+    assert.equal(
+      data.assessments.find((a) => a.id === 'r' && a.brand === 'professor')?.sentiment,
+      'neutral'
+    );
+    db.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('人工修正情感后旧报警标记为已替代且不再出现在监测记录', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rep-alert-test-'));
+  try {
+    const db = openReputation(join(dir, 'db.sqlite'));
+    importDataset(db, fixture(), []);
+    assert.equal(
+      readDataset(db).alertHistory?.some((a) => a.assessment.id === 'r'),
+      true
+    );
+    mutateDataset(
+      db,
+      { action: 'classify', kind: 'comment', id: 'r', brand: 'hospital', sentiment: 'neutral' },
+      'manager'
+    );
+    const data = readDataset(db);
+    assert.equal(
+      data.assessments.find((a) => a.id === 'r' && a.brand === 'hospital')?.sentiment,
+      'neutral'
+    );
+    assert.equal(
+      data.alertHistory?.some((a) => a.assessment.id === 'r'),
+      false
+    );
+    const raw = db
+      .prepare("SELECT value FROM reputation_alerts WHERE id LIKE '%comment:r'")
+      .all() as {
+      value: string;
+    }[];
+    assert.equal(raw.length, 1);
+    assert.equal((JSON.parse(raw[0].value) as { superseded?: boolean }).superseded, true);
+    db.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('主题按有效样本归并排序，未标注时保持待分析状态', () => {
+  const d = fixture();
+  const empty = reputationThemes(d, 'hospital', 'xiaohongshu', 0, now);
+  assert.equal(empty.pending, true);
+  assert.equal(empty.positive.length, 0);
+  assert.equal(empty.negative.length, 0);
+  d.comments.push({
+    id: 'r2',
+    postId: 'a',
+    text: '很好',
+    publishedAt: now,
+    parentId: null,
+    parentText: null,
+    quoteId: null,
+    quoteText: null
+  });
+  d.assessments.push({
+    id: 'r2',
+    kind: 'comment',
+    brand: 'hospital',
+    sentiment: 'positive',
+    reason: 'test',
+    evidence: '很好',
+    target: 'hospital',
+    mixed: false,
+    medical: false,
+    status: '待关注',
+    excluded: false,
+    topic: '服务态度'
+  });
+  d.assessments = d.assessments.map((a) => {
+    if (a.id === 'a' && a.brand === 'hospital') return { ...a, topic: '服务态度' };
+    if (a.id === 'b') return { ...a, topic: '服务态度' };
+    if (a.id === 'r') return { ...a, topic: '过度治疗' };
+    return a;
+  });
+  const themes = reputationThemes(d, 'hospital', 'xiaohongshu', 0, now);
+  assert.equal(themes.pending, false);
+  assert.equal(themes.positive[0].topic, '服务态度');
+  assert.equal(themes.positive[0].count, 2);
+  assert.equal(themes.negative[0].topic, '过度治疗');
+  assert.equal(themes.negative[0].count, 1);
 });
 test('事务持久化、重导入去重、审核状态与追踪周期不被覆盖', () => {
   const dir = mkdtempSync(join(tmpdir(), 'rep-test-'));

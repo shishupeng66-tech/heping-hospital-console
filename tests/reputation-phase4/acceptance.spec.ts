@@ -4,11 +4,16 @@ import { resolve } from 'node:path';
 import { THEMES } from '../../src/components/themes/theme.config';
 import type { ReputationDataset } from '../../src/features/reputation/api/types';
 import { reputationView } from '../../src/lib/reputation/aggregate';
-const origin = 'http://localhost:3114';
+const origin = process.env.REPUTATION_BASE_URL || 'http://localhost:3114';
 const output = resolve('../work/phase4-acceptance');
 const shots = `${output}/screenshots`;
 async function login(page: Page, username = 'reputation-phase4-admin') {
-  const { password } = JSON.parse(readFileSync('../work/reputation-phase4-runtime.json', 'utf8'));
+  const { password } = JSON.parse(
+    readFileSync(
+      process.env.REPUTATION_RUNTIME_FILE || '../work/reputation-phase4-runtime.json',
+      'utf8'
+    )
+  );
   expect(
     (
       await page.request.post('/api/auth/sign-in/username', {
@@ -152,7 +157,9 @@ test('真实数据、分类、日期、上下文、设置及权限', async ({ pa
   await expect(context).toBeVisible();
   await capture(page, 'detail-douyin-reply-context');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '查看待核实反馈', exact: true }).click();
+  await expect(page.getByRole('button', { name: '查看待核实反馈', exact: true })).toHaveCount(0);
+  await page.getByText('人工核实与统计校验', { exact: true }).click();
+  await page.getByRole('button', { name: '查看待核实内容', exact: true }).click();
   await expect(dialog).toBeVisible();
   await capture(page, 'detail-pending-feedback');
   await page.keyboard.press('Escape');
@@ -359,4 +366,47 @@ test('十主题明暗、刷新持久化、响应式和四页实际视觉对照',
       2
     )
   );
+});
+
+test('简化 AI 入口、两项预警指标与人工修正入口', async ({ page }) => {
+  await login(page);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/dashboard/reputation/douyin');
+  await expect(page.getByRole('button', { name: '查看待核实反馈', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '查看正向传播提醒', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '查看负面舆情报警', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '查看作品正面评价率', exact: true })).toHaveText(
+    '66.7%'
+  );
+  await expect(page.getByRole('button', { name: '查看评论正面评价率', exact: true })).toHaveText(
+    '4.1%'
+  );
+  await page.getByText('人工核实与统计校验', { exact: true }).click();
+  await expect(page.getByText(/尚未配置专用模型/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'AI 分析新增内容', exact: true })).toBeVisible();
+  const analysis = await (
+    await page.request.post('/api/reputation/analyze', {
+      headers: { origin },
+      data: { platform: 'douyin' }
+    })
+  ).json();
+  expect(analysis.configured).toBe(false);
+  expect(analysis.reason).toMatch(/口碑模型分析/);
+  await page.getByRole('button', { name: '评论区品牌口碑正面详情', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const brand = dialog.getByRole('combobox', { name: /^品牌归属-/ }).first();
+  await expect(brand).toBeVisible();
+  const sentiment = dialog.getByRole('combobox', { name: /^情感分类-/ }).first();
+  const original = await sentiment.inputValue();
+  await sentiment.selectOption(original === 'neutral' ? 'negative' : 'neutral');
+  await page.waitForTimeout(400);
+  await dialog
+    .getByRole('combobox', { name: /^情感分类-/ })
+    .first()
+    .selectOption(original);
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Escape');
+  await capture(page, 'ai-simplified-douyin');
+  expect(errors).toEqual([]);
 });

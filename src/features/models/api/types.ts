@@ -7,7 +7,7 @@ export interface Provider {
   base_url: string;
 }
 export interface PolicyInput {
-  module: 'ai-chat' | 'connection-test';
+  module: 'ai-chat' | 'connection-test' | 'reputation-analysis';
   label: string;
   channelId: number;
   model: string;

@@ -25,10 +25,16 @@ import {
 import { modelQueries, modelMutations } from '../api/queries';
 import type { Provider, PublicPolicy, ModelOverview } from '../api/types';
 const money = (units: number) => `$${(units / 500000).toFixed(6)}`;
+const modelModules = ['ai-chat', 'connection-test', 'reputation-analysis'] as const;
+const moduleNames: Record<(typeof modelModules)[number], string> = {
+  'ai-chat': 'AI 对话',
+  'connection-test': '连接测试',
+  'reputation-analysis': '口碑模型分析'
+};
 type Editor =
   | { kind: 'pricing' }
   | { kind: 'provider'; provider?: Provider }
-  | { kind: 'policy'; policy?: PublicPolicy; module: 'ai-chat' | 'connection-test' };
+  | { kind: 'policy'; policy?: PublicPolicy; module: (typeof modelModules)[number] };
 export function ModelManagement() {
   const [page, setPage] = useState(1);
   const { data } = useSuspenseQuery(modelQueries.list(page));
@@ -174,12 +180,12 @@ export function ModelManagement() {
         </CardHeader>
         <CardContent>
           <div className='grid gap-4 md:grid-cols-2'>
-            {(['ai-chat', 'connection-test'] as const).map((module) => {
+            {modelModules.map((module) => {
               const policy = data.policies.find((p) => p.module === module);
               return (
                 <div key={module} className='rounded-lg border p-4'>
                   <p className='mb-2 font-medium'>
-                    {module === 'ai-chat' ? 'AI 对话' : '连接测试'}{' '}
+                    {moduleNames[module]}{' '}
                     <Badge variant='outline'>{policy?.enabled ? '已启用' : '未启用'}</Badge>
                   </p>
                   {policy ? (
@@ -203,7 +209,7 @@ export function ModelManagement() {
                     disabled={!data.ready || !data.channels.length}
                     onClick={() => setEditor({ kind: 'policy', module, policy })}
                   >
-                    配置{module === 'ai-chat' ? ' AI 对话' : '连接测试'}
+                    配置{moduleNames[module]}
                   </Button>
                   {module === 'connection-test' && (
                     <Button
@@ -479,7 +485,14 @@ function PolicyForm({
       enabled: p?.enabled === false ? 'false' : 'true',
       budget: String((p?.budget ?? 500000) / 500000),
       maxInput: String(p?.maxInput ?? 8000),
-      maxOutput: String(p?.maxOutput ?? (editor.module === 'connection-test' ? 64 : 1024)),
+      maxOutput: String(
+        p?.maxOutput ??
+          (editor.module === 'connection-test'
+            ? 64
+            : editor.module === 'reputation-analysis'
+              ? 4096
+              : 1024)
+      ),
       concurrency: String(p?.concurrency ?? 1),
       timeout: String(p?.timeout ?? 60),
       rpm: String(p?.rpm ?? 10)
@@ -499,7 +512,7 @@ function PolicyForm({
             ...value,
             ...numbers,
             module: editor.module,
-            label: editor.module === 'ai-chat' ? 'AI 对话' : '连接测试',
+            label: moduleNames[editor.module],
             budget: Math.round(Number(value.budget) * 500000),
             enabled: value.enabled === 'true'
           }
@@ -515,7 +528,7 @@ function PolicyForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>配置{editor.module === 'ai-chat' ? ' AI 对话' : '连接测试'}</DialogTitle>
+        <DialogTitle>配置{moduleNames[editor.module]}</DialogTitle>
         <DialogDescription>
           每个业务使用独立凭证。额度是累计上限，以美元计；耗尽后拒绝新的请求。
         </DialogDescription>

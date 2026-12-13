@@ -29,7 +29,7 @@ const providerSchema = z.object({
   models: z.array(modelName).min(1).max(100)
 });
 const policySchema = z.object({
-  module: z.enum(['ai-chat', 'connection-test']),
+  module: z.enum(['ai-chat', 'connection-test', 'reputation-analysis']),
   label: z.string().trim().min(1).max(60),
   channelId: z.number().int().positive(),
   model: modelName,

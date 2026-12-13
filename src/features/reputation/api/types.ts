@@ -16,6 +16,9 @@ export interface Assessment {
   excluded: boolean;
   exclusionCode?: string;
   reviewMethod?: string;
+  risk?: boolean;
+  aiAnalyzed?: boolean;
+  topic?: string;
 }
 export interface Post {
   id: string;
@@ -72,6 +75,36 @@ export interface Alert {
   foundAt: string;
   type: 'positive' | 'negative';
 }
+export type AnalysisStatus = 'analyzed' | 'excluded' | 'failed' | 'unconfigured';
+export interface AnalysisRecord {
+  id: string;
+  kind: 'post' | 'comment';
+  targetId: string;
+  status: AnalysisStatus;
+  brand: Brand | 'unknown';
+  valid: boolean;
+  sentiment: Sentiment;
+  reason: string;
+  risk: boolean;
+  topic?: string | null;
+  fingerprint: string;
+  model: string | null;
+  updatedAt: string;
+}
+export interface AnalysisSummary {
+  configured: boolean;
+  scanned: number;
+  pending: number;
+  analyzed: number;
+  skipped: number;
+  excluded: number;
+  failed: number;
+  reason?: string;
+}
+export interface AnalysisRequest {
+  platform?: Platform;
+  force?: boolean;
+}
 export interface ReputationDataset {
   asOf: string;
   posts: Post[];
@@ -87,8 +120,22 @@ export interface ReputationDataset {
     Record<Platform, { importedAt: string | null; report: Record<string, unknown> }>
   >;
   alertHistory?: Alert[];
+  analysis?: AnalysisRecord[];
+  aiStatus?: {
+    configured: boolean;
+    lastRunAt: string | null;
+    lastSummary: AnalysisSummary | null;
+  };
 }
 export type ReputationMutation =
   | { action: 'rules'; rules: AlertRules }
   | { action: 'status'; kind: 'post' | 'comment'; id: string; brand: Brand; status: ReviewStatus }
+  | {
+      action: 'classify';
+      kind: 'post' | 'comment';
+      id: string;
+      brand: Brand;
+      sentiment: Sentiment;
+      reason?: string;
+    }
   | { action: 'track'; postId: string; continuous: boolean };
