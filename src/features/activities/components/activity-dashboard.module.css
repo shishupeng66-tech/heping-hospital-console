@@ -10,10 +10,12 @@
   min-height: 0;
   height: 100%;
 }
+
+/* Twelve-column cockpit: status, KPI row, trend + targets, contribution + ranking, footer. */
 .cockpit {
   display: grid;
-  grid-template-rows: auto 110px minmax(180px, 1fr) minmax(220px, 0.95fr) auto;
-  gap: 12px;
+  grid-template-rows: auto auto minmax(230px, 1.2fr) minmax(200px, 1fr) auto;
+  gap: var(--dashboard-grid-gap);
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -28,24 +30,40 @@
   color: var(--muted-foreground);
   min-width: 0;
 }
-.kpis {
+.kpiRow,
+.row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--dashboard-grid-gap);
   min-height: 0;
+  min-width: 0;
 }
-.kpi {
+.col3,
+.col5,
+.col7,
+.col12 {
   min-height: 0;
+  min-width: 0;
+}
+.col3 {
+  grid-column: span 3 / span 3;
+}
+.col5 {
+  grid-column: span 5 / span 5;
+}
+.col7 {
+  grid-column: span 7 / span 7;
+}
+.col12 {
+  grid-column: span 12 / span 12;
 }
 
-.panelHeader {
+.chartArea {
   display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
 }
-
 .chart {
   width: 100%;
   min-width: 0;
@@ -54,27 +72,109 @@
   aspect-ratio: auto;
   flex: 1;
 }
-/* Keep responsive SVG dimensions out of the flex sizing calculation.
-   Rounded SVG pixels must never introduce scrollbars that resize the observer. */
-.departmentChartViewport {
-  position: relative;
-  flex: 1 1 0%;
-  min-width: 0;
+
+/* Annual targets: one progress row per metric, compact summary for the rest. */
+.targets {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
   min-height: 0;
-  contain: size layout;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
 }
-.departmentChart {
-  position: absolute;
-  inset: 0;
-  flex: none;
+.targetRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
-.departmentChart .departmentTick text {
-  fill: var(--foreground);
-  font-size: 10px;
-  font-weight: 550;
+.progress {
+  display: block;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.progressBar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dashboard-accent);
+}
+.otherTargets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.otherTarget {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
-.legend button,
+/* Department contribution: horizontal bars, one metric at a time. */
+.departmentList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.departmentRow {
+  display: grid;
+  grid-template-columns: minmax(72px, 0.9fr) minmax(0, 2.4fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: left;
+}
+.departmentRow:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.departmentRow:focus-visible,
+.rank:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.departmentName {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.departmentTrack {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.departmentBar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dashboard-accent);
+}
+.departmentValue {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .rank,
 .rankNumber {
   transition:
@@ -83,13 +183,7 @@
     box-shadow 180ms ease,
     transform 180ms ease;
 }
-.legend button:focus-visible,
-.rank:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
 @media (hover: hover) and (pointer: fine) {
-  .legend button:hover,
   .rank:hover {
     box-shadow: inset 2px 0 0 var(--dashboard-accent);
   }
@@ -100,26 +194,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .legend button,
   .rank,
   .rankNumber {
     transition: none;
     transform: none !important;
   }
-}
-.bottom {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr 1.12fr;
-  gap: 12px;
-  min-height: 0;
-  min-width: 0;
-}
-.donutLayout {
-  display: grid;
-  grid-template-columns: minmax(100px, 0.9fr) minmax(100px, 1fr);
-  gap: 8px;
-  min-height: 0;
-  flex: 1;
 }
 .scroll {
   min-height: 0;
@@ -127,33 +206,21 @@
   scrollbar-width: thin;
   overscroll-behavior: contain;
 }
-.legend {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-height: 0;
-}
-.legend button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 4px 2px;
-  border-radius: 5px;
-  font-size: 11px;
-  text-align: left;
-}
-.legend button:hover {
-  background: var(--accent);
-}
 .rank {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 9px;
-  padding: 8px 0;
+  gap: 8px;
+  padding: 6px 0;
   width: 100%;
   text-align: left;
   border-bottom: 1px solid var(--border);
+}
+.rankMeta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .rank:last-child {
   border-bottom: 0;
@@ -204,50 +271,125 @@
   background: var(--muted);
   border-radius: 8px;
 }
-@media (max-width: 1100px), (max-height: 760px) {
-  .page > div {
-    height: auto;
-  }
+
+/* Department analysis drawer: share distribution, joint comparison, full table. */
+.drawerChart {
+  width: 100%;
+  min-width: 0;
+  height: 240px;
+  aspect-ratio: auto;
+}
+.shareLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.shareLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.shareLegend button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 2px;
+  border-radius: 5px;
+  font-size: 11px;
+  text-align: left;
+}
+.shareLegend button:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.departmentTick text {
+  fill: var(--foreground);
+  font-size: 10px;
+  font-weight: 550;
+}
+
+/* Short desktop windows keep the twelve-column layout and scroll instead of
+   squeezing the trend chart below a readable height. */
+@media (min-width: 1101px) and (max-height: 820px) {
   .page {
     height: auto;
     min-height: 100%;
     flex: none;
   }
-
+  .page > div {
+    height: auto;
+  }
   .cockpit {
     height: auto;
-    grid-template-rows: auto auto 300px auto auto;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
     flex: none;
   }
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .row > * {
+    min-height: 260px;
   }
-  .kpi {
+  .chartArea {
+    flex: none;
+    height: 230px;
+  }
+}
+@media (max-width: 1100px) {
+  .page {
+    height: auto;
+    min-height: 100%;
+    flex: none;
+  }
+  .page > div {
+    height: auto;
+  }
+  .cockpit {
+    height: auto;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    flex: none;
+  }
+  .col3 {
+    grid-column: span 6 / span 6;
+  }
+  .col5,
+  .col7,
+  .col12 {
+    grid-column: span 12 / span 12;
+  }
+  .kpiRow > * {
     min-height: 106px;
   }
-  .bottom {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .row > * {
+    min-height: 240px;
   }
-  .bottom > div {
-    min-height: 280px;
-  }
-  .bottom > div:last-child {
-    grid-column: 1 / -1;
-    max-height: 350px;
+  .chartArea {
+    flex: none;
+    height: 230px;
   }
 }
 @media (max-width: 680px) {
-  .bottom {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .kpis {
+  .kpiRow,
+  .row {
     gap: 8px;
   }
-  .kpi {
-    padding: 12px;
+  .otherTargets {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .panelHeader {
-    flex-wrap: wrap;
+  .shareLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .departmentRow {
+    grid-template-columns: minmax(64px, 1fr) minmax(0, 1.6fr) auto;
+    gap: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .col3 {
+    grid-column: span 12 / span 12;
   }
 }

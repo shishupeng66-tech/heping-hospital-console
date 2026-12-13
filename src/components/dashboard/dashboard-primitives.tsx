@@ -88,6 +88,10 @@ export interface MetricCardProps {
   value: ReactNode;
   note?: ReactNode;
   icon?: ComponentType<{ className?: string }>;
+  /** Extra control beside the icon (for example a tooltip trigger); it stays outside the card button. */
+  hint?: ReactNode;
+  /** Accessible name of the card button when the card drills down. */
+  actionLabel?: string;
   onClick?: () => void;
   className?: string;
 }
@@ -98,15 +102,13 @@ export function MetricCard({
   value,
   note,
   icon: Icon,
+  hint,
+  actionLabel,
   onClick,
   className
 }: MetricCardProps): ReactElement {
   const body = (
     <>
-      <span className={cn(skin.metricLabel, 'w-full justify-between')}>
-        {label}
-        {Icon && <Icon className={cn(skin.metricIcon, 'size-4')} />}
-      </span>
       <span className={skin.metricValue} data-slot='dashboard-metric-value'>
         {value}
       </span>
@@ -115,16 +117,24 @@ export function MetricCard({
   );
   return (
     <Card className={cn(skin.metric, skin.metricCard, className)}>
+      <span className={cn(skin.metricLabel, 'w-full justify-between')}>
+        {label}
+        <span className='flex items-center gap-1'>
+          {hint}
+          {Icon && <Icon className={cn(skin.metricIcon, 'size-4')} />}
+        </span>
+      </span>
       {onClick ? (
         <button
           type='button'
-          className='flex h-full min-h-0 flex-col gap-1 text-left'
+          className={skin.metricAction}
+          aria-label={actionLabel}
           onClick={onClick}
         >
           {body}
         </button>
       ) : (
-        <div className='flex h-full min-h-0 flex-col gap-1'>{body}</div>
+        <div className={skin.metricAction}>{body}</div>
       )}
     </Card>
   );

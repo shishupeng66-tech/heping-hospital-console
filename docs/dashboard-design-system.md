@@ -111,8 +111,10 @@ Tailwind 工具类：`text-dashboard-accent-text`、`bg-dashboard-accent`、`bor
 | `--dashboard-chart-min-height`        | `200px`（建议 200–230px）     |
 | `--dashboard-sheet-width-sm/md/lg`    | `480px` / `720px` / `850px`   |
 
-抽屉宽度预设已定义，三个页面本阶段未统一接入（现状 384 / 850 / 780px）。
-管理者已确认：暂不调整，后续随各业务仪表盘布局重构分别处理。
+抽屉宽度预设已定义。第一阶段三个页面未统一接入（现状 384 / 850 / 780px），
+第二阶段活动数据仪表盘已按内容类型接入：单项活动用 `--dashboard-sheet-width-md`（720px），
+明细列表、科室分析详情、口径与目标、数据质量用 `--dashboard-sheet-width-lg`（850px），
+并保留 `max-width: 90vw`。品牌影响力与品牌口碑页面仍待各自布局重构时处理。
 
 ## 5. 公共组件
 
@@ -137,6 +139,15 @@ Tailwind 工具类：`text-dashboard-accent-text`、`bg-dashboard-accent`、`bor
 | `RankingList` / `RankingItem` | 排行列表：顺序表达含义，颜色只做高亮 |
 | `DetailEntry`         | 打开详情的入口：正文色 + 下划线        |
 | `ToneText`            | 带业务语义的文字（`tone` 决定语义色）  |
+
+`MetricCard` 的可选属性（第二阶段新增，向后兼容）：
+
+| 属性          | 作用                                                                 |
+| ------------- | -------------------------------------------------------------------- |
+| `hint`        | 标签行内的附加控件（例如口径 Tooltip 触发器），位于卡片按钮之外，避免交互元素嵌套 |
+| `actionLabel` | 卡片可下钻时按钮的无障碍名称，例如 `查看活动场次明细`                 |
+
+卡片可点击时，整张卡片都是点击目标（按钮 `::after` 覆盖卡片），`hint` 通过 `.metricHint` 保持可交互。
 
 用法示例：
 
@@ -170,6 +181,8 @@ import {
 ```
 
 第一阶段不把现有三个页面重构到这些组件上（避免任何布局变化），它们用于新增板块与后续经确认的步骤。
+第二阶段起，活动数据仪表盘已改用 `MetricCard`、`ChartCard`、`DetailEntry` 与共享皮肤类；
+品牌影响力与品牌口碑页面仍保持第一阶段状态。
 
 ## 6. 图表约定
 
