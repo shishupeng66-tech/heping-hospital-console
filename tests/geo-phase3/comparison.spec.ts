@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { THEMES } from '../../src/components/themes/theme.config';
 
 const output = resolve('../work/phase3-geo-v2');
 const origin = 'http://localhost:3113';
@@ -36,7 +37,7 @@ test('正式第二阶段活动页与总览、GEO三主题明暗实际视觉对�
   mkdirSync(`${output}/screenshots`, { recursive: true });
   await page.goto('/dashboard/brand-influence');
   for (const [id, name] of [
-    ['vercel', '极简黑白'],
+    ['vercel', THEMES.find((theme) => theme.value === 'vercel')!.name],
     ['discord', '蓝紫'],
     ['supabase', '翡翠绿']
   ]) {
