@@ -87,7 +87,11 @@ export function reputationView(
     return inRange(date, Math.max(0, days), now) && matchesCalendar(date, calendar);
   });
   const works = visible.filter(
-    (a) => a.kind === 'post' && byId.get(a.id)!.account === 'external' && valid(a)
+    (a) =>
+      a.kind === 'post' &&
+      byId.get(a.id)!.account === 'external' &&
+      (!byId.get(a.id)!.promotion || byId.get(a.id)!.promotion === 'none') &&
+      valid(a)
   );
   const replies = visible.filter((a) => a.kind === 'comment' && valid(a));
   const pending = visible.filter(
@@ -112,7 +116,11 @@ export function reputationView(
   const alerts: Alert[] = [];
   for (const a of visible.filter(valid)) {
     const post = byId.get(a.kind === 'post' ? a.id : comments.get(a.id)!.postId)!;
-    if (a.kind === 'post' && post.account !== 'external') continue;
+    if (
+      a.kind === 'post' &&
+      (post.account !== 'external' || (post.promotion && post.promotion !== 'none'))
+    )
+      continue;
     const s = latestSnapshot(data, post.id),
       g = dailyGrowth(data, post.id),
       r = data.rules,
@@ -160,5 +168,45 @@ export function reputationView(
     posts: byId,
     comments,
     visible
+  };
+}
+
+/** A deterministic plan only: does not schedule or issue collection requests. */
+export function trackingPlan(data: ReputationDataset, postId: string, now = data.asOf) {
+  const post = data.posts.find((p) => p.id === postId);
+  const track = data.tracking.find((t) => t.postId === postId);
+  const reasons: string[] = [];
+  if (track?.continuous) reasons.push('管理员持续追踪标记');
+  if (post)
+    for (const brand of ['hospital', 'professor'] as const) {
+      const view = reputationView(data, brand, post.platform, 0, now);
+      if (
+        ['positive', 'negative'].some((tone) =>
+          view.ranked(tone, false).some((a) => a.id === postId)
+        )
+      )
+        reasons.push('近30天品牌口碑TOP3');
+      if (view.alerts.some((a) => a.post.id === postId && a.assessment.status !== '已处理'))
+        reasons.push('未处理的品牌预警');
+    }
+  const first = track?.firstSeen;
+  const day = first ? new Date(Date.parse(first) + 8 * 3600000).toISOString().slice(0, 10) : null;
+  const until = day
+    ? new Date(Date.parse(day + 'T00:00:00+08:00') + (track?.days || 5) * 86400000).toISOString()
+    : null;
+  const latest = latestSnapshot(data, postId);
+  const needsDetailLookup =
+    !latest ||
+    latest.comments == null ||
+    latest.likes == null ||
+    latest.comments === 0 ||
+    (latest.comments > 0 && !data.comments.some((c) => c.postId === postId));
+  return {
+    continuous: reasons.length > 0,
+    reasons: [...new Set(reasons)],
+    firstSeen: first || null,
+    until,
+    active: reasons.length > 0 || !!(until && now < until),
+    needsDetailLookup
   };
 }

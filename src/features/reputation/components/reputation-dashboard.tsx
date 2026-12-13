@@ -5,6 +5,7 @@ import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { toast } from 'sonner';
 import PageContainer from '@/components/layout/page-container';
 import { Card } from '@/components/ui/card';
+import { DetailEntry } from '@/components/dashboard/dashboard-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -19,7 +20,12 @@ import { Icons } from '@/components/icons';
 import { useAppForm } from '@/lib/form';
 import { cn } from '@/lib/utils';
 import { reputationBrands, reputationPlatforms, sentimentNames } from '@/lib/reputation/config';
-import { reputationView, latestSnapshot, dailyGrowth } from '@/lib/reputation/aggregate';
+import {
+  reputationView,
+  latestSnapshot,
+  dailyGrowth,
+  trackingPlan
+} from '@/lib/reputation/aggregate';
 import { reputationQueries, reputationMutations } from '../api/queries';
 import type {
   Platform,
@@ -105,11 +111,6 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
     calendar.year && calendar.month
       ? new Date(Date.UTC(calendar.year, calendar.month, 0)).getUTCDate()
       : 31;
-  const allPending = view.visible.filter(
-    (a) =>
-      !a.excluded &&
-      (a.sentiment === 'pending' || (a.sentiment === 'negative' && a.status === '待核实'))
-  );
   const openRows = (title: string, rows: Assessment[]) => {
     setPostId(null);
     setDetail({ title, rows });
@@ -118,30 +119,45 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
     setPostId(id);
     if (!detail) setDetail({ title: '作品详情', rows: [] });
   };
-  const stats = [
+  const loaded = data.posts.some((p) => p.platform === platform);
+  const importedAt = data.imports?.[platform]?.importedAt || (loaded ? data.importedAt : null);
+  const unhandledAlerts = view.alerts.filter((a) => a.assessment.status !== '已处理');
+  const pendingFeedback = view.visible.filter(
+    (a) =>
+      a.status !== '已处理' &&
+      ((a.sentiment === 'pending' && (!a.excluded || a.exclusionCode === 'unknown-target')) ||
+        (!a.excluded && a.sentiment === 'negative' && a.status === '待核实'))
+  );
+  const alertHistory = (data.alertHistory || []).filter(
+    (a) =>
+      a.assessment.brand === brand &&
+      a.post.platform === platform &&
+      view.visible.some((r) => r.id === a.assessment.id && r.kind === a.assessment.kind)
+  );
+  const allAlertRows = [
+    ...new Map([...alertHistory, ...view.alerts].map((a) => [a.id, a.assessment])).values()
+  ];
+  const alertCounters = [
     {
-      title: '有效外部作品数',
-      value: view.works.length ? String(view.works.length) : '—',
-      note: `${view.works.length} 篇有效外部作品 · 排除官方账号`,
-      rows: view.works
+      label: '正向传播提醒',
+      value: unhandledAlerts.filter((a) => a.type === 'positive').length,
+      rows: unhandledAlerts.filter((a) => a.type === 'positive').map((a) => a.assessment),
+      icon: Icons.trendingUp,
+      tone: s.positive
     },
     {
-      title: '作品正面评价率',
-      value: pct(view.postStats.positive, view.postStats.total),
-      note: `${view.postStats.positive} / ${view.postStats.total} 篇有效外部作品`,
-      rows: view.works.filter((a) => a.sentiment === 'positive')
+      label: '负面舆情报警',
+      value: unhandledAlerts.filter((a) => a.type === 'negative').length,
+      rows: unhandledAlerts.filter((a) => a.type === 'negative').map((a) => a.assessment),
+      icon: Icons.warning,
+      tone: s.negative
     },
     {
-      title: '评论正面评价率',
-      value: pct(view.commentStats.positive, view.commentStats.total),
-      note: `${view.commentStats.positive} / ${view.commentStats.total} 条有效品牌评论`,
-      rows: view.replies.filter((a) => a.sentiment === 'positive')
-    },
-    {
-      title: '待核实品牌反馈数',
-      value: platform === 'xiaohongshu' ? String(allPending.length) : '—',
-      note: '含待核实用户反馈 · 不代表已确认事实',
-      rows: allPending
+      label: '待核实反馈',
+      value: pendingFeedback.length,
+      rows: pendingFeedback,
+      icon: Icons.info,
+      tone: s.neutral
     }
   ];
   const currentPost = postId ? data.posts.find((p) => p.id === postId) : undefined;
@@ -206,12 +222,31 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             <Highlight text={c?.text ?? p.text} keyword={target.keyword} />
           </p>
           <div className={s.meta}>
-            {a.kind === 'post' ? p.author : '外部用户（不展示身份）'} ·{' '}
-            {date(c?.publishedAt ?? p.publishedAt)} · 评价对象：{a.target}
+            {a.kind === 'post'
+              ? p.author
+              : a.exclusionCode === 'suspected-official'
+                ? '疑似官方回复（待核实）'
+                : '用户评论（不展示身份）'}{' '}
+            · {date(c?.publishedAt ?? p.publishedAt)} · 评价对象：{a.target}
           </div>
           <div className={s.evidence}>
             <strong>判断依据：</strong>
             {a.reason}
+            {a.reviewMethod && (
+              <p className={s.note}>审核依据：本地原文及上下文试审，等待管理者复核</p>
+            )}
+            {view.alerts.find(
+              (alert) => alert.assessment.id === a.id && alert.assessment.kind === a.kind
+            ) && (
+              <p>
+                预警原因：
+                {view.alerts
+                  .find(
+                    (alert) => alert.assessment.id === a.id && alert.assessment.kind === a.kind
+                  )!
+                  .reasons.join('；')}
+              </p>
+            )}
             <br />
             <strong>原文证据：</strong>
             <Highlight text={a.evidence} keyword={target.keyword} />
@@ -231,7 +266,7 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                 href={p.url}
                 target='_blank'
                 rel='noopener noreferrer'
-                className='text-primary underline'
+                className='text-dashboard-accent-text underline'
               >
                 原始作品链接
               </a>
@@ -261,10 +296,6 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                 </Link>
               ))}
             </nav>
-            <Button variant='outline' size='sm' onClick={() => setSettings(true)}>
-              <Icons.settings />
-              预警设置
-            </Button>
           </div>
           <div className={s.titleRow}>
             <div className={s.toolbar}>
@@ -353,129 +384,145 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
           </div>
           <div className={s.meta}>
             <span>检测关键词：{target.keyword}</span>
-            <span>数据更新：{platform === 'xiaohongshu' ? date(data.importedAt) : '待接入'}</span>
+            <span>数据更新：{loaded ? date(importedAt) : '待接入'}</span>
             <span>按发布时间筛选（北京时间）</span>
             <span>仅本地解析 · 无自动采集 · 无模型调用</span>
           </div>
-          <div className={s.metrics}>
-            {stats.map((k) => (
-              <Card key={k.title} className={skin.metric}>
-                <div className='text-muted-foreground text-xs'>{k.title}</div>
-                <button
-                  className={cn(skin.metricValue, 'cursor-pointer text-left')}
-                  aria-label={`查看${k.title}`}
-                  onClick={() => openRows(k.title, k.rows)}
-                >
-                  {k.value}
-                </button>
-                <p className={skin.metricNote}>{k.note}</p>
-              </Card>
-            ))}
-          </div>
           <div className={s.pair}>
             {[
-              ['外部作品口碑', view.postStats, view.works, 'post'],
+              ['外部作品品牌口碑', view.postStats, view.works, 'post'],
               ['评论区品牌口碑', view.commentStats, view.replies, 'comment']
             ].map(([title, raw, rows, key]) => {
               const stat = raw as typeof view.postStats,
                 items = rows as Assessment[];
               let offset = 0;
               return (
-                <Card className={skin.panel} key={key as string}>
+                <Card
+                  className={cn(
+                    skin.panel,
+                    s.moodCard,
+                    key === 'post' ? s.worksGradient : s.commentsGradient
+                  )}
+                  key={key as string}
+                >
                   <div className={s.titleRow}>
                     <h2 className={skin.panelTitle}>{title as string}</h2>
+                    <DetailEntry onClick={() => openRows(`${title} · 全部有效样本`, items)}>
+                      完整详情 ›
+                    </DetailEntry>
                     <Badge variant='outline'>
                       {stat.total} {key === 'post' ? '篇' : '条'}有效样本
                     </Badge>
                   </div>
-                  {stat.total ? (
-                    <div className={s.donutRow}>
-                      <div className={s.donut}>
-                        <svg viewBox='0 0 120 120' aria-label={`${title}环形图`}>
-                          <circle
-                            cx='60'
-                            cy='60'
-                            r='45'
-                            fill='none'
-                            stroke='var(--muted)'
-                            strokeWidth='15'
-                          />
-                          {tones.map((t) => {
-                            const length = (stat[t] / stat.total) * 282.743;
-                            const start = offset;
-                            offset += length;
-                            return stat[t] > 0 ? (
-                              <circle
-                                key={t}
-                                className={s.arc}
-                                cx='60'
-                                cy='60'
-                                r='45'
-                                fill='none'
-                                stroke={`var(--sentiment-${t})`}
-                                strokeWidth='15'
-                                strokeDasharray={`${length} ${282.743 - length}`}
-                                strokeDashoffset={-start}
-                                role='button'
-                                tabIndex={0}
-                                aria-label={`${title}${sentimentNames[t]}图形`}
-                                onClick={() =>
-                                  openRows(
-                                    `${title} · ${sentimentNames[t]}`,
-                                    items.filter((a) => a.sentiment === t)
-                                  )
-                                }
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
+                  <div className={s.moodHeadline}>
+                    <div>
+                      <span className={s.note}>正面评价率</span>
+                      <button
+                        className={s.moodValue}
+                        aria-label={`查看${key === 'post' ? '作品' : '评论'}正面评价率`}
+                        onClick={() =>
+                          openRows(
+                            `${title} · 正面`,
+                            items.filter((a) => a.sentiment === 'positive')
+                          )
+                        }
+                      >
+                        {stat.total ? pct(stat.positive, stat.total) : '暂无数据'}
+                      </button>
+                      <p className={s.note}>
+                        {stat.positive} / {stat.total}{' '}
+                        {key === 'post' ? '篇外部作品' : '条有效评论'}
+                      </p>
+                    </div>
+                    {stat.total ? (
+                      <div className={s.donutRow}>
+                        <div className={s.donut}>
+                          <svg viewBox='0 0 120 120' aria-label={`${title}环形图`}>
+                            <circle
+                              cx='60'
+                              cy='60'
+                              r='45'
+                              fill='none'
+                              stroke='var(--muted)'
+                              strokeWidth='15'
+                            />
+                            {tones.map((t) => {
+                              const length = (stat[t] / stat.total) * 282.743;
+                              const start = offset;
+                              offset += length;
+                              return stat[t] > 0 ? (
+                                <circle
+                                  key={t}
+                                  className={s.arc}
+                                  cx='60'
+                                  cy='60'
+                                  r='45'
+                                  fill='none'
+                                  stroke={`var(--sentiment-${t})`}
+                                  strokeWidth='15'
+                                  strokeDasharray={`${length} ${282.743 - length}`}
+                                  strokeDashoffset={-start}
+                                  role='button'
+                                  tabIndex={0}
+                                  aria-label={`${title}${sentimentNames[t]}图形`}
+                                  onClick={() =>
                                     openRows(
                                       `${title} · ${sentimentNames[t]}`,
                                       items.filter((a) => a.sentiment === t)
-                                    );
+                                    )
                                   }
-                                }}
-                              />
-                            ) : null;
-                          })}
-                        </svg>
-                        <div className={s.center}>
-                          <strong>{pct(stat.positive, stat.total)}</strong>
-                          <small>正面评价率</small>
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      openRows(
+                                        `${title} · ${sentimentNames[t]}`,
+                                        items.filter((a) => a.sentiment === t)
+                                      );
+                                    }
+                                  }}
+                                />
+                              ) : null;
+                            })}
+                          </svg>
+                          <div className={s.center}>
+                            <strong>{stat.total}</strong>
+                            <small>有效样本</small>
+                          </div>
                         </div>
                       </div>
-                      <div className={s.legend}>
-                        {tones.map((t) => (
-                          <button
-                            key={t}
-                            aria-label={`${title}${sentimentNames[t]}详情`}
-                            onClick={() =>
-                              openRows(
-                                `${title} · ${sentimentNames[t]}`,
-                                items.filter((a) => a.sentiment === t)
-                              )
-                            }
-                          >
-                            <span className={s[t]}>
-                              <i className={s.dot} />
-                              {sentimentNames[t]}
-                            </span>
-                            <span>
-                              {stat[t]}{' '}
-                              <span className='text-muted-foreground ml-2'>
-                                {pct(stat[t], stat.total)}
-                              </span>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <Empty>
-                      {platform === 'xiaohongshu'
-                        ? '当前品牌及时间范围暂无有效评价'
-                        : '平台尚未提供样本，等待正式接入'}
-                    </Empty>
-                  )}
+                    ) : (
+                      <Empty>
+                        {loaded
+                          ? '当前品牌及时间范围暂无有效评价'
+                          : '平台尚未接入，等待提供实际样本'}
+                      </Empty>
+                    )}
+                  </div>
+                  <div className={s.legend}>
+                    {tones.map((t) => (
+                      <button
+                        key={t}
+                        aria-label={`${title}${sentimentNames[t]}详情`}
+                        onClick={() =>
+                          openRows(
+                            `${title} · ${sentimentNames[t]}`,
+                            items.filter((a) => a.sentiment === t)
+                          )
+                        }
+                      >
+                        <span className={s[t]}>
+                          <i className={s.dot} />
+                          {sentimentNames[t]}
+                        </span>
+                        <span>
+                          {stat[t]}{' '}
+                          <span className='text-muted-foreground ml-2'>
+                            {pct(stat[t], stat.total)}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                   <p className={s.note}>
                     {key === 'post'
                       ? '仅统计明确涉及本品牌的非官方作品'
@@ -485,6 +532,79 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
               );
             })}
           </div>
+          <Card className={cn(skin.panel, s.alertCenter)}>
+            <div className={s.titleRow}>
+              <div>
+                <h2 className={skin.panelTitle}>舆情预警中心</h2>
+                <p className={s.note}>优先显示未处理事项 · 仅本地规则结果，不发送外部通知</p>
+              </div>
+              <div className={s.toolbar}>
+                <DetailEntry onClick={() => openRows('全部预警记录', allAlertRows)}>
+                  全部记录 ›
+                </DetailEntry>
+                <Button variant='outline' size='sm' onClick={() => setSettings(true)}>
+                  <Icons.settings />
+                  预警设置
+                </Button>
+              </div>
+            </div>
+            <div className={s.alertCounters}>
+              {alertCounters.map((counter) => (
+                <button
+                  key={counter.label}
+                  className={cn(s.alertCounter, counter.tone)}
+                  onClick={() => openRows(counter.label, counter.rows)}
+                  aria-label={`查看${counter.label}`}
+                >
+                  <counter.icon className='size-4' />
+                  <span>{counter.label}</span>
+                  <strong>{loaded ? counter.value : '—'}</strong>
+                </button>
+              ))}
+            </div>
+            <p className={s.note}>
+              按未处理记录计数；负面报警可同时属于待核实反馈，三项不相加。对象未确认的内容不进入口碑分母。
+            </p>
+            {unhandledAlerts.length ? (
+              unhandledAlerts.slice(0, 3).map((alert) => (
+                <article className={s.alertPreview} key={alert.id}>
+                  <Icons.warning
+                    className={cn(
+                      'size-4 shrink-0',
+                      alert.type === 'negative' ? s.negative : s.positive
+                    )}
+                  />
+                  <div className={s.recordBody}>
+                    <div className={s.titleRow}>
+                      <strong>
+                        {alert.type === 'negative' ? '负面用户反馈 · 事实待核实' : '正向传播提醒'}
+                      </strong>
+                      <Badge variant='outline' className={statusTone(alert.assessment.status)}>
+                        {alert.assessment.status}
+                      </Badge>
+                    </div>
+                    <p className={s.alertSummary}>{alert.text}</p>
+                    <p className={s.note}>
+                      来源：{platformName} · 发生：{date(at(alert.assessment) || null)} · 首次记录：
+                      {date(alertHistory.find((h) => h.id === alert.id)?.foundAt || alert.foundAt)}
+                    </p>
+                  </div>
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    onClick={() => openRows('预警详情', [alert.assessment])}
+                  >
+                    查看详情
+                  </Button>
+                </article>
+              ))
+            ) : (
+              <p className={s.quietState}>
+                {loaded ? '暂无满足当前规则的未处理品牌预警' : '平台未接入，暂无预警记录'}
+              </p>
+            )}
+            <p className={s.note}>医疗相关反馈保留原作者说法，不直接认定医疗事故或医疗过失。</p>
+          </Card>
           <div className={s.titleRow}>
             <h2 className={skin.panelTitle}>重点品牌动态</h2>
             <Button
@@ -500,9 +620,10 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             {(['positive', 'negative'] as const).map((t) => {
               const ranked = view.ranked(t, historical);
               return (
-                <Card key={t} className={skin.panel}>
+                <Card key={t} className={cn(skin.panel, s.topCard)}>
                   <div className={s.titleRow}>
                     <h2 className={cn(skin.panelTitle, s[t])}>
+                      {historical ? '历史' : '近30天'}
                       {t === 'positive' ? '正向' : '负面'}热门作品 TOP3
                     </h2>
                     <Badge variant='outline'>{historical ? '历史样本预览' : '近30天榜单'}</Badge>
@@ -550,52 +671,16 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
               );
             })}
           </div>
-          <Card className={skin.panel}>
-            <div className={s.titleRow}>
-              <h2 className={skin.panelTitle}>舆情预警中心</h2>
-              <span className={s.note}>正向传播提醒与负面用户反馈 · 仅本地展示</span>
-            </div>
-            {view.alerts.length ? (
-              view.alerts.map((alert) => {
-                const a = alert.assessment;
-                return (
-                  <article className={s.record} key={alert.id}>
-                    <Icons.warning
-                      className={cn(
-                        'mt-1 size-4 shrink-0',
-                        alert.type === 'negative' ? s.negative : s.positive
-                      )}
-                    />
-                    <div className={s.recordBody}>
-                      <div className={s.titleRow}>
-                        <Badge
-                          variant='outline'
-                          className={alert.type === 'negative' ? s.negative : s.positive}
-                        >
-                          {alert.type === 'negative' ? '负面用户反馈' : '正向传播提醒'}
-                        </Badge>
-                        {statusControl(a)}
-                      </div>
-                      <p>{alert.text}</p>
-                      <div className={s.meta}>
-                        {platformName} · {alert.post.title} · 发现：{date(alert.foundAt)}
-                      </div>
-                      <p className={s.note}>触发原因：{alert.reasons.join('；')}</p>
-                      <Button variant='outline' size='sm' onClick={() => openRows('预警详情', [a])}>
-                        查看详情
-                      </Button>
-                    </div>
-                  </article>
-                );
-              })
-            ) : (
-              <Empty>尚无满足规则的正式品牌预警</Empty>
-            )}
-            <p className={s.note}>
-              医疗服务反馈均为原作者说法，未经事实核实。标记“已核实”仅记录处理进度，不自动改变情感分类或认定违规事实。
-            </p>
-          </Card>
-          <Card className={skin.panel}>
+          <div className={s.footer}>
+            <span>
+              最近数据更新：{loaded ? date(importedAt) : '待接入'} · 当前{platformName}原始作品{' '}
+              {view.posts.size} 篇
+            </span>
+            <DetailEntry onClick={() => openRows('监测记录及分类依据', view.visible)}>
+              监测记录 ›
+            </DetailEntry>
+          </div>
+          <Card className={cn(skin.panel, s.auditCard)}>
             <details className={s.audit}>
               <summary>人工核实与统计校验</summary>
               <p className={s.note}>
@@ -643,7 +728,10 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             }
           }}
         >
-          <SheetContent className={cn(s.sheet, s.root)}>
+          <SheetContent
+            className={cn(s.sheet, s.root)}
+            style={{ width: 'min(var(--dashboard-sheet-width-lg), 100vw)', maxWidth: '100vw' }}
+          >
             <SheetHeader>
               <SheetTitle>{currentPost ? '作品详情' : detail?.title}</SheetTitle>
               <SheetDescription>
@@ -662,6 +750,12 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                   <h2 className='mt-3 text-base font-semibold'>{currentPost.title}</h2>
                   <p className={s.meta}>
                     {currentPost.author} · {date(currentPost.publishedAt)} ·{' '}
+                    {currentPost.promotion && currentPost.promotion !== 'none' && (
+                      <Badge variant='outline'>
+                        {currentPost.promotion === 'confirmed' ? '已确认合作' : '疑似合作待核实'} ·
+                        排除第三方作品口碑
+                      </Badge>
+                    )}
                     {currentPost.account === 'official'
                       ? '官方账号'
                       : currentPost.account === 'external'
@@ -675,7 +769,7 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                     href={currentPost.url}
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-primary inline-flex items-center gap-1 underline'
+                    className='text-dashboard-accent-text inline-flex items-center gap-1 underline'
                   >
                     打开原始作品
                     <Icons.externalLink className='size-3' />
@@ -683,11 +777,13 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                   {(() => {
                     const snap = latestSnapshot(data, currentPost.id),
                       growth = dailyGrowth(data, currentPost.id),
-                      track = data.tracking.find((t) => t.postId === currentPost.id);
+                      track = data.tracking.find((t) => t.postId === currentPost.id),
+                      plan = trackingPlan(data, currentPost.id);
                     return (
                       <Card className='my-4 p-4'>
                         <p>
-                          当前点赞：{snap?.likes ?? '缺失'} · 当前评论：{snap?.comments ?? '缺失'}
+                          最近快照点赞：{snap?.likes ?? '缺失'} · 最近快照评论：
+                          {snap?.comments ?? '缺失'}
                         </p>
                         <p className={s.note}>
                           采集时间：{date(snap?.at ?? null)} ·{' '}
@@ -706,6 +802,18 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
                         <p className={s.note}>
                           首次发现：{date(track?.firstSeen ?? null)} · 普通追踪预留 5
                           天（首次为第1天）；本阶段未启动采集任务
+                          <br />
+                          {plan.continuous
+                            ? `持续追踪：${plan.reasons.join('、')}`
+                            : plan.active
+                              ? `常规追踪至 ${date(plan.until)}`
+                              : '常规追踪期已结束'}
+                          {plan.needsDetailLookup && (
+                            <>
+                              <br />
+                              待补充详情查询：零评论、未返回互动或尚无评论明细；不会自动发起查询。
+                            </>
+                          )}
                         </p>
                         {data.canManage && (
                           <Button
@@ -766,7 +874,10 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
           </SheetContent>
         </Sheet>
         <Sheet open={settings} onOpenChange={setSettings}>
-          <SheetContent className={cn(s.sheet, s.root)}>
+          <SheetContent
+            className={cn(s.sheet, s.root)}
+            style={{ width: 'min(var(--dashboard-sheet-width-md), 100vw)', maxWidth: '100vw' }}
+          >
             <SheetHeader>
               <SheetTitle>预警设置</SheetTitle>
               <SheetDescription>

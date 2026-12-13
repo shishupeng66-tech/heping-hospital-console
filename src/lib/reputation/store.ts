@@ -56,10 +56,30 @@ export function importDataset(
           );
         else put.run(kind, id, JSON.stringify(item));
       }
-    put.run('accounts', 'local', JSON.stringify(accounts));
+    const existingAccounts = db
+      .prepare("SELECT value FROM reputation_documents WHERE kind='accounts' AND id='local'")
+      .get() as { value: string } | undefined;
+    const mergedAccounts = new Map<string, unknown>();
+    for (const item of [
+      ...(existingAccounts ? JSON.parse(existingAccounts.value) : []),
+      ...(Array.isArray(accounts) ? accounts : [])
+    ])
+      mergedAccounts.set(`${item.platform || 'xiaohongshu'}:${item.id}`, item);
+    put.run('accounts', 'local', JSON.stringify([...mergedAccounts.values()]));
+    const previous = db.prepare("SELECT value FROM reputation_settings WHERE id='meta'").get() as
+      | { value: string }
+      | undefined;
+    const meta = previous ? JSON.parse(previous.value) : {};
     db.prepare(
       'INSERT INTO reputation_settings VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value'
-    ).run('meta', JSON.stringify({ importedAt: value.importedAt, issues: value.issues }));
+    ).run(
+      'meta',
+      JSON.stringify({
+        importedAt: [meta.importedAt, value.importedAt].filter(Boolean).toSorted().at(-1) || null,
+        issues: [...new Set([...(meta.issues || []), ...value.issues])],
+        imports: { ...meta.imports, ...value.imports }
+      })
+    );
   })();
   refreshAlerts(db);
 }
@@ -105,7 +125,27 @@ export function readDataset(db: Database.Database): ReputationDataset {
     rules: setting('rules') as AlertRules,
     canManage: false,
     importedAt: meta?.importedAt ?? null,
-    issues: meta?.issues ?? ['尚未导入本地测试样本']
+    issues: meta?.issues ?? ['尚未导入本地测试样本'],
+    imports: meta?.imports || {},
+    alertHistory: (
+      db.prepare('SELECT value,firstSeen FROM reputation_alerts ORDER BY firstSeen DESC').all() as {
+        value: string;
+        firstSeen: string;
+      }[]
+    ).map((row) => {
+      const alert = JSON.parse(row.value);
+      return {
+        ...alert,
+        foundAt: row.firstSeen,
+        assessment: {
+          ...alert.assessment,
+          status:
+            overrides.get(
+              `status:${alert.assessment.brand}:${alert.assessment.kind}:${alert.assessment.id}`
+            )?.status ?? alert.assessment.status
+        }
+      };
+    })
   };
 }
 function refreshAlerts(db: Database.Database) {

@@ -165,8 +165,6 @@
   line-height: 1.7;
 }
 .sheet {
-  width: min(780px, 100vw) !important;
-  max-width: min(780px, 100vw) !important;
   gap: 0;
   overflow: hidden;
 }
@@ -306,4 +304,195 @@ mark.hit {
 }
 .negative .dot {
   background: var(--sentiment-negative);
+}
+
+/* Phase four: one shared twelve-column layout for all platform routes. */
+.stack {
+  gap: var(--dashboard-grid-gap);
+}
+.stack .pair {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--dashboard-grid-gap);
+}
+.pair > .moodCard,
+.pair > .topCard {
+  grid-column: span 6;
+  min-width: 0;
+  padding: 18px 20px;
+}
+.moodCard {
+  min-height: 276px;
+}
+.moodCard.worksGradient {
+  background: linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--chart-1) 13%, transparent),
+      color-mix(in oklch, var(--chart-1) 3%, transparent) 65%,
+      transparent
+    )
+    var(--card);
+}
+.moodCard.commentsGradient {
+  background: linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--chart-2) 11%, transparent),
+      color-mix(in oklch, var(--chart-2) 3%, transparent) 65%,
+      transparent
+    )
+    var(--card);
+}
+.moodHeadline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 136px;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+.moodValue {
+  display: block;
+  font-size: clamp(32px, 3.1vw, 48px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  margin: 6px 0;
+}
+.moodValue:hover {
+  color: var(--dashboard-accent-text);
+}
+.moodHeadline .donutRow {
+  display: block;
+  min-height: 0;
+}
+.moodHeadline .donut {
+  width: 132px;
+  height: 132px;
+}
+.moodCard .legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.moodCard .legend button {
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 9px;
+  background: color-mix(in oklch, var(--card) 80%, transparent);
+}
+.moodCard .legend button:hover {
+  background: var(--accent);
+}
+.moodCard .legend button:hover > span,
+.moodCard .legend button:hover > span > span {
+  color: var(--accent-foreground);
+}
+.alertCenter {
+  padding: 18px 20px;
+  gap: 12px;
+}
+.alertCounters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.alertCounter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  font-size: 13px;
+  text-align: left;
+  background: var(--card);
+}
+.alertCounter strong {
+  margin-left: auto;
+  color: var(--foreground);
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.alertCounter:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.alertPreview {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-top: 1px solid var(--border);
+  padding: 10px 0 0;
+}
+.alertPreview strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.alertSummary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 4px 0;
+}
+.quietState {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  padding: 14px 0;
+}
+.topCard .empty {
+  min-height: 110px;
+}
+.topCard .record {
+  padding: 10px 0;
+}
+.topCard .recordBody h3,
+.topCard .recordBody > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.auditCard {
+  padding: 4px 14px;
+}
+.recordBody h3,
+.recordBody p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 950px) {
+  .moodHeadline {
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+  .moodHeadline .donut {
+    width: 108px;
+    height: 108px;
+  }
+}
+@media (max-width: 760px) {
+  .pair > .moodCard,
+  .pair > .topCard {
+    grid-column: 1 / -1;
+  }
+  .alertCounters {
+    grid-template-columns: 1fr;
+  }
+  .alertPreview {
+    flex-wrap: wrap;
+  }
+  .moodCard .legend {
+    gap: 5px;
+  }
 }

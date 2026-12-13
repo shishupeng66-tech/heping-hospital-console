@@ -32,7 +32,7 @@
     "test:brand": "node --experimental-strip-types --test tests/brand-influence.test.ts",
     "test:brand:ui": "playwright test --config playwright.brand.config.ts",
     "reputation:import": "node --env-file-if-exists=.env.local scripts/import-reputation.mjs",
-    "test:reputation": "node --experimental-strip-types --test tests/reputation.test.ts",
+    "test:reputation": "node --experimental-strip-types --test tests/reputation*.test.ts",
     "test:reputation:ui": "playwright test --config playwright.reputation.config.ts"
   },
   "dependencies": {

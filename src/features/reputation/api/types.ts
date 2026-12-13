@@ -14,6 +14,8 @@ export interface Assessment {
   medical: boolean;
   status: ReviewStatus;
   excluded: boolean;
+  exclusionCode?: string;
+  reviewMethod?: string;
 }
 export interface Post {
   id: string;
@@ -25,6 +27,8 @@ export interface Post {
   account: 'official' | 'external' | 'pending';
   url: string;
   publishedAt: string | null;
+  promotion?: 'none' | 'suspected' | 'confirmed';
+  titleSource?: 'source' | 'description' | 'missing';
 }
 export interface Comment {
   id: string;
@@ -79,6 +83,10 @@ export interface ReputationDataset {
   importedAt: string | null;
   canManage: boolean;
   issues: string[];
+  imports?: Partial<
+    Record<Platform, { importedAt: string | null; report: Record<string, unknown> }>
+  >;
+  alertHistory?: Alert[];
 }
 export type ReputationMutation =
   | { action: 'rules'; rules: AlertRules }
