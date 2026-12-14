@@ -332,7 +332,13 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             <strong>判断依据：</strong>
             {a.reason}
             {a.reviewMethod && (
-              <p className={s.note}>审核依据：本地原文及上下文试审，等待管理者复核</p>
+              <p className={s.note}>
+                {a.reviewMethod === '模型分析'
+                  ? '分析来源：模型自动分类，可按需人工纠错。'
+                  : a.reviewMethod === '人工纠错'
+                    ? '分类来源：管理者人工纠错，优先于模型结果。'
+                    : '分类来源：本地原文及上下文试审记录。'}
+              </p>
             )}
             {view.alerts.find(
               (alert) => alert.assessment.id === a.id && alert.assessment.kind === a.kind

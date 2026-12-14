@@ -34,7 +34,9 @@
     ".next-brand-test/types/**/*.ts",
     ".next-brand-test/dev/types/**/*.ts",
     ".next-reputation-test/types/**/*.ts",
-    ".next-reputation-test/dev/types/**/*.ts"
+    ".next-reputation-test/dev/types/**/*.ts",
+    ".next-social-preview/types/**/*.ts",
+    ".next-social-preview/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules", "plans"]
 }

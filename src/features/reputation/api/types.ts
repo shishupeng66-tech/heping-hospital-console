@@ -32,6 +32,7 @@ export interface Post {
   publishedAt: string | null;
   promotion?: 'none' | 'suspected' | 'confirmed';
   titleSource?: 'source' | 'description' | 'missing';
+  authorUnlisted?: boolean;
 }
 export interface Comment {
   id: string;
@@ -90,6 +91,9 @@ export interface AnalysisRecord {
   fingerprint: string;
   model: string | null;
   updatedAt: string;
+  thirdParty?: boolean | null;
+  marketing?: boolean | null;
+  evidence?: string;
 }
 export interface AnalysisSummary {
   configured: boolean;

@@ -129,6 +129,7 @@ export function readDataset(db: Database.Database): ReputationDataset {
             brand,
             sentiment: record.sentiment,
             reason: record.reason,
+            evidence: record.evidence ?? source.evidence,
             excluded: record.status === 'excluded',
             exclusionCode: record.status === 'excluded' ? 'ai-excluded' : undefined,
             reviewMethod: '模型分析',
@@ -142,7 +143,7 @@ export function readDataset(db: Database.Database): ReputationDataset {
             brand,
             sentiment: record.sentiment,
             reason: record.reason,
-            evidence: '',
+            evidence: record.evidence ?? '',
             target: brand === 'professor' ? '郭海科教授' : '和平眼科医院',
             mixed: false,
             medical: false,
@@ -169,6 +170,7 @@ export function readDataset(db: Database.Database): ReputationDataset {
           brand: value.brand,
           sentiment: value.sentiment,
           reason: value.reason || source.reason,
+          reviewMethod: '人工纠错',
           excluded: value.sentiment === 'unknown',
           exclusionCode: value.sentiment === 'unknown' ? 'manual-unknown' : undefined
         }
@@ -261,7 +263,13 @@ export function saveAnalysisRecords(
     const put = db.prepare(
       'INSERT INTO reputation_ai_analysis(id,kind,targetId,status,value,fingerprint,updatedAt) VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status,value=excluded.value,fingerprint=excluded.fingerprint,updatedAt=excluded.updatedAt'
     );
-    for (const record of records)
+    for (const record of records) {
+      if (record.status === 'failed' || record.status === 'unconfigured') {
+        const previous = db
+          .prepare('SELECT status FROM reputation_ai_analysis WHERE id=?')
+          .get(record.id) as { status: string } | undefined;
+        if (previous && ['analyzed', 'excluded'].includes(previous.status)) continue;
+      }
       put.run(
         record.id,
         record.kind,
@@ -271,6 +279,7 @@ export function saveAnalysisRecords(
         record.fingerprint,
         record.updatedAt
       );
+    }
     db.prepare('INSERT INTO reputation_audit(actor,at,action,target) VALUES (?,?,?,?)').run(
       actor,
       new Date().toISOString(),
