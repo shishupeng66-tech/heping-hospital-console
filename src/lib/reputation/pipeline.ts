@@ -55,6 +55,30 @@ interface Item {
 }
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const keyOf = (platform: Platform, kind: Kind, id: string) => `${platform}:${kind}:${id}`;
+function touchDataset(db: Database.Database, platforms: SocialPlatform[], at: string) {
+  const row = db.prepare("SELECT value FROM reputation_settings WHERE id='meta'").get() as
+    | { value: string }
+    | undefined;
+  const meta = row ? JSON.parse(row.value) : {},
+    imports = { ...meta.imports };
+  for (const platform of platforms) {
+    const previous = imports[platform] || { report: { source: 'automatic-social-worker' } };
+    imports[platform] = {
+      ...previous,
+      importedAt: [previous.importedAt, at].filter(Boolean).toSorted().at(-1)
+    };
+  }
+  db.prepare(
+    "INSERT INTO reputation_settings VALUES('meta',?) ON CONFLICT(id) DO UPDATE SET value=excluded.value"
+  ).run(
+    JSON.stringify({
+      ...meta,
+      imports,
+      issues: meta.issues || ['本地社媒助手导出；原始文件保留，当前样本不代表全平台口碑。'],
+      importedAt: [meta.importedAt, at].filter(Boolean).toSorted().at(-1)
+    })
+  );
+}
 export function contentFingerprint(target: Target): string {
   return sha(
     JSON.stringify([
@@ -147,7 +171,13 @@ function protectedItem(db: Database.Database, kind: Kind, id: string): boolean {
   ).some((row) => {
     const a = JSON.parse(row.value);
     return (
-      a.kind === kind && a.id === id && a.excluded && /管理者.*排除|明确要求排除/.test(a.reason)
+      a.kind === kind &&
+      a.id === id &&
+      a.excluded &&
+      (/管理者.*排除|明确要求排除|昵称疑似.*官方|官方回复|流量卡广告/.test(a.reason) ||
+        ['suspected-official', 'contact-promotion', 'suspected-promotion'].includes(
+          a.exclusionCode
+        ))
     );
   });
 }
@@ -478,6 +508,11 @@ export function scanSocialFiles(db: Database.Database, options: ScanOptions) {
               continuous: false
             })
           );
+        const latest = parsed.snapshots
+          .map((s) => s.at)
+          .toSorted()
+          .at(-1);
+        if (latest) touchDataset(db, [input.platform], latest);
         db.prepare(
           `INSERT INTO social_files(hash,path,platform,kind,state,attempts,updated) VALUES(?,?,?,?,'processed',1,?) ON CONFLICT(hash) DO UPDATE SET state='processed',error=NULL,updated=excluded.updated`
         ).run(input.hash, input.path, input.platform, input.kind, now);
@@ -713,6 +748,7 @@ export async function analyzeSocialQueue(
     processed = 0,
     failures = 0,
     reason = '';
+  const publishedPlatforms = new Set<SocialPlatform>();
   const summary: AnalysisSummary = {
     configured: true,
     scanned: pending.length,
@@ -752,6 +788,7 @@ export async function analyzeSocialQueue(
         updatedAt: new Date().toISOString()
       };
       db.transaction(() => publish(db, row, target, record))();
+      publishedPlatforms.add(row.platform);
       processed++;
       summary.excluded++;
       continue;
@@ -855,6 +892,7 @@ export async function analyzeSocialQueue(
               updatedAt: new Date().toISOString()
             };
             if (publish(db, item, targets.get(`${item.kind}:${item.id}`)!, record)) {
+              publishedPlatforms.add(item.platform);
               if (valid) summary.analyzed++;
               else summary.excluded++;
               processed++;
@@ -904,13 +942,7 @@ export async function analyzeSocialQueue(
       id
     );
     recordAiRun(db, summary, 'social-pipeline');
-    const meta = db.prepare("SELECT value FROM reputation_settings WHERE id='meta'").get() as
-      | { value: string }
-      | undefined;
-    if (processed && meta)
-      db.prepare("UPDATE reputation_settings SET value=? WHERE id='meta'").run(
-        JSON.stringify({ ...JSON.parse(meta.value), importedAt: new Date().toISOString() })
-      );
+    if (processed) touchDataset(db, [...publishedPlatforms], new Date().toISOString());
   })();
   return {
     id,

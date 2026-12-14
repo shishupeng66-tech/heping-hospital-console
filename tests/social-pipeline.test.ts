@@ -209,6 +209,7 @@ test('互动快照更新不触发重分析；文本或上下文变化入队，�
     t.write('comments.xlsx', [reply()]);
     t.ingest();
     await analyzeSocialQueue(t.db, runner(), limits);
+    const beforeImportAt = readDataset(t.db).imports?.douyin?.importedAt;
     const firstSeen = (
       t.db.prepare("SELECT value FROM reputation_documents WHERE kind='tracking'").get() as {
         value: string;
@@ -232,6 +233,7 @@ test('互动快照更新不触发重分析；文本或上下文变化入队，�
       ).value,
       firstSeen
     );
+    assert.notEqual(readDataset(t.db).imports?.douyin?.importedAt, beforeImportAt);
     t.write('changed.xlsx', [
       { ...post(), 视频描述: '和平眼科新的体验记录', 采集时间: '2026-12-15 11:00:00' }
     ]);
@@ -782,6 +784,55 @@ test('命令行默认拒绝正式库和未经确认的付费开关；策略变�
     `
       ],
       { env: { ...process.env, MODELS_DATABASE_PATH: join(t.dir, 'model.sqlite') }, stdio: 'pipe' }
+    );
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('既有疑似官方回复和营销排除标记不被自动分析覆盖', async () => {
+  const t = fixture();
+  try {
+    t.db.prepare('INSERT INTO reputation_documents VALUES(?,?,?)').run(
+      'assessments',
+      `hospital:comment:${commentId}`,
+      JSON.stringify({
+        id: commentId,
+        kind: 'comment',
+        brand: 'hospital',
+        sentiment: 'irrelevant',
+        excluded: true,
+        reason: '昵称疑似医院官方账号，待核实；排除第三方口碑',
+        exclusionCode: 'suspected-official'
+      })
+    );
+    t.write('works.xlsx', [post()]);
+    t.write('comments.xlsx', [reply()]);
+    t.ingest();
+    const mock = runner();
+    await analyzeSocialQueue(
+      t.db,
+      {
+        ...mock,
+        run: async (text, signal) => {
+          assert(!text.includes('和平眼科服务很好'));
+          return mock.run(text, signal);
+        }
+      },
+      limits
+    );
+    assert.equal(
+      (
+        t.db.prepare('SELECT state FROM social_items WHERE id=?').get(commentId) as {
+          state: string;
+        }
+      ).state,
+      'manual'
+    );
+    assert.equal(
+      reputationView(readDataset(t.db), 'hospital', 'douyin', 0, new Date().toISOString())
+        .commentStats.total,
+      0
     );
   } finally {
     t.cleanup();
