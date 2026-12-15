@@ -81,25 +81,28 @@ function unique<T>(rows: T[], key: (item: T) => string): void {
   if (new Set(rows.map(key)).size !== rows.length)
     throw new Error('同一导出含重复ID，拒绝静默覆盖');
 }
-export function parseReputationExports(
+export function parseReputationSources(
   platform: Platform,
   works: ExportSheet,
   replies: ExportSheet,
-  manual: ManualAnnotations
+  accounts: ManualAnnotations['accounts'],
+  existingPosts: Post[] = []
 ) {
   if (!['xiaohongshu', 'douyin'].includes(platform)) throw new Error('当前平台尚未接入导出');
   const dy = platform === 'douyin';
   const postKey = dy ? '视频ID' : '笔记ID';
   const bodyKey = dy ? '视频描述' : '笔记内容';
   const authorKey = dy ? '达人UID' : '博主ID';
-  for (const key of [postKey, bodyKey, authorKey, '发布时间', '采集时间'])
+  for (const key of works.headers.length
+    ? [postKey, bodyKey, authorKey, '发布时间', '采集时间']
+    : [])
     if (!works.headers.includes(key)) throw new Error(`作品缺少列：${key}`);
-  for (const key of ['评论ID', postKey, '评论内容', '采集时间'])
+  for (const key of replies.headers.length ? ['评论ID', postKey, '评论内容', '采集时间'] : [])
     if (!replies.headers.includes(key)) throw new Error(`评论缺少列：${key}`);
   unique(works.rows, (r) => id(r[postKey], dy));
   unique(replies.rows, (r) => id(r.评论ID, dy));
   const posts: Post[] = works.rows.map((r) => {
-    const account = manual.accounts.find(
+    const account = accounts.find(
       (a) => a.id === r[authorKey] && (!a.platform || a.platform === platform)
     );
     return {
@@ -128,8 +131,10 @@ export function parseReputationExports(
     quoteId: r.引用的评论ID?.trim() ? id(r.引用的评论ID, dy) : null,
     quoteText: r.引用的评论内容 || null
   }));
-  const byId = new Map(posts.map((p) => [p.id, p]));
+  const byId = new Map([...existingPosts, ...posts].map((p) => [p.id, p]));
   for (const c of comments) if (!byId.has(c.postId)) throw new Error('评论关联作品缺失');
+  for (const c of comments)
+    if (byId.get(c.postId)!.platform !== platform) throw new Error('评论与作品平台不一致');
   const snapshots: Snapshot[] = [];
   for (const [rows, kind] of [
     [works.rows, dy ? 'videos' : 'notes'],
@@ -153,6 +158,23 @@ export function parseReputationExports(
     }
     snapshots.push(...batch.values());
   }
+  return { posts, comments, snapshots };
+}
+export function parseReputationExports(
+  platform: Platform,
+  works: ExportSheet,
+  replies: ExportSheet,
+  manual: ManualAnnotations
+) {
+  if (!['xiaohongshu', 'douyin'].includes(platform)) throw new Error('当前平台尚未接入导出');
+  const dy = platform === 'douyin';
+  const { posts, comments, snapshots } = parseReputationSources(
+    platform,
+    works,
+    replies,
+    manual.accounts
+  );
+  const byId = new Map(posts.map((p) => [p.id, p]));
   const assessments: Assessment[] = [];
   for (const brand of ['hospital', 'professor'] as const)
     for (const [kind, rows] of [

@@ -11,8 +11,8 @@ import {
   type GatewayChannel,
   type GatewayPage,
   type GatewayLog
-} from './gateway';
-import { modelStore } from './store';
+} from './gateway.ts';
+import { modelStore, type ModelPolicy } from './store.ts';
 export const chatBody = z.object({
   messages: z
     .array(
@@ -37,10 +37,13 @@ async function prepareInvocationUnsafe(
   employee: string,
   module: 'ai-chat' | 'connection-test' | 'reputation-analysis',
   messages: { role: 'user' | 'assistant'; content: string }[],
-  signal: AbortSignal
+  signal: AbortSignal,
+  expectedPolicy?: ModelPolicy
 ) {
   const store = modelStore();
   const policy = store.getPolicy(module);
+  if (expectedPolicy && JSON.stringify(policy) !== JSON.stringify(expectedPolicy))
+    throw new ModelError(409, '模型配置已更新，自动任务已暂停');
   const channel = await gateway<GatewayChannel>(`/api/channel/${policy.channelId}`);
   if (channel.status !== 1 || !channel.models.split(',').includes(policy.model))
     throw new ModelError(403, '模型或供应商已停用，请联系管理员');
@@ -116,10 +119,11 @@ export async function prepareInvocation(
   employee: string,
   module: 'ai-chat' | 'connection-test' | 'reputation-analysis',
   messages: { role: 'user' | 'assistant'; content: string }[],
-  signal: AbortSignal
+  signal: AbortSignal,
+  expectedPolicy?: ModelPolicy
 ) {
   try {
-    return await prepareInvocationUnsafe(employee, module, messages, signal);
+    return await prepareInvocationUnsafe(employee, module, messages, signal, expectedPolicy);
   } catch (error) {
     if (error instanceof ModelError) modelStore().reject(module, employee);
     throw error;

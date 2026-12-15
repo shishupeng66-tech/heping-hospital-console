@@ -8,6 +8,8 @@ import {
   TopProductsTile
 } from '@/features/overview/components/overview-tiles';
 import React from 'react';
+import { getOverview } from '@/features/overview/api/data';
+import { OverviewProvider } from '@/features/overview/components/overview-context';
 
 // Bento grid: 1 column on phones, 2 on tablets, 4 on desktop. The four slots (revenue,
 // devices, sales, weekly visitors) stream in through parallel routes with their own
@@ -25,31 +27,36 @@ export default async function OverViewLayout({
   area_stats: React.ReactNode;
 }) {
   await requireUser();
+  const data = await getOverview();
 
   return (
-    <PageContainer>
-      <div className='flex flex-1 flex-col gap-4'>
-        <div>
-          <h2 className='text-2xl font-bold tracking-tight'>欢迎回来</h2>
-          <p className='text-muted-foreground text-sm'>查看近期业务数据与工作进展。</p>
+    <OverviewProvider data={data}>
+      <PageContainer>
+        <div className='flex flex-1 flex-col gap-4'>
+          <div>
+            <h2 className='text-2xl font-bold tracking-tight'>品牌经营总览</h2>
+            <p className='text-muted-foreground text-sm'>
+              查看医院品牌经营成果、AI品牌影响力与最新舆情动态。
+            </p>
+          </div>
+
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4'>
+            <div className='md:col-span-2 lg:row-span-2'>{area_stats}</div>
+            <KpiTile kpiKey='customers' />
+            <KpiTile kpiKey='accounts' />
+            <GoalTile />
+            <KpiTile kpiKey='orders' bars />
+
+            <ChannelsTile className='md:col-span-2' />
+            <div>{pie_stats}</div>
+            <div>{sales}</div>
+
+            <div className='md:col-span-2'>{bar_stats}</div>
+            <ActivityTile />
+            <TopProductsTile />
+          </div>
         </div>
-
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4'>
-          <div className='md:col-span-2 lg:row-span-2'>{area_stats}</div>
-          <KpiTile kpiKey='customers' />
-          <KpiTile kpiKey='accounts' />
-          <GoalTile />
-          <KpiTile kpiKey='orders' bars />
-
-          <ChannelsTile className='md:col-span-2' />
-          <div>{pie_stats}</div>
-          <div>{sales}</div>
-
-          <div className='md:col-span-2'>{bar_stats}</div>
-          <ActivityTile />
-          <TopProductsTile />
-        </div>
-      </div>
-    </PageContainer>
+      </PageContainer>
+    </OverviewProvider>
   );
 }

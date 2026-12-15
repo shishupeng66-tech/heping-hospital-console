@@ -332,7 +332,13 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             <strong>判断依据：</strong>
             {a.reason}
             {a.reviewMethod && (
-              <p className={s.note}>审核依据：本地原文及上下文试审，等待管理者复核</p>
+              <p className={s.note}>
+                {a.reviewMethod === '模型分析'
+                  ? '分析来源：模型自动分类，可按需人工纠错。'
+                  : a.reviewMethod === '人工纠错'
+                    ? '分类来源：管理者人工纠错，优先于模型结果。'
+                    : '分类来源：本地原文及上下文试审记录。'}
+              </p>
             )}
             {view.alerts.find(
               (alert) => alert.assessment.id === a.id && alert.assessment.kind === a.kind
@@ -493,7 +499,11 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             <span>检测关键词：{target.keyword}</span>
             <span>数据更新：{loaded ? date(importedAt) : '待接入'}</span>
             <span>按发布时间筛选（北京时间）</span>
-            <span>仅本地解析 · 无自动采集 · 无模型调用</span>
+            <span>
+              {data.assessments.some((assessment) => assessment.aiAnalyzed)
+                ? '已读取已保存的 AI 分析 · 无自动采集 · 刷新不调用模型'
+                : '仅本地解析 · 无自动采集 · 无模型调用'}
+            </span>
           </div>
           <div className={s.pair}>
             {[

@@ -1,6 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
+import { useOverview } from './overview-context';
+import { money } from '../api/types';
+import type { Range } from '../api/types';
+export type { Range } from '../api/types';
 import {
   Area,
   AreaChart,
@@ -27,162 +31,34 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
-// ---------- data ----------
-
-const revenueByRange = {
-  '7d': [
-    { label: '周一', revenue: 1840 },
-    { label: '周二', revenue: 2310 },
-    { label: '周三', revenue: 1980 },
-    { label: '周四', revenue: 2760 },
-    { label: '周五', revenue: 3120 },
-    { label: '周六', revenue: 2540 },
-    { label: '周日', revenue: 2890 }
-  ],
-  '30d': Array.from({ length: 30 }, (_, i) => ({
-    label: `${i + 1}`,
-    revenue: Math.round(1800 + Math.sin(i / 3) * 520 + i * 42 + ((i * 37) % 11) * 40)
-  })),
-  '12m': [
-    { label: '1 月', revenue: 18200 },
-    { label: '2 月', revenue: 21400 },
-    { label: '3 月', revenue: 19800 },
-    { label: '4 月', revenue: 24600 },
-    { label: '5 月', revenue: 23100 },
-    { label: '6 月', revenue: 27900 },
-    { label: '7 月', revenue: 26300 },
-    { label: '8 月', revenue: 31200 },
-    { label: '9 月', revenue: 29800 },
-    { label: '10 月', revenue: 34500 },
-    { label: '11 月', revenue: 38100 },
-    { label: '12 月', revenue: 41700 }
-  ]
-};
-export type Range = keyof typeof revenueByRange;
-
-const rangeTotals: Record<Range, { value: string; delta: number }> = {
-  '7d': { value: '$17,440', delta: 8.2 },
-  '30d': { value: '$71,906', delta: 12.5 },
-  '12m': { value: '$336,600', delta: 24.1 }
-};
-
 export const kpis = [
-  {
-    key: 'customers',
-    short: '客户',
-    label: '新增客户',
-    value: '1,234',
-    delta: -2.4,
-    hint: '较上月',
-    icon: Icons.teams,
-    spark: [42, 38, 45, 40, 36, 39, 34, 37, 33, 35, 31, 32]
-  },
-  {
-    key: 'accounts',
-    short: '账号',
-    label: '活跃账号',
-    value: '45,678',
-    delta: 12.5,
-    hint: '较上月',
-    icon: Icons.user,
-    spark: [20, 24, 23, 28, 30, 29, 34, 36, 35, 40, 43, 46]
-  },
-  {
-    key: 'orders',
-    short: '订单',
-    label: '订单',
-    value: '3,921',
-    delta: 6.1,
-    hint: '较上月',
-    icon: Icons.product,
-    spark: [30, 32, 29, 35, 34, 38, 37, 41, 39, 43, 42, 45]
-  },
-  {
-    key: 'conversion',
-    short: '转化率',
-    label: '转化率',
-    value: '4.5%',
-    delta: 0.8,
-    hint: '较上月',
-    icon: Icons.trendingUp,
-    spark: [3.1, 3.4, 3.3, 3.6, 3.8, 3.7, 3.9, 4.1, 4.0, 4.3, 4.4, 4.5]
-  }
-];
-
-const channels = [
-  { name: '自然搜索', value: 38, visitors: '12.4k' },
-  { name: '直接访问', value: 24, visitors: '7.8k' },
-  { name: '社交平台', value: 18, visitors: '5.9k' },
-  { name: '外部引荐', value: 12, visitors: '3.9k' },
-  { name: '邮箱', value: 8, visitors: '2.6k' }
-];
-
-const devices = [
-  { device: 'desktop', visitors: 5420, fill: 'var(--color-desktop)' },
-  { device: 'mobile', visitors: 3890, fill: 'var(--color-mobile)' },
-  { device: 'tablet', visitors: 1210, fill: 'var(--color-tablet)' }
-];
+  { key: 'customers', label: '活动场次', icon: Icons.teams },
+  { key: 'accounts', label: '活动转化', icon: Icons.user },
+  { key: 'orders', label: '活动累计预算', icon: Icons.product }
+] as const;
 const deviceConfig = {
-  visitors: { label: '访客' },
-  desktop: { label: '电脑端', color: 'var(--chart-1)' },
-  mobile: { label: '手机端', color: 'var(--chart-2)' },
-  tablet: { label: '平板端', color: 'var(--chart-3)' }
+  visitors: { label: '有效回答' },
+  mention: { label: '提及', color: 'var(--chart-1)' },
+  notMention: { label: '未提及', color: 'var(--chart-2)' }
 } satisfies ChartConfig;
-
-const weekly = [
-  { day: '周一', new: 120, returning: 210 },
-  { day: '周二', new: 160, returning: 240 },
-  { day: '周三', new: 140, returning: 220 },
-  { day: '周四', new: 190, returning: 280 },
-  { day: '周五', new: 230, returning: 300 },
-  { day: '周六', new: 170, returning: 190 },
-  { day: '周日', new: 150, returning: 180 }
-];
 const weeklyConfig = {
-  new: { label: '新访客', color: 'var(--chart-1)' },
-  returning: { label: '回访访客', color: 'var(--chart-2)' }
+  positive: { label: '正面', color: 'var(--sentiment-positive)' },
+  neutral: { label: '中性', color: 'var(--sentiment-neutral)' },
+  negative: { label: '负面', color: 'var(--sentiment-negative)' }
 } satisfies ChartConfig;
-
-const sales = [
-  { name: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '+$1,999.00' },
-  { name: 'Jackson Lee', email: 'jackson.lee@email.com', amount: '+$39.00' },
-  { name: 'Isabella Nguyen', email: 'isabella.nguyen@email.com', amount: '+$299.00' },
-  { name: 'William Kim', email: 'will@email.com', amount: '+$99.00' },
-  { name: 'Sofia Davis', email: 'sofia.davis@email.com', amount: '+$39.00' }
-];
-
-const activity = [
-  { icon: Icons.creditCard, text: '已支付 12,400 美元', time: '2 分钟前' },
-  { icon: Icons.teams, text: '18 位成员已接受团队邀请', time: '1 小时前' },
-  { icon: Icons.product, text: '库存不足：无线耳机', time: '3 小时前' },
-  { icon: Icons.badgeCheck, text: '季度报告已发布', time: '昨天' }
-];
-
-const topProducts = [
-  { name: '无线耳机', sold: 1204, share: 86 },
-  { name: 'S2 智能手表', sold: 932, share: 67 },
-  { name: '人体工学办公椅', sold: 611, share: 44 },
-  { name: 'USB-C 扩展坞', sold: 408, share: 29 }
-];
-
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0])
-    .join('');
+const initials = (name: string) => name.slice(0, 2);
 
 // ---------- small pieces ----------
 
-export function Delta({ value, className }: { value: number; className?: string }) {
-  const up = value >= 0;
+export function Delta({ value, className }: { value: number | null; className?: string }) {
+  const up = value === null || value >= 0;
   return (
     <Badge
       variant='outline'
       className={cn('gap-1 tabular-nums', !up && 'text-destructive', className)}
     >
-      {up ? <Icons.trendingUp /> : <Icons.trendingDown />}
-      {up ? '+' : ''}
-      {value}%
+      {value !== null && (up ? <Icons.trendingUp /> : <Icons.trendingDown />)}
+      {value === null ? '无同期基准' : `${up ? '+' : ''}${value}%`}
     </Badge>
   );
 }
@@ -213,7 +89,7 @@ export function Sparkline({
   type = 'area',
   className
 }: {
-  data: number[];
+  data: (number | null)[];
   type?: 'area' | 'bar';
   className?: string;
 }) {
@@ -258,7 +134,7 @@ export function Sparkline({
 }
 
 const revenueConfig = {
-  revenue: { label: '收入', color: 'var(--chart-1)' }
+  revenue: { label: '活动业绩（元）', color: 'var(--chart-1)' }
 } satisfies ChartConfig;
 
 export function RangeToggle({
@@ -295,9 +171,10 @@ export function RevenueChart({
   className?: string;
   axis?: boolean;
 }) {
+  const { data } = useOverview();
   return (
     <ChartContainer config={revenueConfig} className={cn('aspect-auto w-full', className)}>
-      <AreaChart data={revenueByRange[range]} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
+      <AreaChart data={data.periods[range].trend} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
         <defs>
           <linearGradient id='lab-revenue' x1='0' y1='0' x2='0' y2='1'>
             <stop offset='0%' stopColor='var(--color-revenue)' stopOpacity={0.4} />
@@ -331,13 +208,18 @@ export function RevenuePanel({
   size?: 'default' | 'hero';
   axis?: boolean;
 }) {
-  const [range, setRange] = useState<Range>('12m');
-  const total = rangeTotals[range];
+  const { range, setRange, period, data } = useOverview();
+  const total = { value: money(period.revenue), delta: period.delta };
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex flex-col gap-1'>
-          <span className='text-muted-foreground text-sm'>总收入</span>
+          <span
+            className='text-muted-foreground text-sm'
+            title={`${period.label} · 活动明细口径 · 金额单位元；年度按源表1—12月累计，短周期按开始日期；无记录不代表确认零发生。最后同步：${data.activitySyncedAt ?? '尚无'}。${data.unavailable.join('；')}`}
+          >
+            <Link href='/dashboard/activities'>活动累计业绩 · {period.label}</Link>
+          </span>
           <div className='flex flex-wrap items-center gap-2'>
             <span
               className={cn(
@@ -357,7 +239,7 @@ export function RevenuePanel({
   );
 }
 
-export function GoalRing({ value, className }: { value: number; className?: string }) {
+export function GoalRing({ value, className }: { value: number | null; className?: string }) {
   return (
     <div className={cn('relative mx-auto aspect-square w-full max-w-40', className)}>
       <ChartContainer
@@ -365,7 +247,11 @@ export function GoalRing({ value, className }: { value: number; className?: stri
         className='aspect-square w-full'
       >
         <RadialBarChart
-          data={[{ goal: value, fill: 'var(--color-goal)' }]}
+          data={
+            value === null
+              ? []
+              : [{ goal: Math.min(100, Math.max(0, value)), fill: 'var(--color-goal)' }]
+          }
           innerRadius='78%'
           outerRadius='100%'
           startAngle={90}
@@ -376,7 +262,9 @@ export function GoalRing({ value, className }: { value: number; className?: stri
         </RadialBarChart>
       </ChartContainer>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
-        <span className='text-2xl font-semibold tabular-nums'>{value}%</span>
+        <span className='text-2xl font-semibold tabular-nums'>
+          {value === null ? '—' : `${value.toFixed(1)}%`}
+        </span>
         <span className='text-muted-foreground text-xs'>目标完成度</span>
       </div>
     </div>
@@ -384,20 +272,30 @@ export function GoalRing({ value, className }: { value: number; className?: stri
 }
 
 export function ChannelBars() {
+  const { period } = useOverview();
+  const channels = period.departments.map((d) => ({
+    name: d.name,
+    value: d.share,
+    visitors: money(d.value)
+  }));
+  const max = Math.max(0, ...channels.map((c) => c.value));
   return (
-    <ul className='flex flex-col gap-3'>
+    <ul className='flex flex-col gap-3' style={{ minHeight: '13rem' }}>
+      {!channels.length && <li className='text-muted-foreground text-sm'>该周期暂无已录入业绩</li>}
       {channels.map((c) => (
         <li key={c.name} className='flex flex-col gap-1.5'>
           <div className='flex items-center justify-between text-sm'>
-            <span>{c.name}</span>
+            <span>
+              <Link href='/dashboard/activities'>{c.name}</Link>
+            </span>
             <span className='text-muted-foreground tabular-nums'>
-              {c.visitors} · {c.value}%
+              {c.visitors} · {c.value.toFixed(1)}%
             </span>
           </div>
           <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
             <div
               className='bg-chart-1 h-full rounded-full'
-              style={{ width: `${(c.value / channels[0].value) * 100}%` }}
+              style={{ width: `${max ? (c.value / max) * 100 : 0}%` }}
             />
           </div>
         </li>
@@ -407,7 +305,18 @@ export function ChannelBars() {
 }
 
 export function DeviceDonut({ className }: { className?: string }) {
-  const total = devices.reduce((sum, d) => sum + d.visitors, 0);
+  const { data } = useOverview();
+  const total = data.geo.valid;
+  const devices = total
+    ? [
+        { device: 'mention' as const, visitors: data.geo.mention, fill: 'var(--color-mention)' },
+        {
+          device: 'notMention' as const,
+          visitors: data.geo.notMention,
+          fill: 'var(--color-notMention)'
+        }
+      ]
+    : [];
   return (
     <div className='flex flex-col gap-4'>
       <div className={cn('relative mx-auto aspect-square w-full max-w-44', className)}>
@@ -427,54 +336,95 @@ export function DeviceDonut({ className }: { className?: string }) {
           </PieChart>
         </ChartContainer>
         <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center'>
-          <span className='text-xl font-semibold tabular-nums'>{(total / 1000).toFixed(1)}k</span>
-          <span className='text-muted-foreground text-xs'>visitors</span>
+          <span className='text-xl font-semibold tabular-nums'>
+            {data.geo.rate === null ? '待接入' : `${data.geo.rate.toFixed(1)}%`}
+          </span>
+          <span className='text-muted-foreground text-xs'>正文提及率</span>
         </div>
       </div>
       <ul className='grid grid-cols-3 gap-2 text-xs'>
         {devices.map((d) => (
-          <li key={d.device} className='flex flex-col items-center gap-0.5'>
+          <li key={deviceConfig[d.device].label} className='flex flex-col items-center gap-0.5'>
             <span className='flex items-center gap-1.5 capitalize'>
               <span
                 className='size-2 rounded-full'
-                style={{ background: deviceConfig[d.device as 'desktop'].color }}
+                style={{ background: deviceConfig[d.device].color }}
               />
-              {d.device}
+              {deviceConfig[d.device].label}
             </span>
             <span className='text-muted-foreground tabular-nums'>
               {Math.round((d.visitors / total) * 100)}%
             </span>
           </li>
         ))}
+        <li className='flex flex-col items-center gap-0.5'>
+          <span>有效回答</span>
+          <span className='text-muted-foreground tabular-nums'>
+            {total ? `${total}份` : '暂无样本'}
+          </span>
+        </li>
       </ul>
     </div>
   );
 }
 
 export function WeeklyBars({ className }: { className?: string }) {
+  const { data } = useOverview();
+  const weekly = data.reputation.rows;
+  const openPlatform = (index: number) => {
+    if (weekly[index]) window.location.assign(`/dashboard/reputation/${weekly[index].platform}`);
+  };
   return (
     <ChartContainer config={weeklyConfig} className={cn('aspect-auto w-full', className)}>
       <BarChart data={weekly} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} strokeDasharray='3 3' />
-        <XAxis dataKey='day' tickLine={false} axisLine={false} tickMargin={8} />
+        <XAxis dataKey='label' tickLine={false} axisLine={false} tickMargin={8} />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator='dashed' />} />
-        <Bar dataKey='returning' stackId='a' fill='var(--color-returning)' radius={[0, 0, 4, 4]} />
-        <Bar dataKey='new' stackId='a' fill='var(--color-new)' radius={[4, 4, 0, 0]} />
+        <Bar
+          onClick={(_, index) => openPlatform(index)}
+          dataKey='positive'
+          stackId='a'
+          fill='var(--color-positive)'
+          radius={[0, 0, 4, 4]}
+        />
+        <Bar
+          onClick={(_, index) => openPlatform(index)}
+          dataKey='neutral'
+          stackId='a'
+          fill='var(--color-neutral)'
+        />
+        <Bar
+          onClick={(_, index) => openPlatform(index)}
+          dataKey='negative'
+          stackId='a'
+          fill='var(--color-negative)'
+          radius={[4, 4, 0, 0]}
+        />
       </BarChart>
     </ChartContainer>
   );
 }
 
-export function SalesList({ limit = sales.length }: { limit?: number }) {
+export function SalesList({ limit = 5 }: { limit?: number }) {
+  const { period } = useOverview();
+  const sales = period.recent.map((a) => ({
+    name: a.name,
+    email: `${a.department} · ${a.date}`,
+    amount: money(a.amount),
+    id: a.id
+  }));
   return (
-    <ul className='flex flex-col gap-4'>
+    <ul className='flex flex-col gap-4' style={{ minHeight: '15.25rem' }}>
+      {!sales.length && <li className='text-muted-foreground text-sm'>该周期暂无已录入活动</li>}
       {sales.slice(0, limit).map((s) => (
-        <li key={s.email} className='flex items-center gap-3'>
+        <li key={s.id} className='flex items-center gap-3'>
           <Avatar className='size-9'>
             <AvatarFallback className='text-xs'>{initials(s.name)}</AvatarFallback>
           </Avatar>
           <div className='flex min-w-0 flex-1 flex-col'>
-            <span className='truncate text-sm font-medium'>{s.name}</span>
+            <span className='truncate text-sm font-medium' title={s.name}>
+              <Link href='/dashboard/activities'>{s.name}</Link>
+            </span>
             <span className='text-muted-foreground truncate text-xs'>{s.email}</span>
           </div>
           <span className='text-sm font-medium tabular-nums'>{s.amount}</span>
@@ -485,12 +435,33 @@ export function SalesList({ limit = sales.length }: { limit?: number }) {
 }
 
 export function ActivityFeed() {
+  const { data } = useOverview();
+  const activity = data.reputation.alerts.map((a) => ({
+    ...a,
+    icon: a.type === 'positive' ? Icons.badgeCheck : Icons.warning,
+    time: a.time
+      ? new Intl.DateTimeFormat('zh-CN', {
+          timeZone: 'Asia/Shanghai',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date(a.time))
+      : '时间缺失'
+  }));
   return (
-    <ul className='flex flex-col gap-3.5'>
+    <ul className='flex flex-col gap-3.5' style={{ minHeight: '9.625rem' }}>
+      {!activity.length && (
+        <li className='text-muted-foreground text-sm'>
+          {data.unavailable.includes('口碑数据读取失败')
+            ? '口碑数据读取失败'
+            : '暂无有效未处理提醒'}
+        </li>
+      )}
       {activity.map((a) => (
-        <li key={a.text} className='flex items-center gap-3'>
+        <li key={a.id} className='flex items-center gap-3'>
           <IconChip icon={a.icon} className='bg-muted text-foreground size-7' />
-          <span className='min-w-0 flex-1 truncate text-sm'>{a.text}</span>
+          <span className='min-w-0 flex-1 truncate text-sm' title={a.text}>
+            <Link href={a.href}>{a.text}</Link>
+          </span>
           <span className='text-muted-foreground shrink-0 text-xs'>{a.time}</span>
         </li>
       ))}
@@ -499,15 +470,30 @@ export function ActivityFeed() {
 }
 
 export function TopProducts() {
+  const { period } = useOverview();
+  const topProducts = period.ranking.map((a) => ({
+    name: a.name,
+    sold: a.amount,
+    share: a.share,
+    id: a.id
+  }));
   return (
-    <ul className='flex flex-col gap-3'>
+    <ul
+      className='flex flex-col gap-3'
+      style={{ minHeight: '10.25rem', maxHeight: '10.25rem', overflowY: 'auto' }}
+    >
+      {!topProducts.length && (
+        <li className='text-muted-foreground text-sm'>该周期暂无已录入业绩</li>
+      )}
       {topProducts.map((p, i) => (
-        <li key={p.name} className='flex items-center gap-3'>
+        <li key={p.id} className='flex items-center gap-3'>
           <span className='text-muted-foreground w-4 text-xs tabular-nums'>{i + 1}</span>
           <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
             <div className='flex items-center justify-between gap-2 text-sm'>
-              <span className='truncate'>{p.name}</span>
-              <span className='text-muted-foreground tabular-nums'>{p.sold.toLocaleString()}</span>
+              <span className='truncate' title={p.name}>
+                <Link href='/dashboard/activities'>{p.name}</Link>
+              </span>
+              <span className='text-muted-foreground tabular-nums'>{money(p.sold)}</span>
             </div>
             <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
               <div className='bg-chart-2 h-full rounded-full' style={{ width: `${p.share}%` }} />

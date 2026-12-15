@@ -70,6 +70,29 @@ The project follows a feature-based folder structure designed for scalability in
 - Each business/Agent needs a dedicated restricted token. Keep zero retries, input/output/time/concurrency bounds and server-side role checks.
 - `bun run test:e2e` model tests require Docker and Chrome and use isolated disposable data.
 
+### 设备运行与授权边界（管理者确认，2026-12-15）
+
+主开发电脑与品牌部正式运行电脑采用不同的部署规范；业务代码保持共用。通过本地运行配置、环境变量、命令参数及管理者批准的部署说明区分设备用途，不在公共代码中硬编码电脑用户名、绝对路径或根据端口猜测设备角色。环境配置和凭证留在各机本地，不进入 Git。不能把已批准的品牌部常驻运行方案套用到主开发电脑。
+
+**主开发电脑：**
+
+1. Docker Desktop 保持关闭开机/登录自动启动；此规范不授权开发者修改现有系统配置。
+2. 未经管理者明确授权，不得执行 `open -a Docker`、`docker desktop start`、AppleScript、直接启动应用二进制或其他启动 Docker Desktop 的命令。项目测试依赖 Docker 不构成启动授权。
+3. 模型网关不可用时，先只读检查 Docker 状态，向管理者说明原因并停止依赖该网关的操作，不自动启动 Docker 或进行后台恢复。
+4. 常规开发及技术测试优先使用隔离数据库和模拟模型响应；模拟结果不得写入正式业务数据或冒充真实模型结果。
+5. 真实模型调用、收费测试及 Docker 启动均需获得相应授权；对其中一项的授权不自动涵盖其他项，单次受限测试授权不延伸为持续调用或无限重试授权。
+6. 不擅自创建后台恢复任务、LaunchAgent、cron 或其他定时任务。
+7. 不擅自停止管理者正在使用的服务及容器；主开发电脑上的 3000、3118 等在用服务也受保护。
+
+**品牌部正式运行电脑：**
+
+1. 品牌部电脑是未来正式业务及自动化运行终端。
+2. 后续允许按管理者批准的正式部署方案配置 Docker、New API 及工作台常驻运行；这不是立即启用常驻或自动恢复的指令。
+3. 正式方案获批后，可在已批准的业务规则、凭证权限和预算范围内执行自动化采集及模型分析。批准范围内的自动化按方案执行，不套用主开发电脑逐次测试的授权流程；超出范围或预算需重新获批。
+4. 正式自动化方案尚未验收前，不提前启用每日任务。
+
+本次仅更新开发规范。保持现有 `models:setup` 脚本不变，不调整 DockerHelper、容器重启策略或 macOS 后台任务。交接参见 [DEVELOPMENT-HANDOVER.md](./DEVELOPMENT-HANDOVER.md)，部署衔接参见 [docs/social-data-pipeline.md](./docs/social-data-pipeline.md)。本规范随 `feat/social-data-pipeline` 一并审核；未经批准不合并 main。
+
 ### Data & APIs
 
 - TanStack Table for data tables
@@ -753,7 +776,7 @@ See "Theming System" section above or `docs/themes.md`.
 - The formal reputation database is `data/reputation.sqlite`. Backups and the idempotent migration record are in `/Users/zhiqian/Documents/Codex/2026-12-09/https-github-com-kiranism-next-shadcn/project-archives/heping-hospital-console/2026-12-13-cleanup/worktrees/reputation-dashboard-redesign/work/`. Never overwrite it with the dev database.
 - Preserve manual corrections `classify:comment:7644930078225056564` and `classify:post:7644575352871106432` (`hospital / neutral`) and the `superseded: true` state of their old alerts.
 - Port 3000 is the manager acceptance service. All nine specified dashboard pages and five business APIs were verified with the existing admin session; do not reset accounts or passwords.
-- The model gateway is intentionally unconfigured. Do not call paid model APIs or simulate AI results.
+- At the phase-1–4 archive point the model gateway was unconfigured; this is a historical snapshot, not a statement about current runtime configuration. Follow the device authorization rules above: prefer isolated mocked technical tests, never fabricate formal business results, and obtain the applicable authorization before paid calls or Docker Desktop startup.
 - Workflow rule: developers run technical self-tests; the manager performs product acceptance. Technical success does not authorize new features.
 - Only recorded next-stage candidates may be considered after explicit approval: WeChat Official Account data, WeChat Channels data, new-media dashboard, real model API, automated social data collection, automated GEO monitoring, and overview dashboard rebuild.
 
