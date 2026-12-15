@@ -499,7 +499,11 @@ export function ReputationDashboard({ platform }: { platform: Platform }) {
             <span>检测关键词：{target.keyword}</span>
             <span>数据更新：{loaded ? date(importedAt) : '待接入'}</span>
             <span>按发布时间筛选（北京时间）</span>
-            <span>仅本地解析 · 无自动采集 · 无模型调用</span>
+            <span>
+              {data.assessments.some((assessment) => assessment.aiAnalyzed)
+                ? '已读取已保存的 AI 分析 · 无自动采集 · 刷新不调用模型'
+                : '仅本地解析 · 无自动采集 · 无模型调用'}
+            </span>
           </div>
           <div className={s.pair}>
             {[

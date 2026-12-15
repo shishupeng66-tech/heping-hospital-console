@@ -1,6 +1,6 @@
 # 社媒自动导入与分析：独立开发版本
 
-基准 `b122e8f`；独立分支 `feat/social-data-pipeline`。本阶段仅技术开发及模拟测试，没有合并main、推送、修改正式数据库、调用付费模型或安装每日任务。原3000保持运行。
+基准 `b122e8f`；独立分支 `feat/social-data-pipeline`，继承 `6de1ca2`。初始开发使用模拟测试；2026-12-15 经管理者明确授权，在3118隔离环境完成一次新增笔记的受限真实模型联调。正式口碑数据库不变；真实请求仍通过现有模型额度账本记账。没有合并main、推送或安装每日任务，主开发电脑后续付费调用仍需另行授权。原3000保持运行。
 
 ## 数据目录与处理方式
 
@@ -39,19 +39,21 @@ bun run social:process watch --db "$PWD/data/reputation.sqlite"
 
 `once`/`scan`首次发现文件时会等稳定窗口，再扫描一次；`watch`默认每30秒扫描。`--platform xiaohongshu|douyin|all` 可限制平台，`--root` 可覆盖输入根目录。程序有单进程租约锁及心跳，重复启动被拒绝。
 
-## 管理者确认后的小规模真实测试（本次未执行）
+## 管理者确认后的小规模真实测试
 
-当前历史文件已入库，正常扫描不会为224条历史内容重新排队。第一次真实测试可由管理者明确选择隔离库中最多3条已有样本：
+本节为主开发电脑的受限联调流程；品牌部正式自动化后续按已批准的部署方案、业务规则及预算执行，不将本节命令直接作为每日任务启用。
+
+已入库的历史内容建立基线，正常扫描不会全量重新排队。优先测试扫描发现的新内容；历史抽样只是没有新增内容时的显式调试选项。以下为操作模板，不能因打开说明或重复执行验收而再次付费调用：
 
 ```sh
 bun run social:process once \
   --db "$PWD/data/reputation.sqlite" \
-  --platform douyin --sample-existing --limit 3 \
+  --platform xiaohongshu --limit 1 \
   --max-calls 1 --token-budget 16000 \
   --live --confirm-paid
 ```
 
-这是**真实付费调用开关**，不要作为普通检查命令执行。最多3条、1次调用，剩余条目留在队列；不保证一次处理完3条。历史抽样最多10条，不允许用于正式库或watch；已有未完成任务时不会继续追加历史样本。后续只处理新内容时去掉 `--sample-existing`。
+这是**真实付费调用开关**，不要作为普通检查命令执行。示例最多1条、1次调用，剩余条目留在队列。仅在管理者另行授权历史抽样时添加 `--sample-existing`；该选项最多10条，不允许用于正式库或watch，已有未完成任务时不会继续追加历史样本。本次授权已消耗一次调用，不得自动重复此命令。
 
 真实调用复用主项目当前 `reputation-analysis` 策略、New API及正式模型额度账本/审计；**口碑结果写隔离库，但模型实际额度仍按真实账本扣减**，不能复制账本绕过费用。Key不进入本程序、输出或浏览器。配置缺失、业务停用、模型或价格配置变化会暂停。预览页面使用同一个隔离口碑库，每30秒GET读取有效结果；预览的手动模型入口与真实网关隔离。
 
@@ -127,3 +129,18 @@ bun run social:process resume --db "$PWD/data/reputation.sqlite" --acknowledge -
 在同一口碑SQLite增加 `social_files`、`social_observations`、`social_items`、`social_jobs`、`social_control`；CREATE IF NOT EXISTS及captured字段迁移可重复执行。处理文件、快照、队列同事务；结果、原文及队列发布同事务。不会清空原表或删除源文件。首次正式启用前必须备份正式库；停止worker后可以回退旧代码继续读取原有表，但已确认发布的业务分析不应通过删除新表“回滚”。恢复业务数据应采用审核过的备份/迁移方案。
 
 技术验证：`bun run test:social`、`bun run test:reputation`、`bun run test:models`、`bun run typecheck`、`bun run lint`、`bun run build`。历史真实文件＋临时库＋模拟模型：`SOCIAL_SOURCE_PROJECT=/absolute/main bun run social:verify`。技术预览启动：`SOCIAL_SOURCE_PROJECT=/absolute/main node scripts/social-preview.mjs`（先构建，3118，隔离认证/业务数据，不连接真实网关）。
+
+## 品牌部部署衔接
+
+执行前先按 [AGENTS.md 的设备运行与授权边界](../AGENTS.md#设备运行与授权边界管理者确认2026-12-15) 确认设备职责：
+
+- **主开发电脑：**Docker Desktop 保持关闭开机/登录自动启动；未经管理者明确授权，不能执行 `open -a Docker` 或任何等效启动命令。网关不可用时只读检查 Docker 状态并说明原因，不自动拉起。常规技术测试优先使用模拟模型，真实调用、收费测试及 Docker 启动分别遵守对应授权；不擅自创建后台恢复或定时任务，不停止管理者在用的服务及容器。
+- **品牌部正式运行电脑：**作为未来正式业务及自动化终端，后续可按管理者批准的正式部署方案配置 Docker、New API 及工作台常驻运行，并在已批准的业务规则和预算内自动采集、调用模型。正式自动化方案尚未验收前，不提前启用每日任务。本次规范确认不等于已批准自动化部署或每日运行。
+
+通过各机本地运行配置、环境变量、命令参数及部署说明区分上述角色，不在公共代码中硬编码用户名、绝对路径或设备判断逻辑。本规范不要求修改现有 `models:setup`，也不授权调整 DockerHelper、容器重启策略或 macOS 后台任务。
+
+远程 `dev/brand-department` 的部署说明位于 `docs/brand-department-workstation.md`，其 `.gitignore` 增补由该分支维护。本分支不重复修改这些文件，整合时保留其 Excel、CSV、数据库及备份忽略规则；不将真实联调文本、运行凭证或追踪 JSON 加入 Git。
+
+品牌部原始数据位于 `~/Desktop/工作台/工作台数据知识库/`，与主开发电脑默认根目录不同，启动处理程序时必须显式传入 `--root "$HOME/Desktop/工作台/工作台数据知识库"`。`--db` 和 `--tasks-dir` 同样使用品牌部本机路径，不复制本机 Worktree 或 `/Users/zhiqian` 路径。隔离验证先用正式业务库的安全备份建立历史基线，不能用空库扫描全部历史来代替新增样本测试。
+
+本次仅核查远程文档及忽略规则，未合并该分支、未修改品牌部电脑或其部署脚本。正式库写入开关 `--allow-formal`、持续付费 watch、定时启动及 Dot 执行仍不在当前授权范围内。3118只读页面保持真实网关隔离；后台这一次真实分析单独复用现有业务配置，因此页面刷新不会产生模型调用。
