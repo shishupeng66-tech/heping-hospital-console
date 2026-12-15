@@ -1,5 +1,7 @@
 # 品牌部工作站部署与协同
 
+V1.1.0统一升级以 [升级说明](./releases/v1.1.0-upgrade.md) 为准；本地账号、数据库、模型与Token配置、采集文件及启动脚本保留原位。`feat/social-collector`独立保留，不纳入此次发布。Docker常驻与自动化执行仅按管理者批准方案启用，升级本身不授权新建每日任务。
+
 本工作站基于远程 main 的 b122e8f 创建 dev/brand-department。程序、采集数据、备份分别放在桌面工作台下的 heping-hospital-console、工作台数据知识库、工作台备份。部署脚本按自身所在目录定位，避免使用其他电脑路径。
 
 使用 Node.js 24 和 Bun。若应用包附带 Node 因 macOS Team ID 校验无法加载 SQLite 原生模块，改用 Node 官方独立运行时。本机启动脚本负责设置运行时 PATH。
