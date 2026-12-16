@@ -1,0 +1,101 @@
+{
+  "formatVersion": "geo-import/1",
+  "taskId": "example-20261217-001",
+  "monitorDate": "2026-12-17",
+  "monitoredAt": "2026-12-17T09:00:00+08:00",
+  "question": {
+    "text": "上海有哪些眼科专科医院和屈光手术专家值得了解？",
+    "category": "natural_combined",
+    "targets": [
+      "hospital",
+      "professor"
+    ]
+  },
+  "channel": "tabbit",
+  "model": {
+    "id": "DeepSeek-V4.1-Flash-1214",
+    "provider": "DeepSeek"
+  },
+  "collection": {
+    "status": "complete",
+    "conversationUrl": null,
+    "startedAt": "2026-12-17T08:59:00+08:00",
+    "completedAt": "2026-12-17T09:00:00+08:00",
+    "durationSeconds": 60
+  },
+  "raw": {
+    "filePath": "answer.md",
+    "sha256": "4b4cbbb82c22c80fff3a7851b85a9ee8eca8c777a935a94a83ec3ec30b948d84"
+  },
+  "answerMarkdown": "和平眼科提供屈光诊疗服务。郭海科教授被提及。示例同行眼科医院也被列举。资料：[示例来源](https://example.invalid/source)。",
+  "analysis": {
+    "status": "complete",
+    "ruleVersion": "geo-analysis/1",
+    "analyzedAt": "2026-12-17T09:01:00+08:00",
+    "engine": {
+      "provider": "openai",
+      "model": "existing-hermes-gpt"
+    },
+    "errors": [],
+    "targets": {
+      "hospital": {
+        "mentioned": true,
+        "mentionEvidence": "和平眼科",
+        "explicitlyRecommended": null,
+        "recommendation": "mention",
+        "recommendationEvidence": null,
+        "sentiment": "neutral",
+        "sentimentEvidence": "和平眼科",
+        "reason": "示例：仅作客观介绍，不推断主动推荐。",
+        "position": "正文",
+        "impressions": [
+          {
+            "text": "屈光诊疗",
+            "evidence": "和平眼科提供屈光诊疗服务。"
+          }
+        ]
+      },
+      "professor": {
+        "mentioned": true,
+        "mentionEvidence": "郭海科",
+        "explicitlyRecommended": null,
+        "recommendation": "mention",
+        "recommendationEvidence": null,
+        "sentiment": "neutral",
+        "sentimentEvidence": "郭海科",
+        "reason": "示例：仅作客观介绍，不推断主动推荐。",
+        "position": "正文",
+        "impressions": []
+      }
+    },
+    "peers": [
+      {
+        "kind": "hospital",
+        "name": "示例同行眼科医院",
+        "evidence": "示例同行眼科医院也被列举。",
+        "nature": "unknown",
+        "recommendation": "listed",
+        "recommendationEvidence": "示例同行眼科医院也被列举。"
+      }
+    ]
+  },
+  "sources": {
+    "inlineStatus": "complete",
+    "searchStatus": "not_collected",
+    "inlineCitations": [
+      {
+        "index": 1,
+        "title": "示例来源",
+        "url": "https://example.invalid/source",
+        "citationMarker": "[示例来源](https://example.invalid/source)",
+        "snippet": null,
+        "publisher": null,
+        "cited": true
+      }
+    ],
+    "searchReferences": [],
+    "errors": [
+      "示例：尚未补采搜索资料；不推断无搜索。"
+    ]
+  }
+}

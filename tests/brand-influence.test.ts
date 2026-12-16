@@ -33,7 +33,7 @@ test('真实六平台规范化与原始信源数量核对', { skip: !available }
     169
   );
   assert.equal(
-    data!.samples.reduce((n, s) => n + s.credits, 0),
+    data!.samples.reduce((n, s) => n + (s.credits ?? 0), 0),
     36
   );
   const counts = {
@@ -194,4 +194,44 @@ test('原文改变后旧人工标注自动失效', { skip: !available }, () => {
   assert.equal(s.analyses.hospital.recommendation, 'mention');
   assert.equal(s.analyses.hospital.sentiment, 'unknown');
   assert(s.warnings.some((w) => w.includes('停止使用旧标注')));
+});
+
+test('模型柱状图按全部有效回答计算提及率，不能用最好一次推荐状态代替比例', () => {
+  const first = fixture('和平眼科');
+  const second = fixture('没有目标品牌');
+  second.data.ent.monitor_date = '2026-12-13';
+  const data = parseDataset([
+    { name: 'first', value: first },
+    { name: 'second', value: second }
+  ]);
+  const view = aggregateBrand(data, { ...filters, end: '2026-12-13' });
+  const deepseek = view.platformStates.find((p) => p.id === 'deepseek')!;
+  assert.equal(deepseek.validSamples, 2);
+  assert.equal(deepseek.mentions, 1);
+  assert.equal(deepseek.mentionRate, 50);
+  assert.equal(view.platformStates.find((p) => p.id === 'chatgpt')!.mentionRate, null);
+  const zero = aggregateBrand(data, {
+    ...filters,
+    start: '2026-12-13',
+    end: '2026-12-13'
+  }).platformStates.find((p) => p.id === 'deepseek')!;
+  assert.equal(zero.validSamples, 1);
+  assert.equal(zero.mentionRate, 0);
+});
+test('品牌标签合并同名描述，同一回答重复标签只算一个来源并保留证据ID', () => {
+  const first = fixture('和平眼科');
+  const second = fixture('和平眼科');
+  second.data.ent.monitor_date = '2026-12-13';
+  const data = parseDataset([
+    { name: 'first', value: first },
+    { name: 'second', value: second }
+  ]);
+  data.samples[0].analyses.hospital.impressions = ['白内障', '白内障'];
+  data.samples[1].analyses.hospital.impressions = ['白内障', '屈光'];
+  const view = aggregateBrand(data, { ...filters, end: '2026-12-13' });
+  assert.equal(view.impressionTags.length, 2);
+  const tag = view.impressionTags.find((v) => v.text === '白内障')!;
+  assert.equal(tag.count, 2);
+  assert.equal(tag.sampleIds.length, 2);
+  assert(tag.sampleIds.every((id) => data.samples.some((s) => s.id === id)));
 });

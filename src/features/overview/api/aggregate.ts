@@ -1,5 +1,5 @@
 import { aggregateActivities } from '../../activities/api/aggregate.ts';
-import { aggregateBrand } from '../../brand-influence/api/aggregate.ts';
+import { aggregateBrand, isNaturalSample } from '../../brand-influence/api/aggregate.ts';
 import { reputationView } from '../../../lib/reputation/aggregate.ts';
 import type { ActivityDashboardData, ParsedActivities } from '../../activities/api/types.ts';
 import type { BrandDataset } from '../../brand-influence/api/types.ts';
@@ -139,7 +139,7 @@ export function buildOverview(
   // Use the latest valid hospital monitoring day, never the import timestamp.
   const date =
     brand?.samples
-      .filter((s) => s.target === 'hospital' && s.valid)
+      .filter((s) => s.target === 'hospital' && isNaturalSample(s))
       .map((s) => s.date)
       .toSorted()
       .at(-1) ?? null;

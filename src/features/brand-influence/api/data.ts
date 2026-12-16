@@ -12,7 +12,16 @@ export async function getBrandDataset(headers: Headers): Promise<BrandDataset> {
   try {
     const value = JSON.parse(await readFile(join(root, 'normalized.json'), 'utf8')) as BrandDataset;
     if (value.version !== 1 || !Array.isArray(value.samples)) throw new Error('品牌样本格式不兼容');
-    return value;
+    // Keep the server-side import ledger and private evidence locations out of the DTO.
+    return {
+      version: value.version,
+      importedAt: value.importedAt,
+      fingerprint: value.fingerprint,
+      targets: value.targets,
+      platforms: value.platforms,
+      samples: value.samples,
+      limitations: value.limitations
+    };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       const { targets, platforms } = await import('@/lib/brand-influence/config');

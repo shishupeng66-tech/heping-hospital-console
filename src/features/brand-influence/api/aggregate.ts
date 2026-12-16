@@ -6,6 +6,10 @@ export interface BrandFilters {
   platform: string;
 }
 const percent = (n: number, d: number) => (d ? (n / d) * 100 : null);
+// Legacy samples have no provenance and retain their accepted denominator.
+export function isNaturalSample(s: Sample): boolean {
+  return s.valid && (!s.geo || s.geo.questionCategory.startsWith('natural_'));
+}
 export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
   const records = data.samples.filter(
     (s) =>
@@ -14,7 +18,7 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
       s.date <= f.end &&
       (f.platform === 'all' || s.platform === f.platform)
   );
-  const valid = records.filter((s) => s.valid);
+  const valid = records.filter(isNaturalSample);
   const mention = valid.filter((s) => s.analyses[f.target].answer.count > 0);
   const solo = valid.filter((s) => s.analyses[f.target].recommendation === 'solo');
   const evaluated = mention.filter((s) =>
@@ -101,7 +105,7 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
   });
   const platformStates = data.platforms.map((p) => {
     const samples = records.filter((s) => s.platform === p.id);
-    const successful = samples.filter((s) => s.valid);
+    const successful = samples.filter(isNaturalSample);
     const precedence = ['solo', 'listed', 'mention', 'none'];
     const best = successful.toSorted(
       (a, b) =>
@@ -113,8 +117,16 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
       status: !samples.length
         ? 'untested'
         : !best
-          ? 'failed'
+          ? samples.some((s) => s.valid && s.geo)
+            ? 'non_core'
+            : 'failed'
           : best.analyses[f.target].recommendation,
+      validSamples: successful.length,
+      mentions: successful.filter((s) => s.analyses[f.target].answer.count > 0).length,
+      mentionRate: percent(
+        successful.filter((s) => s.analyses[f.target].answer.count > 0).length,
+        successful.length
+      ),
       samples: samples.length,
       sampleIds: samples.map((s) => s.id)
     };
@@ -122,6 +134,18 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
   const impressions = mention.flatMap((s) =>
     s.analyses[f.target].impressions.map((text) => ({ text, platform: s.platform, sampleId: s.id }))
   );
+  const impressionTags = [...new Set(impressions.map((v) => v.text))]
+    .map((text) => {
+      const matches = impressions.filter((v) => v.text === text);
+      const sampleIds = [...new Set(matches.map((v) => v.sampleId))];
+      return {
+        text,
+        sampleIds,
+        count: sampleIds.length,
+        platforms: [...new Set(matches.map((v) => v.platform))]
+      };
+    })
+    .toSorted((a, b) => b.count - a.count || a.text.localeCompare(b.text, 'zh-CN'));
   const auxiliary = (['answer', 'queries', 'sources', 'process'] as const).map((key) => ({
     key,
     samples: valid.filter((s) => s.analyses[f.target][key].count > 0).length,
@@ -146,6 +170,7 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
     trend,
     platformStates,
     impressions,
+    impressionTags,
     auxiliary,
     noEvaluation: valid.length - evaluated.length
   };
