@@ -1,6 +1,6 @@
 {
   "name": "heping-hospital-console",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "author": {
     "name": "Kiran",
@@ -39,6 +39,7 @@
     "social:process": "node --conditions=react-server scripts/social-pipeline.mjs",
     "test:social": "node --test tests/social-pipeline.test.ts",
     "social:verify": "node scripts/verify-social-history.mjs",
+    "geo:schema": "node --experimental-strip-types scripts/export-geo-schema.mjs --check",
     "geo:import": "node --experimental-strip-types scripts/import-geo-data.mjs",
     "test:geo-import": "node --experimental-strip-types --test tests/geo-import.test.ts"
   },

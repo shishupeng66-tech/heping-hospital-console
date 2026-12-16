@@ -220,3 +220,10 @@ inlineStatus、searchStatus各自为complete/partial/not_provided/not_collected�
 模型详情中的展示设置独立于全局筛选和指标计算。当前用户在当前浏览器的偏好写入 `localStorage`，键含用户ID；只保存选择及顺序，不保存问答正文、凭证或模型分析。主图最多8项，详情列出全部。可拖动手柄（或用上下按钮）、取消全部、恢复默认。重置后默认优先展示有当前样本的身份；新模型始终在详情可选，不强制覆盖用户自选。浏览器禁止本地保存时显示提示，本次设置仍可使用但不承诺刷新保留。跨电脑/浏览器偏好不自动同步。
 
 技术回归：`bun run test:geo-models`。浏览器回归只连接已经准备好的3132隔离预览（不自动启停服务，不截图）：先确保本地配置中的 `AUTH_DATABASE_PATH` 位于隔离的 `data/preview/` 且 `BETTER_AUTH_URL=http://localhost:3132`，再执行 `node --env-file=.env.local --experimental-strip-types scripts/prepare-geo-model-ui-test.mjs` 创建随机临时测试账号，随后 `bun run test:geo-models:ui`。准备脚本拒绝正式认证库；随机密码仅存忽略目录，不输出日志。测试涵盖实际拖动、取消全部、刷新恢复、用户隔离、主题/模式、宽窄视口和样本入口。
+
+
+## V1.2.0发布：独立JSON Schema
+
+机器可读的结构规范为 [`geo-data-import.schema.json`](./geo-data-import.schema.json)，使用JSON Schema Draft 2020-12，由可执行的 `src/lib/geo-import/contract.ts` 导出。`bun run geo:schema` 检查导出文件是否与程序一致；维护合同后执行 `node --experimental-strip-types scripts/export-geo-schema.mjs --write`，审查后一起提交。数据接口仍为 `geo-import/1`，不因工作台版本升级强制变更上游文件。
+
+JSON Schema只负责结构、类型、长度、枚举及可表示的格式约束。真实日历日期、时区/日期对应关系、安全URL和路径、SHA256、逐字证据、推荐/情感跨字段约束及重复身份必须继续由 `geo:import` 校验，不能仅凭第三方Schema校验结果直接入库。完整示例仍是 `docs/examples/geo-import/record.json`（明确标注的技术示例，不得导入正式库冒充业务）。

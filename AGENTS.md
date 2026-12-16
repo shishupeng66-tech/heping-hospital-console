@@ -91,7 +91,7 @@ The project follows a feature-based folder structure designed for scalability in
 3. 正式方案获批后，可在已批准的业务规则、凭证权限和预算范围内执行自动化采集及模型分析。批准范围内的自动化按方案执行，不套用主开发电脑逐次测试的授权流程；超出范围或预算需重新获批。
 4. 正式自动化方案尚未验收前，不提前启用每日任务。
 
-本次仅更新开发规范。保持现有 `models:setup` 脚本不变，不调整 DockerHelper、容器重启策略或 macOS 后台任务。交接参见 [DEVELOPMENT-HANDOVER.md](./DEVELOPMENT-HANDOVER.md)，部署衔接参见 [docs/social-data-pipeline.md](./docs/social-data-pipeline.md)。本规范随 `feat/social-data-pipeline` 一并审核；未经批准不合并 main。
+本次仅更新开发规范。保持现有 `models:setup` 脚本不变，不调整 DockerHelper、容器重启策略或 macOS 后台任务。交接参见 [DEVELOPMENT-HANDOVER.md](./DEVELOPMENT-HANDOVER.md)，部署衔接参见 [docs/social-data-pipeline.md](./docs/social-data-pipeline.md)。本规范已随 V1.1.0 正式发布；后续变更仍需遵守管理者授权范围。
 
 ### Data & APIs
 
@@ -767,7 +767,18 @@ See "Theming System" section above or `docs/themes.md`.
 
 ---
 
-## Current Delivery State (authoritative)
+## Current Delivery State — V1.2.0 (authoritative)
+
+- The manager accepted GEO layout, model display and interaction at `ddf25dc` and authorized release integration. V1.2.0 publishes only `feat/geo-data-import` plus release documentation/schema export; other independent branches are excluded. Resolve the exact release commit using `git rev-parse v1.2.0^{commit}` and the remote main ref.
+- GEO architecture is external Hermes collection → private raw knowledge files → external GPT analysis → deterministic `geo:import` → existing raw/normalized JSON. Do not reintroduce browser control, question generation, model orchestration, collection schedules or executor pages into the workbench. Retired `geo-auto` code is not part of main.
+- Read `docs/geo-data-import-contract.md`, `docs/geo-data-import.schema.json`, `docs/geo-data-import.md` and `docs/releases/v1.2.0-upgrade.md` before integration. The JSON Schema is generated from the executable Zod contract; hash, path, evidence and cross-field checks remain mandatory in the CLI. Run `bun run geo:schema` after any contract change.
+- Import is explicit `--dry-run` / `--apply`, with both source root and destination supplied. Never aim development tests at the production data directory. Preserve prior raw answers, import ledger, historical six-platform samples and human-reviewed evidence; no SQL rewrite or SQLite migration is needed for GEO.
+- Natural recommendation and direct brand evaluation have separate eligibility. Keep vendor, family, actual version and channel distinct; Tabbit Hunyuan is not native Yuanbao. Unknown values must stay unknown.
+- Preserve the accepted Bento layout, theme gradients and business formulas. The shared registry and locally licensed `AIModelIcon` are reusable via the central icon module. Model selection/order is per user and browser, max eight main-chart items; it changes only display, never global statistics.
+- UI acceptance is complete. Import CLI has isolated technical regression coverage, but no new real brand-department batch was imported during release. First real batch must be checked against the contract, dry-run and then applied to that computer's own backed-up GEO directory. Do not equate UI acceptance with real-batch import acceptance.
+- Production accounts, databases, manual corrections, model gateway configuration and credentials stay on each computer. Upgrading code does not authorize Docker startup, paid model calls, automatic collection/analysis or replacing local data. Use `ACTIVITY_AUTO_SYNC=false` for this release verification.
+
+## Historical V1.0.0 Delivery State
 
 - Phases 1–4 are manager-accepted and archived. The phase-4 integration commit is `a00a03baaa06c2898960c3a452ef4b57bfae1e78` on `main`; do not redesign or re-sequence the accepted dashboards.
 - Release tag `v1.0.0` points to `01e917ce68a4a33ddfb81954527846ab2a20a849`. Project cleanup left only `main` locally and remotely; historical worktrees were removed after their data was archived. See `DEVELOPMENT-HANDOVER.md` for archive paths.
