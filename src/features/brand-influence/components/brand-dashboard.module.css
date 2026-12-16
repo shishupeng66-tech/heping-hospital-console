@@ -930,3 +930,271 @@
     padding: 16px;
   }
 }
+
+/* Brand recognition stays evidence-backed; only the promoted tag card changes. */
+.brandTagCloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 8px;
+  flex: 1;
+}
+.brandCloudTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in oklch, var(--chart-1) 20%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--chart-1) 7%, var(--card));
+  color: var(--foreground);
+  font-size: 12px;
+  text-align: left;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.brandCloudTag small {
+  color: var(--dashboard-accent-text);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.brandCloudTag:hover,
+.brandCloudTag:focus-visible {
+  transform: translateY(-2px) scale(1.025);
+  border-color: var(--dashboard-accent);
+  background: color-mix(in oklch, var(--chart-1) 12%, var(--card));
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.modelChartViewport {
+  min-width: 0;
+  overflow-x: auto;
+  padding-top: 3px;
+  flex: 1;
+}
+.modelChart {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+}
+.modelScale {
+  position: relative;
+  height: 150px;
+  margin-top: 22px;
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+.modelScale > span {
+  position: absolute;
+  transform: translateY(-50%);
+}
+.modelColumns {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding-top: 22px;
+}
+.modelGrid {
+  position: absolute;
+  top: 22px;
+  inset-inline: 0;
+  height: 150px;
+  pointer-events: none;
+}
+.modelGrid > span {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--border);
+}
+.modelColumn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 2px;
+  border-radius: 6px;
+}
+.modelColumn[aria-disabled='true'] {
+  cursor: default;
+}
+.modelColumn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.modelPlot {
+  position: relative;
+  display: block;
+  height: 150px;
+  width: 100%;
+}
+.modelBar,
+.modelZero {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(32px, 65%);
+}
+.modelBar {
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklch, var(--chart-1) 70%, var(--card)),
+    var(--chart-1)
+  );
+  border: 1px solid color-mix(in oklch, var(--chart-1) 75%, var(--foreground));
+  transition:
+    filter 160ms ease,
+    width 160ms ease;
+}
+.modelZero {
+  border-top: 2px solid var(--chart-1);
+}
+.modelColumn:hover .modelBar {
+  width: min(36px, 75%);
+  filter: brightness(1.08);
+}
+.modelRate {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.modelMissing {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.modelMissing > span {
+  font-size: 18px;
+  line-height: 1;
+}
+.modelCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-block: 10px 2px;
+  min-height: 62px;
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+}
+.modelCaption > small {
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+.modelLogo {
+  color: var(--dashboard-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--muted);
+}
+.modelRule {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brandCloudTag,
+  .modelBar {
+    transition: none;
+  }
+  .brandCloudTag:hover,
+  .brandCloudTag:focus-visible {
+    transform: none;
+  }
+}
+
+/* Detail-only model display controls; the accepted Bento grid and chart geometry stay intact. */
+.modelSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.modelSettingsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modelSettingRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  background: var(--card);
+  color: var(--foreground);
+}
+.modelDrag {
+  cursor: grab;
+  touch-action: none;
+  padding: 6px;
+  color: var(--muted-foreground);
+}
+.modelDrag:active {
+  cursor: grabbing;
+}
+.modelSettingRow input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.modelSettingInfo {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.modelSettingInfo small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.modelSettingInfo:not(:disabled):hover strong {
+  color: var(--dashboard-accent-text);
+  text-decoration: underline;
+}
+.modelOrderButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+@media (max-width: 480px) {
+  .modelSettingRow {
+    gap: 5px;
+    padding: 8px;
+  }
+  .modelOrderButtons {
+    flex-direction: column;
+  }
+}
+
+.modelTooltip {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}

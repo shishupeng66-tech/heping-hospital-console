@@ -56,9 +56,8 @@ test('真实数据、Bento布局、筛选及所有详情入口', async ({ page, 
   await expect(metric(page, 0)).toHaveText('66.7%');
   await expect(metric(page, 1)).toHaveText('33.3%');
   await expect(metric(page, 2)).toHaveText('50.0%');
-  await expect(
-    page.getByRole('button', { name: '查看行业声量排名详情', exact: true })
-  ).toContainText('并列第 5 名');
+  await expect(card(page, '品牌认知标签').getByRole('button', { name: /白内障/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '行业声量份额', exact: true })).toHaveCount(0);
   const capture = async (name: string) => {
     await page.mouse.move(0, 0);
     await page.screenshot({ path: `${output}/screenshots/${name}.png`, animations: 'disabled' });
@@ -119,7 +118,9 @@ test('真实数据、Bento布局、筛选及所有详情入口', async ({ page, 
     .click();
   await expect(page.getByRole('heading', { name: '最新品牌监测记录', exact: true })).toBeVisible();
   await close();
-  await card(page, '行业声量份额').getByRole('button', { name: '详情 ›', exact: true }).click();
+  await card(page, '同行 AI 提及率对比')
+    .getByRole('button', { name: '完整排行榜 ›', exact: true })
+    .click();
   await capture('voice-share-detail');
   await capture('complete-peer-ranking');
   await page.getByRole('button', { name: '查看和平眼科医院同行详情', exact: true }).click();
@@ -149,7 +150,7 @@ test('真实数据、Bento布局、筛选及所有详情入口', async ({ page, 
       await expect(page.getByRole('dialog')).toContainText('当前范围没有对应样本');
     await close();
   }
-  await card(page, '品牌印象').getByRole('button', { name: '全部 ›', exact: true }).click();
+  await card(page, '标签证据').getByRole('button', { name: '全部 ›', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('未经核实');
   await capture('brand-impressions-detail');
   await close();
@@ -175,7 +176,7 @@ test('真实数据、Bento布局、筛选及所有详情入口', async ({ page, 
   await expect(metric(page, 0)).toHaveText('0.0%');
   await expect(metric(page, 2)).toHaveText('暂无样本');
   await capture('professor-mode');
-  await card(page, '各 AI 平台表现')
+  await card(page, '各 AI 模型表现')
     .getByRole('button', { name: '小红书点点', exact: false })
     .click();
   await page.getByRole('dialog').getByRole('button').filter({ hasText: '小红书点点' }).click();

@@ -210,12 +210,20 @@ test('互动快照更新不触发重分析；文本或上下文变化入队，�
     t.ingest();
     await analyzeSocialQueue(t.db, runner(), limits);
     const beforeImportAt = readDataset(t.db).imports?.douyin?.importedAt;
+    assert(beforeImportAt);
+    // Capture times must be newer than publication; fixed 2026-12-15 fixtures
+    // become stale as real wall time advances. Export timestamps use UTC+8.
+    const laterCapture = (hours: number) =>
+      new Date(Date.parse(beforeImportAt) + (hours + 8) * 3600000)
+        .toISOString()
+        .slice(0, 19)
+        .replace('T', ' ');
     const firstSeen = (
       t.db.prepare("SELECT value FROM reputation_documents WHERE kind='tracking'").get() as {
         value: string;
       }
     ).value;
-    t.write('later.xlsx', [{ ...post(), 采集时间: '2026-12-15 10:00:00', 点赞量: '999' }]);
+    t.write('later.xlsx', [{ ...post(), 采集时间: laterCapture(24), 点赞量: '999' }]);
     t.ingest();
     assert.equal(
       (
@@ -235,7 +243,7 @@ test('互动快照更新不触发重分析；文本或上下文变化入队，�
     );
     assert.notEqual(readDataset(t.db).imports?.douyin?.importedAt, beforeImportAt);
     t.write('changed.xlsx', [
-      { ...post(), 视频描述: '和平眼科新的体验记录', 采集时间: '2026-12-15 11:00:00' }
+      { ...post(), 视频描述: '和平眼科新的体验记录', 采集时间: laterCapture(25) }
     ]);
     t.ingest();
     assert.equal(

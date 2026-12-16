@@ -45,7 +45,32 @@ export interface PeerMention {
   recommendation: Recommendation;
   position: number;
 }
+export interface GeoProvenance {
+  taskId: string;
+  channel: 'tabbit';
+  collectionStatus?: 'complete' | 'partial' | 'failed';
+  model: string;
+  /** Registry family; optional for snapshots imported before model registry support. */
+  family?: string;
+  provider: string;
+  monitoredAt: string;
+  questionCategory:
+    | 'natural_hospital'
+    | 'natural_professor'
+    | 'natural_combined'
+    | 'direct_evaluation'
+    | 'other';
+  formatVersion: string;
+  analysisRuleVersion: string;
+  analysisStatus: 'complete' | 'partial' | 'failed';
+  answerHash: string;
+  explicitlyRecommended: boolean | null;
+  inlineSourceStatus: string;
+  searchSourceStatus: string;
+  detectedAnswerOccurrences: Record<TargetId, number>;
+}
 export interface Sample {
+  geo?: GeoProvenance;
   id: string;
   platform: string;
   date: string;
@@ -55,8 +80,8 @@ export interface Sample {
   status: string;
   answer: string;
   shareLink: string | null;
-  elapsedMs: number;
-  credits: number;
+  elapsedMs: number | null;
+  credits: number | null;
   sources: Reference[];
   rounds: SearchRound[];
   process: { type: string; text: string }[];

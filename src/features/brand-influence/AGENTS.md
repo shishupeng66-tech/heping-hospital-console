@@ -2,7 +2,7 @@
 
 Read `docs/brand-influence-v1.md` before modifying this feature.
 
-- Phase one reads only manually supplied local samples. Do not add remote collection, model calls, paid credentials, or schedules.
+- V1.2.0 reads local historical samples and standard external Hermes analysis through geo:import. Read docs/geo-data-import-contract.md and the published JSON Schema. Do not add remote collection, model calls, paid credentials, or schedules. Schema validation does not replace CLI hash/path/evidence checks.
 - Keep raw files and normalized business snapshots under ignored `data/brand-influence/`; never put them in public assets or Git.
 - Questions and detection keywords are independent. Do not inject a brand into a monitoring question.
 - Final-answer, actual-query, reference-title/snippet and process matches are separate dimensions. Only valid final answers enter the core mention numerator.

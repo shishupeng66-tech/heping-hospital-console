@@ -74,7 +74,7 @@ export function detect(text: string, target: (typeof targets)[number]): Hit {
   }
   return { count, excerpts };
 }
-function sourceKind(url: string | null, title: string): Reference['kind'] {
+export function sourceKind(url: string | null, title: string): Reference['kind'] {
   if (!url) return 'other';
   if (/mapbox\.com|google\.[^/]+\/maps|amap\.com|maps\.apple/.test(url)) return 'map';
   if (/favicon|\/s2\/favicons|\.ico(?:\?|$)/i.test(url)) return 'icon';

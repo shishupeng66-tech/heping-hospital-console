@@ -77,8 +77,8 @@ test('正式第二阶段活动页与总览、GEO三主题明暗实际视觉对�
           ).toBeVisible();
           const paints = await page.locator('[data-slot=brand-dashboard]').evaluate((root) => {
             const cards = [...root.querySelectorAll('[data-slot=card]')];
-            const share = cards.find(
-              (card) => card.querySelector('h2')?.textContent === '行业声量份额'
+            const modelChart = cards.find(
+              (card) => card.querySelector('h2')?.textContent === '各 AI 模型表现'
             )!;
             const comparison = cards.find(
               (card) => card.querySelector('h2')?.textContent === '同行 AI 提及率对比'
@@ -96,18 +96,20 @@ test('正式第二阶段活动页与总览、GEO三主题明暗实际视觉对�
             const bar = comparison.querySelector(
               'ol li:first-child button > span:last-child > span'
             )!;
-            const ring = share.querySelector('.recharts-pie-sector path')!;
+            const modelBar = modelChart.querySelector(
+              '[data-mention-rate="100"] span[style*="height"]'
+            )!;
             return {
               primary: rgb(primary),
               ownBar: rgb(getComputedStyle(bar).backgroundColor),
-              ownRing: rgb(getComputedStyle(ring).fill),
+              modelGradient: getComputedStyle(modelBar).backgroundImage,
               heroGradient: getComputedStyle(cards[0]).backgroundImage,
               heroFont: getComputedStyle(root.querySelector('[data-slot=dashboard-metric-value]')!)
                 .fontSize
             };
           });
           expect(paints.ownBar).toBe(paints.primary);
-          expect(paints.ownRing).toBe(paints.primary);
+          expect(paints.modelGradient).toContain('gradient');
           expect(paints.heroGradient).not.toBe('none');
           expect(parseFloat(paints.heroFont)).toBeGreaterThanOrEqual(38);
           results.push({ id, mode, paints });
