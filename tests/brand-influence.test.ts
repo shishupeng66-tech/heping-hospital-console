@@ -33,7 +33,7 @@ test('真实六平台规范化与原始信源数量核对', { skip: !available }
     169
   );
   assert.equal(
-    data!.samples.reduce((n, s) => n + s.credits, 0),
+    data!.samples.reduce((n, s) => n + (s.credits ?? 0), 0),
     36
   );
   const counts = {

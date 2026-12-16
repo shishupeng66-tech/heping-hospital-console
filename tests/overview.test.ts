@@ -133,6 +133,13 @@ test('GEO只选择医院最新有效监测日，辅助维度命中不计正文�
       sources: []
     },
     { id: 'failed', target: 'hospital', valid: false, date: '2026-12-14' },
+    {
+      id: 'direct',
+      target: 'hospital',
+      valid: true,
+      date: '2026-12-16',
+      geo: { questionCategory: 'direct_evaluation' }
+    },
     { id: 'other', target: 'professor', valid: true, date: '2026-12-15' }
   ];
   const b = {

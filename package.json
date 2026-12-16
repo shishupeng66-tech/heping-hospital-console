@@ -36,7 +36,9 @@
     "test:reputation:ui": "playwright test --config playwright.reputation.config.ts",
     "social:process": "node --conditions=react-server scripts/social-pipeline.mjs",
     "test:social": "node --test tests/social-pipeline.test.ts",
-    "social:verify": "node scripts/verify-social-history.mjs"
+    "social:verify": "node scripts/verify-social-history.mjs",
+    "geo:import": "node --experimental-strip-types scripts/import-geo-data.mjs",
+    "test:geo-import": "node --experimental-strip-types --test tests/geo-import.test.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.98",

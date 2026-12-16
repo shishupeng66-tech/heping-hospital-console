@@ -4,7 +4,7 @@
 
 ## 交付与命令
 
-计划入口（本合同先行提交，工具实现随后同分支提交）：
+稳定入口（本合同先行提交；现工具已在同一功能分支实现）：
 
 ```sh
 bun run geo:import -- --input /path/result.json --data-dir /path/brand-influence --source-root /path/archive --dry-run
@@ -77,7 +77,7 @@ inlineStatus、searchStatus各自为complete/partial/not_provided/not_collected�
 
 正面率仍为正面/（正面+中性+负面有效评价），普通提及不等于单独推荐；信源标题及搜索命中不进入正文提及分子。完整收集和完整分析是核心有效样本前提。缺失/失败保留状态，不补造。旧样本缺少新元数据按原来口径解释，既有人工证据标注及样本不重算、不覆盖。
 
-去重身份=channel+taskId+provider+model.id；同身份相同标准内容跳过，同身份内容变化拒绝，避免覆盖已归档分析。另以监测日+模型+原问题+原文哈希识别跨任务重复回答；跨日真实重复监测不去重掉。原始输入文件SHA256一并记录。同一批任一记录错误整批拒绝；多次运行不会重复计数。
+去重身份=channel+taskId+provider+model.id；同身份相同标准内容跳过，同身份内容变化拒绝，避免覆盖已归档分析。当前为追加式导入，不提供已入库语义修订/覆盖接口；需修正时保留原记录并由管理者决定后续处理，不能靠更换taskId绕过同日原文去重。另以监测日+模型+原问题+原文哈希识别跨任务重复回答；跨日真实重复监测不去重掉。原始输入文件SHA256一并记录。同一批任一记录错误整批拒绝；多次运行不会重复计数。
 
 ## 完整JSON示例（纯技术示例，非真实业务数据）
 
@@ -194,3 +194,12 @@ inlineStatus、searchStatus各自为complete/partial/not_provided/not_collected�
 ```
 
 以上数量仅示意，实际值由CLI计算。正式模式附归档相对目录、normalized路径和fingerprint；预检查不返回任何凭证。程序错误返回稳定code及不含正文/密钥的定位信息。工作台刷新按既有GET读取发布快照，不触发模型/浏览器或其他采集行为。
+
+## 运维与兼容补充
+
+- 可运行的完整技术示例为`docs/examples/geo-import/record.json`，原文在同目录`answer.md`；二者与上面的完整示例一致，不是真实业务样本。可用临时data-dir进行dry-run，不得导入正式目录。
+- `bun run brand:import`继续重建历史raw JSON，但与新工具共用写锁，并保留全部Hermes样本、模型渠道和导入台账，不会把新增数据清空。
+- 导入后品牌页每30秒仅GET最新快照；不自动分析、采集或同步。历史模型渠道仍完整保留，新增Tabbit渠道以模型和厂商动态追加。
+- 导入器要求所有模型属于同一批时由一次命令传入多个--input或JSON数组；不能连续逐文件apply却宣称跨命令事务。
+- apply错误或进程崩溃后，不盲目删除`.geo-import.lock`。先确认对应进程已退出、检查normalized.json是否引用归档，再备份后处理写锁和未引用临时文件。不要删除已经被台账引用的imports目录。
+- 无法获知的Tabbit耗时/费用保留null，页面不会显示为真实零消耗。归档原始输入含来源路径，保持服务器私密；GET数据不带导入台账或服务器绝对路径。

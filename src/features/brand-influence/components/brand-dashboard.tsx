@@ -65,7 +65,8 @@ const statusNames: Record<string, string> = {
   mention: '普通提及',
   none: '未提及',
   untested: '未测试',
-  failed: '采集失败'
+  failed: '采集失败',
+  non_core: '非自然推荐样本'
 };
 const sentimentNames: Record<string, string> = {
   positive: '正面评价',
@@ -1441,8 +1442,12 @@ export function BrandDashboard() {
                         <p key={l}>{l}</p>
                       ))}
                       <p>
-                        原始采集历史消耗 {data.samples.reduce((n, s) => n + s.credits, 0)}{' '}
-                        点；本地解析与页面查看不会重复产生该消耗。手工样本适配器，无自动采集任务。
+                        已知原始采集历史消耗{' '}
+                        {data.samples.reduce((n, s) => n + (s.credits ?? 0), 0)} 点；
+                        {data.samples.some((s) => s.credits === null)
+                          ? '部分渠道未提供用量，不按零消耗计算。'
+                          : ''}
+                        本地解析与页面查看不调用模型，采集及分析在外部完成。
                       </p>
                     </div>
                   )}
@@ -1550,8 +1555,8 @@ function SampleDetail({
       <div className={styles.notice}>
         {name} · {s.date} · {s.query}
         <br />
-        采集耗时 {(s.elapsedMs / 1000).toFixed(3)} 秒 · 原始信源 {s.sources.length} 条 · 已剥离{' '}
-        {s.removedComponents} 个非正文组件
+        采集耗时 {s.elapsedMs === null ? '未知' : `${(s.elapsedMs / 1000).toFixed(3)} 秒`} ·
+        原始信源 {s.sources.length} 条 · 已剥离 {s.removedComponents} 个非正文组件
       </div>
       <TabsList>
         {[

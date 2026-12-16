@@ -1,3 +1,19 @@
+# GEO架构调整与标准入库开发（2026-12-16，未合并main）
+
+- 工作分支：`feat/geo-data-import`；基线正式V1.1.0 `4b99a07`。合同先行提交为`57482d0`，已推送origin/feat/geo-data-import供品牌部WorkBuddy读取。
+- 正式路线：独立Hermes采集→原始知识库→Hermes GPT分析→本地geo:import→既有raw/normalized JSON与仪表盘。工作台不负责浏览器、问题生成、模型调度、采集任务或每日计划。
+- `feat/geo-auto-collector`最新`3a28dce`有7个未合并提交，工作区无未提交成果。main不含该模块；未合并旧模块，也未从main做无意义删除。已停止确认属于旧预览的3107及父进程，无遗留独立geo-auto执行器。
+- 旧代码bundle、patch、44份隔离任务/数据/日志共147459字节已逐文件SHA256核对，保留本机私密归档`project-archives/heping-hospital-console/2026-12-16-geo-auto-retired/`。已验证bundle可恢复，原项目切回main，旧本地分支及.geo-auto-*、旧预览.next缓存已清理；保留正式data、发布构建及其他开发分支。远程不存在旧采集分支，无远程删除操作。
+- 本机检查时3000没有监听；本次不启动/停止正式服务。开发预览使用3132、独立worktree、SQLite在线备份副本、GEO数据副本及新本地认证secret，关闭活动自动同步，模型网关指向不可用隔离地址。未启动Docker，未调用模型，未修改正式数据库/原始GEO文件。
+- `geo-analysis`正式模型配置1条、历史审计1条，均只读检查并原样保留。建议管理者确认不再使用后单独停用/清理策略；不能删除审计、历史调用或费用记录，不能直接改New API内部数据库。
+- 入口：`bun run geo:import -- --input FILE --data-dir DIR --source-root DIR --dry-run`；正式写入改`--apply`。批次全校验、持久化原文及原始JSON、单一normalized快照原子发布、内嵌台账去重，失败不影响旧快照。
+- 自然推荐与直接品牌评价分开；直接评价保留记录不计自然核心分母。Tabbit/模型渠道独立于历史六平台，不冒充厂商官网产品。归属/分析不明排除核心统计，来源缺失独立记录。原六平台样本和人工标注保持不变。
+- 旧brand:import已兼容保留新增样本及台账；品牌页每30秒只读刷新。布局、主题CSS及卡片排列未改。
+- 技术检查和维护说明见`docs/geo-data-import.md`，接口及完整JSON示例见`docs/geo-data-import-contract.md`。公开仓库只提交代码、说明和明确标注的技术示例，不包含真实回答、数据库、认证、环境配置或原始采集数据。
+- 此分支允许推送协作；未经管理者确认不合并main。既有Hermes Agent、12月17–23日采集计划及品牌部采集开发均未操作。
+
+---
+
 # 开发交接 · 和平医院中控台
 
 

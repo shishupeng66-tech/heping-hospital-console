@@ -6,6 +6,10 @@ export interface BrandFilters {
   platform: string;
 }
 const percent = (n: number, d: number) => (d ? (n / d) * 100 : null);
+// Legacy samples have no provenance and retain their accepted denominator.
+export function isNaturalSample(s: Sample): boolean {
+  return s.valid && (!s.geo || s.geo.questionCategory.startsWith('natural_'));
+}
 export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
   const records = data.samples.filter(
     (s) =>
@@ -14,7 +18,7 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
       s.date <= f.end &&
       (f.platform === 'all' || s.platform === f.platform)
   );
-  const valid = records.filter((s) => s.valid);
+  const valid = records.filter(isNaturalSample);
   const mention = valid.filter((s) => s.analyses[f.target].answer.count > 0);
   const solo = valid.filter((s) => s.analyses[f.target].recommendation === 'solo');
   const evaluated = mention.filter((s) =>
@@ -101,7 +105,7 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
   });
   const platformStates = data.platforms.map((p) => {
     const samples = records.filter((s) => s.platform === p.id);
-    const successful = samples.filter((s) => s.valid);
+    const successful = samples.filter(isNaturalSample);
     const precedence = ['solo', 'listed', 'mention', 'none'];
     const best = successful.toSorted(
       (a, b) =>
@@ -113,7 +117,9 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
       status: !samples.length
         ? 'untested'
         : !best
-          ? 'failed'
+          ? samples.some((s) => s.valid && s.geo)
+            ? 'non_core'
+            : 'failed'
           : best.analyses[f.target].recommendation,
       samples: samples.length,
       sampleIds: samples.map((s) => s.id)
