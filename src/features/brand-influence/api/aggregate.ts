@@ -121,6 +121,12 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
             ? 'non_core'
             : 'failed'
           : best.analyses[f.target].recommendation,
+      validSamples: successful.length,
+      mentions: successful.filter((s) => s.analyses[f.target].answer.count > 0).length,
+      mentionRate: percent(
+        successful.filter((s) => s.analyses[f.target].answer.count > 0).length,
+        successful.length
+      ),
       samples: samples.length,
       sampleIds: samples.map((s) => s.id)
     };
@@ -128,6 +134,18 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
   const impressions = mention.flatMap((s) =>
     s.analyses[f.target].impressions.map((text) => ({ text, platform: s.platform, sampleId: s.id }))
   );
+  const impressionTags = [...new Set(impressions.map((v) => v.text))]
+    .map((text) => {
+      const matches = impressions.filter((v) => v.text === text);
+      const sampleIds = [...new Set(matches.map((v) => v.sampleId))];
+      return {
+        text,
+        sampleIds,
+        count: sampleIds.length,
+        platforms: [...new Set(matches.map((v) => v.platform))]
+      };
+    })
+    .toSorted((a, b) => b.count - a.count || a.text.localeCompare(b.text, 'zh-CN'));
   const auxiliary = (['answer', 'queries', 'sources', 'process'] as const).map((key) => ({
     key,
     samples: valid.filter((s) => s.analyses[f.target][key].count > 0).length,
@@ -152,6 +170,7 @@ export function aggregateBrand(data: BrandDataset, f: BrandFilters) {
     trend,
     platformStates,
     impressions,
+    impressionTags,
     auxiliary,
     noEvaluation: valid.length - evaluated.length
   };

@@ -94,7 +94,36 @@ import {
 
 export type Icon = React.ComponentType<IconProps>;
 
+function modelBrandMark(slug: string): Icon {
+  return function ModelBrandMark({ size = 24, className, style }: IconProps) {
+    return (
+      <span
+        aria-hidden='true'
+        className={className}
+        style={{
+          display: 'inline-block',
+          width: size,
+          height: size,
+          backgroundColor: 'currentColor',
+          maskImage: `url(/model-icons/${slug}.svg)`,
+          maskSize: 'contain',
+          maskRepeat: 'no-repeat',
+          maskPosition: 'center',
+          ...style
+        }}
+      />
+    );
+  };
+}
+
 export const Icons = {
+  modelDeepSeek: modelBrandMark('deepseek'),
+  modelDoubao: modelBrandMark('doubao'),
+  modelQwen: modelBrandMark('qwen'),
+  modelOpenAI: modelBrandMark('openai'),
+  modelYuanbao: modelBrandMark('yuanbao'),
+  modelHunyuan: modelBrandMark('hunyuan'),
+  modelXiaohongshu: modelBrandMark('xiaohongshu'),
   // General
   alertCircle: IconAlertCircle,
   warning: IconAlertTriangle,

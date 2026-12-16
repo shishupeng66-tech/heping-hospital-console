@@ -54,6 +54,7 @@ import { cn } from '@/lib/utils';
 import { brandQueries } from '../api/queries';
 import { aggregateBrand } from '../api/aggregate';
 import type { TargetId, Sample, Reference, BrandDataset, PeerRow } from '../api/types';
+import { ModelPerformanceChart } from './model-performance-chart';
 import { SafeAnswer, Highlight } from './safe-answer';
 import styles from './brand-dashboard.module.css';
 import visuals from '@/components/dashboard/dashboard-visuals.module.css';
@@ -367,25 +368,12 @@ export function BrandDashboard() {
         (key) => s.analyses[target][key as 'queries' | 'sources' | 'process'].count > 0
       )
   );
-  const rankLabel = !stats.valid.length
-    ? '暂无样本'
-    : stats.own.rank
-      ? `${stats.peers.filter((p) => p.mentions === stats.own.mentions).length > 1 ? '并列第' : '第'} ${stats.own.rank} 名`
-      : '未上榜';
   const recentDate = stats.records
     .map((s) => s.date)
     .toSorted()
     .at(-1);
   const uniqueLinks = new Set(stats.sources.map((s) => s.url).filter(Boolean)).size;
   const citedCount = stats.sources.filter((s) => s.cited === true).length;
-  const shareSummary = [
-    { name: brand.name, value: stats.own.mentions, fill: 'var(--chart-1)' },
-    {
-      name: '其他对象',
-      value: stats.totalVoice - stats.own.mentions,
-      fill: 'var(--geo-chart-track)'
-    }
-  ];
   return (
     <div className={cn(styles.page, visuals.frame)} data-slot='brand-dashboard'>
       <PageContainer>
@@ -696,66 +684,39 @@ export function BrandDashboard() {
               </Metric>
             </div>
             <ChartCard
-              title='行业声量份额'
+              title='品牌认知标签'
               className={styles.shareCard}
-              actions={<DetailEntry onClick={() => showSection('competition')}>详情 ›</DetailEntry>}
+              actions={
+                <DetailEntry onClick={() => showSection('impressions')}>全部标签 ›</DetailEntry>
+              }
             >
-              {stats.totalVoice ? (
-                <div className={styles.shareLayout}>
-                  <div className={styles.shareRing}>
-                    <ChartContainer
-                      className={styles.shareChart}
-                      config={{ value: { label: '提及样本数' } }}
-                    >
-                      <PieChart>
-                        <ChartTooltip
-                          content={
-                            <ChartTooltipContent
-                              formatter={(v, n) => [
-                                `${v} 份 · ${((Number(v) / stats.totalVoice) * 100).toFixed(1)}%`,
-                                String(n)
-                              ]}
-                            />
-                          }
-                        />
-                        <Pie
-                          data={shareSummary}
-                          dataKey='value'
-                          nameKey='name'
-                          innerRadius='74%'
-                          outerRadius='98%'
-                          cornerRadius={7}
-                          paddingAngle={2}
-                          stroke='var(--card)'
-                          isAnimationActive={false}
-                          onClick={() => showSection('competition')}
-                        />
-                      </PieChart>
-                    </ChartContainer>
-                    <div className={styles.ringCenter}>
-                      <strong>{pct(stats.own.share)}</strong>
-                      <span>自身份额</span>
-                    </div>
-                  </div>
-                  <div className={styles.shareStats}>
-                    <span className={styles.muted}>行业声量排名</span>
+              <div className={styles.brandTagCloud}>
+                {stats.impressionTags.length ? (
+                  stats.impressionTags.slice(0, 12).map((tag) => (
                     <button
                       type='button'
-                      className={styles.rankValue}
-                      aria-label='查看行业声量排名详情'
-                      onClick={() => showSection('competition')}
+                      key={tag.text}
+                      className={styles.brandCloudTag}
+                      onClick={() =>
+                        open(
+                          `${tag.text} · 标签来源`,
+                          stats.valid.filter((s) => tag.sampleIds.includes(s.id))
+                        )
+                      }
+                      aria-label={`${tag.text} · ${tag.count}份回答 · 查看标签来源`}
+                      title={`${tag.count}份回答、${tag.platforms.length}个渠道；点击查看原文`}
                     >
-                      {rankLabel}
+                      <span>{tag.text}</span>
+                      <small>{tag.count}</small>
                     </button>
-                    <span className={styles.muted}>
-                      {stats.peers.filter((p) => p.mentions > 0).length} 个已识别对象
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <Empty>暂无声量样本，不能计算份额</Empty>
-              )}
-              <p className={styles.muted}>AI回答样本声量，非现实市场占有率</p>
+                  ))
+                ) : (
+                  <Empty>该筛选范围尚无可追溯的品牌认知标签</Empty>
+                )}
+              </div>
+              <p className={styles.muted}>
+                来自AI回答的品牌描述及擅长领域，点击追溯原文；不代表全网共识或已核实事实。
+              </p>
             </ChartCard>
           </DashboardGrid>
           <DashboardGrid className={styles.comparisonGrid}>
@@ -809,49 +770,27 @@ export function BrandDashboard() {
               className={styles.platformCard}
               actions={<DetailEntry onClick={() => showSection('platforms')}>详情 ›</DetailEntry>}
             >
-              <div className={styles.platforms}>
-                {stats.platformStates.map((p) => (
-                  <button
-                    key={p.id}
-                    className={styles.platform}
-                    title={p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'}
-                    disabled={!p.sampleIds.length}
-                    onClick={() =>
-                      open(
-                        `${p.name} · 监测样本`,
-                        stats.records.filter((s) => s.platform === p.id)
-                      )
-                    }
-                  >
-                    <strong>{p.name}</strong>
-                    <Badge variant='outline' className={platformStatusTone(p.status)}>
-                      {statusNames[p.status]}
-                    </Badge>
-                  </button>
-                ))}
-              </div>
+              <ModelPerformanceChart
+                rows={stats.platformStates}
+                onSelect={(id) =>
+                  open(
+                    `${platformName(id)} · 监测样本`,
+                    stats.records.filter((s) => s.platform === id)
+                  )
+                }
+              />
             </ChartCard>
           </DashboardGrid>
           <DashboardGrid className={styles.entries}>
             <ChartCard
-              title='品牌印象'
+              title='标签证据'
               className={styles.entryCard}
               actions={<DetailEntry onClick={() => showSection('impressions')}>全部 ›</DetailEntry>}
             >
-              <div className={styles.previewTags}>
-                {stats.impressions.slice(0, 3).map((v, i) => (
-                  <button
-                    key={i}
-                    className={styles.tag}
-                    onClick={() => openRecord(data.samples.find((s) => s.id === v.sampleId)!)}
-                  >
-                    {v.text}
-                  </button>
-                ))}
-              </div>
-              <p className={styles.muted}>
-                {stats.impressions.length ? 'AI样本描述，未经核实' : '尚无可追溯的品牌描述'}
+              <p className={styles.entryValue}>
+                {stats.impressionTags.length} <span>个品牌标签</span>
               </p>
+              <p className={styles.muted}>逐条查看原始描述、来源模型及回答证据</p>
             </ChartCard>
             <ChartCard
               title='网络信源'
