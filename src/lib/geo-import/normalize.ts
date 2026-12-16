@@ -1,3 +1,4 @@
+import { resolveAIModel } from '../ai-models/registry.ts';
 import { createHash } from 'node:crypto';
 import { entities, targets, type TargetId } from '../brand-influence/config.ts';
 import { cleanAnswer, parseSample, detect, sourceKind } from '../brand-influence/parse.ts';
@@ -161,7 +162,9 @@ export function normalizeRecord(r: GeoImportRecord): Sample[] {
     s.geo = {
       taskId: r.taskId,
       channel: r.channel,
+      collectionStatus: r.collection.status,
       model: r.model.id,
+      family: resolveAIModel(r.model.id)?.id ?? `unknown:${r.model.id}`,
       provider: r.model.provider,
       monitoredAt: r.monitoredAt,
       questionCategory: r.question.category,

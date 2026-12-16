@@ -29,6 +29,8 @@
     "models:setup": "node scripts/setup-models.mjs",
     "test:models": "node --experimental-strip-types --test tests/models.test.ts",
     "brand:import": "node --experimental-strip-types scripts/import-brand-samples.mjs",
+    "test:geo-models:ui": "playwright test --config playwright.geo-models.config.ts",
+    "test:geo-models": "node --experimental-strip-types --test tests/geo-model-display.test.ts",
     "test:brand": "node --experimental-strip-types --test tests/brand-influence.test.ts",
     "test:brand:ui": "playwright test --config playwright.brand.config.ts",
     "reputation:import": "node --env-file-if-exists=.env.local scripts/import-reputation.mjs",

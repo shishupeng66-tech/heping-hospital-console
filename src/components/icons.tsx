@@ -116,6 +116,8 @@ function modelBrandMark(slug: string): Icon {
   };
 }
 
+export { AIModelIcon } from './ai-model-icon';
+
 export const Icons = {
   modelDeepSeek: modelBrandMark('deepseek'),
   modelDoubao: modelBrandMark('doubao'),

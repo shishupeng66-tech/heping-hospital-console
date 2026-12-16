@@ -78,7 +78,7 @@ test('正式第二阶段活动页与总览、GEO三主题明暗实际视觉对�
           const paints = await page.locator('[data-slot=brand-dashboard]').evaluate((root) => {
             const cards = [...root.querySelectorAll('[data-slot=card]')];
             const modelChart = cards.find(
-              (card) => card.querySelector('h2')?.textContent === '各 AI 平台表现'
+              (card) => card.querySelector('h2')?.textContent === '各 AI 模型表现'
             )!;
             const comparison = cards.find(
               (card) => card.querySelector('h2')?.textContent === '同行 AI 提及率对比'

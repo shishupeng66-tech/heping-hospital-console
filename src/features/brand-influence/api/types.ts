@@ -48,7 +48,10 @@ export interface PeerMention {
 export interface GeoProvenance {
   taskId: string;
   channel: 'tabbit';
+  collectionStatus?: 'complete' | 'partial' | 'failed';
   model: string;
+  /** Registry family; optional for snapshots imported before model registry support. */
+  family?: string;
   provider: string;
   monitoredAt: string;
   questionCategory:

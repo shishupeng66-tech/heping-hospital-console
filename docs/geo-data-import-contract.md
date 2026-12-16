@@ -203,3 +203,20 @@ inlineStatus、searchStatus各自为complete/partial/not_provided/not_collected�
 - 导入器要求所有模型属于同一批时由一次命令传入多个--input或JSON数组；不能连续逐文件apply却宣称跨命令事务。
 - apply错误或进程崩溃后，不盲目删除`.geo-import.lock`。先确认对应进程已退出、检查normalized.json是否引用归档，再备份后处理写锁和未引用临时文件。不要删除已经被台账引用的imports目录。
 - 无法获知的Tabbit耗时/费用保留null，页面不会显示为真实零消耗。归档原始输入含来源路径，保持服务器私密；GET数据不带导入台账或服务器绝对路径。
+
+## 模型注册表与展示偏好（兼容扩展，2026-12-16）
+
+输入接口继续保持 `geo-import/1`，`model.provider` 是厂商，`model.id` 是实际型号/版本，`channel` 是独立采集渠道；既有任务、内容哈希和去重键不变，不要求上游改写历史文件。导入生成的 `Sample.geo.family` 是统一注册表推导出的系列ID（如 `deepseek`、`hunyuan`）；历史快照可以没有该字段，读取时推导。未知型号保留原始型号与厂商，系列为 `unknown:<实际型号>`，不会丢弃。
+
+示例（标准化后的溯源字段片段）：
+```json
+{"channel":"tabbit","provider":"Tencent","family":"hunyuan","model":"Hy4"}
+```
+
+历史原生平台没有提供具体型号时，展示的版本为 `null`，渠道为 `native:<历史平台ID>`。腾讯元宝是独立产品身份，不推测它背后的实际模型；Tabbit的Hy4归属混元，不能标成元宝。图表按 `[渠道, 厂商, 系列, 实际版本]` 分组，独立计算有效样本分母。同系列可通过统一名称和图标识别，详情保留所有版本及渠道；不静默跨渠道、跨版本合并。
+
+公共注册表：`src/lib/ai-models/registry.ts`；组件：从 `src/components/icons.tsx` 导入 `AIModelIcon`。注册表预置12种身份，实际导入的未知型号自动进入可选列表。图标仅为身份标识，不代表厂商授权或合作；来源和许可见 `public/model-icons/README.md`。
+
+模型详情中的展示设置独立于全局筛选和指标计算。当前用户在当前浏览器的偏好写入 `localStorage`，键含用户ID；只保存选择及顺序，不保存问答正文、凭证或模型分析。主图最多8项，详情列出全部。可拖动手柄（或用上下按钮）、取消全部、恢复默认。重置后默认优先展示有当前样本的身份；新模型始终在详情可选，不强制覆盖用户自选。浏览器禁止本地保存时显示提示，本次设置仍可使用但不承诺刷新保留。跨电脑/浏览器偏好不自动同步。
+
+技术回归：`bun run test:geo-models`。浏览器回归只连接已经准备好的3132隔离预览（不自动启停服务，不截图）：先确保本地配置中的 `AUTH_DATABASE_PATH` 位于隔离的 `data/preview/` 且 `BETTER_AUTH_URL=http://localhost:3132`，再执行 `node --env-file=.env.local --experimental-strip-types scripts/prepare-geo-model-ui-test.mjs` 创建随机临时测试账号，随后 `bun run test:geo-models:ui`。准备脚本拒绝正式认证库；随机密码仅存忽略目录，不输出日志。测试涵盖实际拖动、取消全部、刷新恢复、用户隔离、主题/模式、宽窄视口和样本入口。

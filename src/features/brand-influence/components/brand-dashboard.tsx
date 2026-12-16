@@ -54,6 +54,8 @@ import { cn } from '@/lib/utils';
 import { brandQueries } from '../api/queries';
 import { aggregateBrand } from '../api/aggregate';
 import type { TargetId, Sample, Reference, BrandDataset, PeerRow } from '../api/types';
+import { modelPerformance } from '../api/model-performance';
+import { ModelDisplaySettings, useModelDisplay } from './model-display-settings';
 import { ModelPerformanceChart } from './model-performance-chart';
 import { SafeAnswer, Highlight } from './safe-answer';
 import styles from './brand-dashboard.module.css';
@@ -78,8 +80,6 @@ const sentimentNames: Record<string, string> = {
 };
 /* Collection status and review sentiment carry a fixed business meaning, so
    they use the global status/sentiment tokens instead of a theme colour. */
-const platformStatusTone = (v: string) =>
-  v === 'failed' ? visuals.statusError : v === 'untested' ? 'text-muted-foreground' : '';
 const sentimentTone = (v: string) =>
   v === 'positive'
     ? styles.positive
@@ -222,7 +222,7 @@ const sectionTitles: Record<DetailSection, string> = {
   sources: '网络信源分析',
   impressions: '品牌印象',
   records: '监测记录',
-  platforms: '各 AI 平台表现',
+  platforms: '各 AI 模型表现',
   detection: '检测口径与辅助线索',
   limits: '样本与统计说明'
 };
@@ -304,6 +304,11 @@ export function BrandDashboard() {
     () => aggregateBrand(data, { target, start, end, platform }),
     [data, target, start, end, platform]
   );
+  const modelRows = useMemo(
+    () => modelPerformance(data, stats.records, target),
+    [data, stats.records, target]
+  );
+  const modelDisplay = useModelDisplay(modelRows);
   const brand = data.targets.find((t) => t.id === target)!;
   const platformName = (id: string) => data.platforms.find((p) => p.id === id)?.name ?? id;
   const open = (title: string, samples: Sample[]) => {
@@ -766,16 +771,18 @@ export function BrandDashboard() {
               )}
             </ChartCard>
             <ChartCard
-              title='各 AI 平台表现'
+              title='各 AI 模型表现'
               className={styles.platformCard}
               actions={<DetailEntry onClick={() => showSection('platforms')}>详情 ›</DetailEntry>}
             >
               <ModelPerformanceChart
-                rows={stats.platformStates}
+                rows={modelDisplay.displayed}
                 onSelect={(id) =>
                   open(
-                    `${platformName(id)} · 监测样本`,
-                    stats.records.filter((s) => s.platform === id)
+                    `${modelRows.find((row) => row.id === id)?.name ?? '模型'} · 监测样本`,
+                    stats.records.filter((sample) =>
+                      modelRows.find((row) => row.id === id)?.sampleIds.includes(sample.id)
+                    )
                   )
                 }
               />
@@ -1283,32 +1290,15 @@ export function BrandDashboard() {
                     </>
                   )}
                   {section === 'platforms' && (
-                    <>
-                      {' '}
-                      <div className={styles.platforms}>
-                        {stats.platformStates.map((p) => (
-                          <button
-                            key={p.id}
-                            className={styles.platform}
-                            title={
-                              p.samples ? `${p.samples} 份相关问题样本` : '本筛选范围无相关问题样本'
-                            }
-                            disabled={!p.sampleIds.length}
-                            onClick={() =>
-                              open(
-                                `${p.name} · 监测样本`,
-                                stats.records.filter((s) => s.platform === p.id)
-                              )
-                            }
-                          >
-                            <strong>{p.name}</strong>
-                            <Badge variant='outline' className={platformStatusTone(p.status)}>
-                              {statusNames[p.status]}
-                            </Badge>
-                          </button>
-                        ))}
-                      </div>
-                    </>
+                    <ModelDisplaySettings
+                      display={modelDisplay}
+                      onSelect={(row) =>
+                        open(
+                          `${row.name} · ${row.version ?? '版本未知'} · 监测样本`,
+                          stats.records.filter((sample) => row.sampleIds.includes(sample.id))
+                        )
+                      }
+                    />
                   )}
                   {section === 'impressions' && (
                     <>

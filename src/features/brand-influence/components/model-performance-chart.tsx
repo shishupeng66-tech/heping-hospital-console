@@ -1,30 +1,20 @@
 'use client';
-import { Icons } from '@/components/icons';
+import { AIModelIcon } from '@/components/icons';
+import { channelName, type ModelPerformanceRow } from '../api/model-performance';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import type { aggregateBrand } from '../api/aggregate';
 import styles from './brand-dashboard.module.css';
-type PlatformRow = ReturnType<typeof aggregateBrand>['platformStates'][number];
-function brandMark(row: PlatformRow) {
-  const name = `${row.id} ${row.name}`.toLowerCase();
-  if (/deepseek/.test(name)) return { Icon: Icons.modelDeepSeek, name: 'DeepSeek' };
-  if (/doubao|豆包/.test(name)) return { Icon: Icons.modelDoubao, name: '豆包' };
-  if (/qianwen|qwen|千问/.test(name)) return { Icon: Icons.modelQwen, name: '千问' };
-  if (/chatgpt|openai/.test(name)) return { Icon: Icons.modelOpenAI, name: 'ChatGPT' };
-  if (/yuanbao|元宝/.test(name)) return { Icon: Icons.modelYuanbao, name: '腾讯元宝' };
-  if (/hunyuan|hy4|混元/.test(name)) return { Icon: Icons.modelHunyuan, name: '混元' };
-  if (/xiaohongshu|小红书|点点/.test(name))
-    return { Icon: Icons.modelXiaohongshu, name: '小红书点点' };
-  return { Icon: Icons.sparkles, name: row.name };
-}
 export function ModelPerformanceChart({
   rows,
   onSelect
 }: {
-  rows: PlatformRow[];
+  rows: ModelPerformanceRow[];
   onSelect: (id: string) => void;
 }) {
   return (
     <>
+      {!rows.length && (
+        <p className={styles.modelRule}>尚未选择展示模型，请在详情的展示设置中选择。</p>
+      )}
       <div className={styles.modelChartViewport} role='group' aria-label='各模型品牌提及率柱状图'>
         <div
           className={styles.modelChart}
@@ -47,9 +37,15 @@ export function ModelPerformanceChart({
               ))}
             </div>
             {rows.map((row) => {
-              const { Icon, name } = brandMark(row);
+              const name = row.name;
               const state =
-                row.status === 'non_core' ? '非自然样本' : row.samples ? '无有效样本' : '未测试';
+                row.status === 'incomplete'
+                  ? '分析待完成'
+                  : row.status === 'failed'
+                    ? '采集失败'
+                    : row.status === 'non_core'
+                      ? '非自然样本'
+                      : '未测试';
               const label = row.mentionRate === null ? state : `${row.mentionRate.toFixed(1)}%`;
               return (
                 <Tooltip key={row.id}>
@@ -95,14 +91,22 @@ export function ModelPerformanceChart({
                     </span>
                     <span className={styles.modelCaption}>
                       <span className={styles.modelLogo}>
-                        <Icon size={24} />
+                        <AIModelIcon model={row.iconModel} size={24} />
                       </span>
                       <span>{name}</span>
-                      {row.id.startsWith('tabbit-') && <small>Tabbit</small>}
+                      {row.channel === 'tabbit' && <small>Tabbit</small>}
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent className={styles.modelTooltip}>
                     <strong>{row.name}</strong>
+                    <p>实际模型：{row.version ?? '具体版本未提供'}</p>
+                    <p>
+                      厂商：{row.provider} · 渠道：{channelName(row.channel)}
+                    </p>
+                    <p>最近监测：{row.latest ?? '暂无'}</p>
+                    <p>
+                      命中 {row.mentions} / {row.validSamples} 份有效样本
+                    </p>
                     <p>
                       {row.mentionRate === null
                         ? `${state}，不绘制为0%`

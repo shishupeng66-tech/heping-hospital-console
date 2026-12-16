@@ -88,6 +88,8 @@ test('正式导入保留历史样本、六平台与原始证据、Tabbit双目�
     assert(fs.readFileSync(join(c.data, 'raw/legacy.json')).equals(raw));
     assert(data.platforms[6].name.includes('Tabbit'));
     assert.notEqual(data.samples[1].platform, 'deepseek');
+    assert.equal(data.samples[1].geo?.family, 'deepseek');
+    assert.equal(data.samples[1].geo?.collectionStatus, 'complete');
     const hospital = aggregateBrand(data, filters);
     const professor = aggregateBrand(data, { ...filters, target: 'professor' });
     assert.equal(hospital.valid.length, 1);
@@ -157,6 +159,11 @@ test('同批多个模型同一taskId独立导入，不冒充原生平台', () =>
     const d = readDataset(c.data);
     assert.equal(new Set(d.samples.map((s) => s.id)).size, 4);
     assert.equal(d.platforms.filter((p) => p.id.startsWith('tabbit-')).length, 2);
+    assert(
+      d.samples
+        .filter((sample) => sample.geo?.model === 'Hy4')
+        .every((sample) => sample.geo?.family === 'hunyuan' && sample.geo.channel === 'tabbit')
+    );
   } finally {
     c.clean();
   }

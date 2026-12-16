@@ -1121,3 +1121,80 @@
     transform: none;
   }
 }
+
+/* Detail-only model display controls; the accepted Bento grid and chart geometry stay intact. */
+.modelSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.modelSettingsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modelSettingRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  background: var(--card);
+  color: var(--foreground);
+}
+.modelDrag {
+  cursor: grab;
+  touch-action: none;
+  padding: 6px;
+  color: var(--muted-foreground);
+}
+.modelDrag:active {
+  cursor: grabbing;
+}
+.modelSettingRow input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.modelSettingInfo {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.modelSettingInfo small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.modelSettingInfo:not(:disabled):hover strong {
+  color: var(--dashboard-accent-text);
+  text-decoration: underline;
+}
+.modelOrderButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+@media (max-width: 480px) {
+  .modelSettingRow {
+    gap: 5px;
+    padding: 8px;
+  }
+  .modelOrderButtons {
+    flex-direction: column;
+  }
+}
+
+.modelTooltip {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}

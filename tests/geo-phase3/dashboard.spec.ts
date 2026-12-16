@@ -176,7 +176,7 @@ test('真实数据、Bento布局、筛选及所有详情入口', async ({ page, 
   await expect(metric(page, 0)).toHaveText('0.0%');
   await expect(metric(page, 2)).toHaveText('暂无样本');
   await capture('professor-mode');
-  await card(page, '各 AI 平台表现')
+  await card(page, '各 AI 模型表现')
     .getByRole('button', { name: '小红书点点', exact: false })
     .click();
   await page.getByRole('dialog').getByRole('button').filter({ hasText: '小红书点点' }).click();
