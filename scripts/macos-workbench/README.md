@@ -30,3 +30,7 @@ plutil -lint "$stage/com.heping.workbench.production.plist"
 - 查看 `~/Library/Logs/Heping Workbench/workbench.log`，单个日志文件约 5 MiB，保留三份旧日志。
 - 升级前备份并停止服务；更新代码和依赖，按发行说明检查并生产构建；构建成功才启动。核对 HTTP、GEO 目录和历史样本。失败时使用备份版本和构建回滚。
 - 控制器迁移或权限变动后，安排一次重复启动、进程退出恢复、手动停止及重启验证。机器重启后的实际登录恢复需另行确认。
+
+## 本地配置
+
+配置模板的项目目录、Node 和 Bun 路径通过安装参数提供。现有 `.env.local` 保留在各机项目目录。核对 `BRAND_DATA_DIR` 与标准入库工具的 `--data-dir` 一致，并保留原有 `BETTER_AUTH_URL`、`BETTER_AUTH_SECRET`、`AUTH_DATABASE_PATH`、`ACTIVITY_DATABASE_PATH`、`REPUTATION_DATABASE_PATH`、`MODELS_DATABASE_PATH`、`MODELS_SECRET_PATH` 和 `MODELS_GATEWAY_URL`。其他本地设置参见 [发行说明](../../docs/releases/v1.2.0-upgrade.md)。部署时独立保管账号、密钥和业务数据。
