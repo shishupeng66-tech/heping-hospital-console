@@ -87,3 +87,7 @@ gateway.env
 *.sqlite3-*
 *.bak
 *.backup
+
+# Python service-controller test/build caches
+__pycache__/
+*.py[cod]

@@ -775,7 +775,14 @@ See "Theming System" section above or `docs/themes.md`.
 - Integrate only actually available, reviewed common templates/scripts/docs. Never claim local brand-computer assets were merged if they were not submitted. Keep passwords, tokens, actual machine-specific service files and business data out of public Git.
 - Preserve accepted business UI and existing social/model controls. Do not move GEO browser control, question scheduling or collection execution into the workbench. Public code cannot hard-code computer identity or private absolute paths.
 
-## Current Delivery State — V1.2.0 (authoritative)
+## Current Delivery State — V1.2.1 (authoritative)
+
+- V1.2.1 integrates manager-approved PR #3 (`86838755f03688ce4df5104c075087dd8dd69112`) and architecture/deployment documentation `387839b`. Preserve the `dev/brand-department` branch. Release notes are `docs/releases/v1.2.1-upgrade.md`; the exact main commit is resolved from the immutable `v1.2.1` tag.
+- This is a runtime/deployment maintenance release, not a business-feature or layout change. The optional macOS controller/template lives under `scripts/macos-workbench/`. It must never be installed or started as an effect of building, testing, Git updates or page requests.
+- Use `bun run test:macos-service` for isolated standard-library tests; do not run its real start/stop/restart commands against the main development computer during tests. Process signals target only a session created by this controller. Protect installed private configs and all existing databases.
+- Brand-department reports one accepted complete scheduled GEO round, including raw/source archival, GPT analysis, dry-run/apply and duplicate protection. This release does not rerun it or alter Hermes/tasks. Machine reboot/login recovery remains a separate real-device check.
+
+## V1.2.0 business baseline (preserved)
 
 - The manager accepted GEO layout, model display and interaction at `ddf25dc` and authorized release integration. V1.2.0 publishes only `feat/geo-data-import` plus release documentation/schema export; other independent branches are excluded. Resolve the exact release commit using `git rev-parse v1.2.0^{commit}` and the remote main ref.
 - GEO architecture is external Hermes collection → private raw knowledge files → external GPT analysis → deterministic `geo:import` → existing raw/normalized JSON. Do not reintroduce browser control, question generation, model orchestration, collection schedules or executor pages into the workbench. Retired `geo-auto` code is not part of main.
