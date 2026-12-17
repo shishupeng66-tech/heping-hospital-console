@@ -1,3 +1,31 @@
+# V1.2.1正式整合（2026-12-17）
+
+管理者已提供并授权整合品牌部PR #3，head为 `86838755f03688ce4df5104c075087dd8dd69112`，同时保留本机文档提交 `387839b`。本次经独立release/v1.2.1工作树审查、合并及技术检查后，通过发布PR进入main；最终Hash由 `git rev-parse v1.2.1^{commit}` 核对。下方此前“等待提交”的段落为历史审计记录。
+
+- 范围：四个品牌部文件（LaunchAgent模板、Python控制器、运行README、GEO及部署交接）与本机五份架构/规范文档。工作台、Hermes、知识库、标准入库工具分工统一，重复说明合并；移除不适用的Clerk部署要求。没有新增业务功能，没有重置数据库或模型策略，没有改布局/主题。
+- 控制器审查补强：已安装服务Label和控制器路径匹配、构建/运行时校验、端口状态未知拒绝操作；只禁用/卸载自己的LaunchAgent，不按端口杀进程。Bun/Node采用独立进程组，SIGTERM后最多10秒结束仍在运行的本组进程，避免子进程遗留；启动/停止不默认拉起Docker。
+- Python专项14项（临时配置、路径与XML转义、shell语法、重复入口保护、模拟启停和端口错误、有限等待、真实临时父子进程退出、日志轮转）通过。测试不安装/加载LaunchAgent，不监听端口、不触及业务库。日志5MiB并保留3份旧文件；KeepAlive只属于已获批常驻设备，其15秒间隔不是重试总次数上限。
+- 既有104项业务回归（无跳过）、Schema同步、Typecheck、Lint及Build全部通过；Lint仅13条既有警告，Build保留既有字体及metadataBase提示；技术日志只保存在本机忽略目录。正式3000沿用既有进程与构建，业务代码不变，源代码main快进更新；不因模板发布重启管理者正在使用的服务。
+- 品牌部已报告首次完整定时GEO运行和去重验收，本次不重复采集或调用模型；保持原Hermes配置及排程。整机重启后的登录恢复仍需品牌部实机检查，不把隔离测试当作已验证该能力。
+- 品牌部同步见docs/releases/v1.2.1-upgrade.md：保留dev/brand-department、本机安装脚本/plist/.env.local、账号、所有业务库及人工纠错/报警/审计/追踪、模型配置/限额、腾讯Token和知识库。代码快进更新不自动覆盖已安装控制器，迁移在品牌部获批维护窗口完成。
+- 本次仍保留项目外审计归档 `project-archives/heping-hospital-console/2026-12-17-stability-audit-BsJIPm/`，清理仅限已合并发布分支、工作树及无用构建。正式服务、数据和dev/brand-department不删除；最终发布记录以远程PR与标签为准。
+
+---
+
+# 项目稳定性审计与架构归档（2026-12-17，整合待品牌部提交）
+
+- 正式main与origin/main均为 `b8458b91ad442170d27a46045af3fe2665522be8`，与已发布v1.2.0标签一致；本地v2.0.0为上游模板标签，不改动。本次准备分支为release/v1.2.1，未因创建分支而变更正式版本或标签。
+- 管理者确认品牌部GEO自动化和常驻运行完成阶段性验收。审计时远程dev/brand-department仍为 `d2f2f80`，已包含在main；GitHub没有待审核PR，未见feat/brand-runtime-handover。已请求品牌部提供实际PR/提交；在取得代码前不能声称已合并常驻模板或启动/停止/重启脚本。
+- 本轮通用文档补齐四层架构及双设备职责，见docs/workbench-architecture.md。docs/deployment.md移除不适用的Clerk变量和旧容器示例，改为实际Better Auth、持久数据、配置及安全升级说明；AGENTS和品牌部协同说明同步。业务代码、页面布局、主题、Hermes及既有定时任务均未改。
+- 已核对旧GEO标签/模型图表分支、geo-data-import和release/v1.2.0均无main之外的提交，三个旧Worktree干净且无运行进程。清理前创建全refs Git bundle并验证；逐文件复制和SHA256校验私密数据/测试/配置，SQLite另做12份在线备份并检查完整性，V1.1 sibling-work迁移与兼容记录也归档。
+- 私密恢复目录在项目外 `project-archives/heping-hospital-console/2026-12-17-stability-audit-BsJIPm/`；原已废弃GEO采集归档、历史业务备份、原始资料及正式数据均保留。不得上传归档或从其中的隔离库恢复正式库。
+- 已移除geo-data-import、release-v1.1.0、release-v1.2.0旧Worktree及其中的构建/依赖/测试缓存；本地feat/geo-data-import、feat/geo-dashboard-tags-model-chart、release/v1.2.0删除。远程已合并功能/发布分支按核验后的原head清理。origin/dev/brand-department保留，不合并、不删除、不断言其本机未提交文件不存在。
+- 正式3000继续由原main目录提供服务，登录页200；3107和3132无监听，不额外启动预览。正式四库逐表内容摘要与审计前相同，未改正式数据库、人工纠错、配置或密钥；主目录运行构建和回退产物保留，不停止服务、不启动Docker、不发起模型调用。
+- 隔离数据副本技术回归104/104通过，无跳过；Schema同步、Typecheck、Lint（仅13条既有警告）、Build通过。技术自测和架构说明不替代品牌部待提交脚本的审查及实际部署验收。
+- 后续：取得品牌部真实提交后选择性审查通用模板/服务控制与GEO交接文档，保护dev/brand-department和本地配置，经必要回归后决定发布v1.2.1；在此之前保持正式v1.2.0，不制造空版本、不把Hermes采集调度重新内置工作台。
+
+---
+
 # V1.2.0 GEO正式整合（2026-12-16）
 
 管理者已验收GEO视觉和交互，并明确授权本次提交、推送、PR合并及正式版本发布，无需再次产品审批。已验收提交为 `ddf25dccdb2eed301d9af3a8e69449370bd26b84`；最终主分支提交以 `v1.2.0^{commit}` 和远程main核对。下文此前“未合并/待验收”段落是历史开发记录，不撤销本次授权。
