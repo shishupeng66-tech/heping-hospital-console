@@ -1,3 +1,17 @@
+# 项目稳定性审计与架构归档（2026-12-17，整合待品牌部提交）
+
+- 正式main与origin/main均为 `b8458b91ad442170d27a46045af3fe2665522be8`，与已发布v1.2.0标签一致；本地v2.0.0为上游模板标签，不改动。本次准备分支为release/v1.2.1，未因创建分支而变更正式版本或标签。
+- 管理者确认品牌部GEO自动化和常驻运行完成阶段性验收。审计时远程dev/brand-department仍为 `d2f2f80`，已包含在main；GitHub没有待审核PR，未见feat/brand-runtime-handover。已请求品牌部提供实际PR/提交；在取得代码前不能声称已合并常驻模板或启动/停止/重启脚本。
+- 本轮通用文档补齐四层架构及双设备职责，见docs/workbench-architecture.md。docs/deployment.md移除不适用的Clerk变量和旧容器示例，改为实际Better Auth、持久数据、配置及安全升级说明；AGENTS和品牌部协同说明同步。业务代码、页面布局、主题、Hermes及既有定时任务均未改。
+- 已核对旧GEO标签/模型图表分支、geo-data-import和release/v1.2.0均无main之外的提交，三个旧Worktree干净且无运行进程。清理前创建全refs Git bundle并验证；逐文件复制和SHA256校验私密数据/测试/配置，SQLite另做12份在线备份并检查完整性，V1.1 sibling-work迁移与兼容记录也归档。
+- 私密恢复目录在项目外 `project-archives/heping-hospital-console/2026-12-17-stability-audit-BsJIPm/`；原已废弃GEO采集归档、历史业务备份、原始资料及正式数据均保留。不得上传归档或从其中的隔离库恢复正式库。
+- 已移除geo-data-import、release-v1.1.0、release-v1.2.0旧Worktree及其中的构建/依赖/测试缓存；本地feat/geo-data-import、feat/geo-dashboard-tags-model-chart、release/v1.2.0删除。远程已合并功能/发布分支按核验后的原head清理。origin/dev/brand-department保留，不合并、不删除、不断言其本机未提交文件不存在。
+- 正式3000继续由原main目录提供服务，登录页200；3107和3132无监听，不额外启动预览。正式四库逐表内容摘要与审计前相同，未改正式数据库、人工纠错、配置或密钥；主目录运行构建和回退产物保留，不停止服务、不启动Docker、不发起模型调用。
+- 隔离数据副本技术回归104/104通过，无跳过；Schema同步、Typecheck、Lint（仅13条既有警告）、Build通过。技术自测和架构说明不替代品牌部待提交脚本的审查及实际部署验收。
+- 后续：取得品牌部真实提交后选择性审查通用模板/服务控制与GEO交接文档，保护dev/brand-department和本地配置，经必要回归后决定发布v1.2.1；在此之前保持正式v1.2.0，不制造空版本、不把Hermes采集调度重新内置工作台。
+
+---
+
 # V1.2.0 GEO正式整合（2026-12-16）
 
 管理者已验收GEO视觉和交互，并明确授权本次提交、推送、PR合并及正式版本发布，无需再次产品审批。已验收提交为 `ddf25dccdb2eed301d9af3a8e69449370bd26b84`；最终主分支提交以 `v1.2.0^{commit}` 和远程main核对。下文此前“未合并/待验收”段落是历史开发记录，不撤销本次授权。

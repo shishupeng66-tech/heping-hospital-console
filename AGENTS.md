@@ -86,7 +86,7 @@ The project follows a feature-based folder structure designed for scalability in
 
 **品牌部正式运行电脑：**
 
-1. 品牌部电脑是未来正式业务及自动化运行终端。
+1. 品牌部电脑是正式业务及自动化运行终端；GEO自动化及工作台常驻方案已由管理者确认完成阶段性验收（2026-12-17）。
 2. 后续允许按管理者批准的正式部署方案配置 Docker、New API 及工作台常驻运行；这不是立即启用常驻或自动恢复的指令。
 3. 正式方案获批后，可在已批准的业务规则、凭证权限和预算范围内执行自动化采集及模型分析。批准范围内的自动化按方案执行，不套用主开发电脑逐次测试的授权流程；超出范围或预算需重新获批。
 4. 正式自动化方案尚未验收前，不提前启用每日任务。
@@ -766,6 +766,14 @@ See "Theming System" section above or `docs/themes.md`.
 13. **Data layer** - Browser code goes `queries.ts` → `service.ts` → `/api/<name>` route handlers → `data.ts`; server prefetches call `data.ts` directly with the same query key. Components import types from `types.ts` and query/mutation options from `queries.ts`; mutation components own invalidation in `onSettled`. Only `data.ts` imports from `@/constants/mock-api*`.
 
 ---
+
+## Architecture and device ownership (manager-confirmed 2026-12-17)
+
+- Read `docs/workbench-architecture.md` and `docs/deployment.md`. Hermes AI employees own authorized task scheduling, data collection and semantic analysis; the department knowledge repository retains raw data, analysis and execution records; standard import tools validate/deduplicate/write safely; the workbench manages business records, statistics and visualization.
+- Core development and official releases belong to the main development computer. The brand-department computer runs business operations and Agent integration. Keep its active `dev/brand-department` branch and private runtime configuration.
+- The manager reports stage acceptance of brand GEO automation and persistent workbench runtime. Preserve already approved operation; do not infer permission to install, restart or change tasks, expand budgets, alter Hermes or start Docker on this computer.
+- Integrate only actually available, reviewed common templates/scripts/docs. Never claim local brand-computer assets were merged if they were not submitted. Keep passwords, tokens, actual machine-specific service files and business data out of public Git.
+- Preserve accepted business UI and existing social/model controls. Do not move GEO browser control, question scheduling or collection execution into the workbench. Public code cannot hard-code computer identity or private absolute paths.
 
 ## Current Delivery State — V1.2.0 (authoritative)
 
